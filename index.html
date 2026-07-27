@@ -6,8 +6,20 @@
     <title>Zeyad Yasser | Portfolio</title>
     <meta name="description" content="Zeyad Yasser - Computer Science Student & Creative Developer specializing in software engineering and digital creation.">
     <meta name="keywords" content="Zeyad Yasser, Developer, Computer Science, Zewail University">
+
+    <!-- Open Graph -->
     <meta property="og:title" content="Zeyad Yasser | Developer × Creator">
     <meta property="og:description" content="Computer Science Student @ Zewail University. Building software and creating digital experiences.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zeyadyasser114.github.io/">
+    <meta property="og:image" content="https://zeyadyasser114.github.io/preview.png">
+
+    <link rel="canonical" href="https://zeyadyasser114.github.io/">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Dancing+Script:wght@600&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
@@ -29,7 +41,7 @@
             background: rgba(255, 255, 255, 0.02); 
             border: 1px solid rgba(255, 255, 255, 0.08); 
             backdrop-filter: blur(12px); 
-            transform: translateZ(0); /* Force GPU layer */
+            transform: translateZ(0);
             will-change: transform;
         }
         
@@ -67,7 +79,6 @@
         header > *:nth-child(4) { animation-delay: 0.4s; }
         header > *:nth-child(5) { animation-delay: 0.5s; }
         
-        /* Scatter Canvas - completely separate layer */
         #scatter-canvas {
             position: fixed;
             top: 0;
@@ -85,7 +96,6 @@
             width: 100%;
         }
 
-        /* Project Cards - Fixed dimensions */
         .project-card {
             display: block;
             width: 100%;
@@ -107,7 +117,6 @@
             pointer-events: auto;
         }
 
-        /* Scroll Reveal Animation Classes */
         .reveal {
             opacity: 0;
             transform: translateY(30px);
@@ -118,6 +127,17 @@
             opacity: 1;
             transform: translateY(0);
         }
+
+        .tech-card {
+            transition: transform 0.2s ease;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 4px;
+        }
         
         @media (max-width: 768px) {
             .cursive { font-size: 3rem; }
@@ -127,7 +147,15 @@
             }
         }
 
-        /* Lenis smooth scroll */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         html.lenis, html.lenis body {
             height: auto;
         }
@@ -151,13 +179,12 @@
 </head>
 <body class="selection:bg-white selection:text-black">
 
-    <!-- Interactive Scatter Background -->
     <canvas id="scatter-canvas"></canvas>
 
     <div class="content-layer">
         <header class="min-h-screen flex flex-col justify-center items-center text-center px-6 relative">
             <h1 class="cursive text-6xl md:text-8xl mb-4 text-white">Zeyad Yasser</h1>
-<p class="mono text-xs uppercase tracking-[0.5em] bg-white text-black px-4 py-1.5 w-fit -rotate-40 -translate-y-10 mb-8 font-bold">Developer × Creator</p>
+            <p class="mono text-xs uppercase tracking-[0.5em] bg-white text-black px-4 py-1.5 w-fit -rotate-40 -translate-y-10 mb-8 font-bold">Developer × Creator</p>
             <p class="text-lg md:text-xl opacity-60 max-w-xl font-light leading-relaxed">
                 Computer Science Student @ Zewail University. <br>
                 Specialized in Software Engineering.
@@ -169,13 +196,12 @@
             </div>
             
             <div class="absolute bottom-12 left-1/2 -translate-x-1/2 animate-bounce">
-                <svg class="w-6 h-6 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-6 h-6 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                 </svg>
             </div>
         </header>
 
-        <!-- About Section -->
         <section id="about" class="max-w-2xl mx-auto px-6 py-20 text-center reveal">
             <h2 class="mono text-xs uppercase tracking-[0.3em] opacity-30 mb-8">About</h2>
             <p class="text-lg opacity-60 font-light leading-relaxed mb-6">
@@ -187,109 +213,74 @@
             </p>
         </section>
 
-<!-- Tech Stack Section -->
-<section class="max-w-4xl mx-auto px-6 py-20 reveal">
-    <h2 class="mono text-xs uppercase tracking-[0.3em] opacity-30 text-center mb-12">Tech Stack</h2>
-    <div class="flex flex-wrap justify-center gap-6">
-        <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
-            <div class="text-4xl mb-2">☕</div>
-            <p class="mono text-xs opacity-60">Java</p>
-        </div>
-        <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
-            <div class="text-4xl mb-2">🐍</div>
-            <p class="mono text-xs opacity-60">Python</p>
-        </div>
-        <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
-            <div class="text-4xl mb-2">⚙️</div>
-            <p class="mono text-xs opacity-60">C++</p>
-        </div>
-        <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
-            <div class="text-4xl mb-2">🟨</div>
-            <p class="mono text-xs opacity-60">JavaScript</p>
-        </div>
-        <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
-            <div class="text-4xl mb-2">🌐</div>
-            <p class="mono text-xs opacity-60">HTML</p>
-        </div>
-        <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
-            <div class="text-4xl mb-2">🌿</div>
-            <p class="mono text-xs opacity-60">Git</p>
-        </div>
-        <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
-            <div class="text-4xl mb-2">🎨</div>
-            <p class="mono text-xs opacity-60">Animation</p>
-        </div>
-    </div>
-</section>
-        
-        <style>
-            .tech-card {
-                transition: transform 0.2s ease;
-                transform-style: preserve-3d;
-                will-change: transform;
-            }
-        </style>
+        <section class="max-w-4xl mx-auto px-6 py-20 reveal">
+            <h2 class="mono text-xs uppercase tracking-[0.3em] opacity-30 text-center mb-12">Tech Stack</h2>
+            <div class="flex flex-wrap justify-center gap-6">
+                <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
+                    <div class="text-4xl mb-2">☕</div>
+                    <p class="mono text-xs opacity-60">Java</p>
+                </div>
+                <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
+                    <div class="text-4xl mb-2">🐍</div>
+                    <p class="mono text-xs opacity-60">Python</p>
+                </div>
+                <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
+                    <div class="text-4xl mb-2">⚙️</div>
+                    <p class="mono text-xs opacity-60">C++</p>
+                </div>
+                <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
+                    <div class="text-4xl mb-2">🟨</div>
+                    <p class="mono text-xs opacity-60">JavaScript</p>
+                </div>
+                <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
+                    <div class="text-4xl mb-2">🌐</div>
+                    <p class="mono text-xs opacity-60">HTML</p>
+                </div>
+                <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
+                    <div class="text-4xl mb-2">🌿</div>
+                    <p class="mono text-xs opacity-60">Git</p>
+                </div>
+                <div class="glass p-6 rounded-2xl text-center hover:border-white/20 transition-all tech-card w-40">
+                    <div class="text-4xl mb-2">🎨</div>
+                    <p class="mono text-xs opacity-60">Animation</p>
+                </div>
+            </div>
+        </section>
 
-        <script>
-        document.querySelectorAll('.tech-card').forEach(card => {
-            card.addEventListener('mousemove', (e) => {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                const rotateX = ((y - centerY) / centerY) * -6;
-                const rotateY = ((x - centerX) / centerX) * 6;
-
-                card.style.transform = `perspective(600px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
-            });
-
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = 'perspective(600px) rotateX(0deg) rotateY(0deg) scale(1)';
-            });
-        });
-        </script>
-
-        <!-- Projects Section -->
         <main id="work" class="max-w-4xl mx-auto px-6 pb-32 reveal">
             <div class="text-center mb-16">
                 <h2 class="mono text-xs uppercase tracking-[0.3em] opacity-30">Projects</h2>
             </div>
             
             <div class="grid grid-cols-1 gap-8">
-              <article class="project-card glass p-10 rounded-3xl hover:border-white/20 transition-all group text-center relative overflow-hidden" data-project="2">
-    <!-- Updated Link -->
-    <a href="https://github.com/ZeyadYasser114/AIMS" target="_blank" class="absolute inset-0 z-20" aria-label="View AIMS"></a>
-    
-    <div class="absolute inset-0 bg-gradient-to-br from-white/0 to-white/0 group-hover:from-white/5 group-hover:to-transparent transition-all pointer-events-none"></div>
-    
-    <div class="relative z-10 pointer-events-none">
-        <!-- Updated Category -->
-        <span class="mono text-xs opacity-30 uppercase tracking-widest">C++ / System Management</span>
-        
-        <!-- Updated Title -->
-        <h3 class="text-3xl mt-4 mb-3 font-medium group-hover:scale-105 transition-transform duration-300 scramble-text" 
-            data-text="AIMS">AIMS</h3>
-            
-        <!-- Updated Description -->
-        <p class="opacity-50 font-light max-w-md mx-auto scramble-text" 
-           data-text="An Academic Institutional Management System designed to streamline administrative workflows and data handling.">
-           An Academic Institutional Management System designed to streamline administrative workflows and data handling.
-        </p>
-        
-        <!-- Updated Tech Tags -->
-        <div class="flex flex-wrap gap-2 justify-center mt-4 pointer-events-auto relative z-30">
-            <span class="px-3 py-1 text-[10px] mono bg-white/5 rounded-full">C++</span>
-            <span class="px-3 py-1 text-[10px] mono bg-white/5 rounded-full">Object-Oriented-Programming</span>
-            <span class="px-3 py-1 text-[10px] mono bg-white/5 rounded-full">Work In Progress</span>
-        </div>
-        
-        <div class="mt-6 inline-block text-xs mono opacity-40 border-b border-white/10 pb-1 group-hover:opacity-100 transition-opacity pointer-events-auto relative z-30">View Source Code →</div>
-    </div>
-</article>
+                <article class="project-card glass p-10 rounded-3xl hover:border-white/20 transition-all group text-center relative overflow-hidden">
+                    <a href="https://github.com/ZeyadYasser114/AIMS" target="_blank" rel="noopener noreferrer" class="absolute inset-0 z-20" aria-label="View AIMS"></a>
+                    
+                    <div class="absolute inset-0 bg-gradient-to-br from-white/0 to-white/0 group-hover:from-white/5 group-hover:to-transparent transition-all pointer-events-none"></div>
+                    
+                    <div class="relative z-10 pointer-events-none">
+                        <span class="mono text-xs opacity-30 uppercase tracking-widest">C++ / System Management</span>
+                        
+                        <h3 class="text-3xl mt-4 mb-3 font-medium group-hover:scale-105 transition-transform duration-300 scramble-text" 
+                            data-text="AIMS">AIMS</h3>
+                            
+                        <p class="opacity-50 font-light max-w-md mx-auto scramble-text" 
+                           data-text="An Academic Institutional Management System designed to streamline administrative workflows and data handling.">
+                           An Academic Institutional Management System designed to streamline administrative workflows and data handling.
+                        </p>
+                        
+                        <div class="flex flex-wrap gap-2 justify-center mt-4 pointer-events-auto relative z-30">
+                            <span class="px-3 py-1 text-[10px] mono bg-white/5 rounded-full">C++</span>
+                            <span class="px-3 py-1 text-[10px] mono bg-white/5 rounded-full">Object-Oriented-Programming</span>
+                            <span class="px-3 py-1 text-[10px] mono bg-white/5 rounded-full">Work In Progress</span>
+                        </div>
+                        
+                        <div class="mt-6 inline-block text-xs mono opacity-40 border-b border-white/10 pb-1 group-hover:opacity-100 transition-opacity pointer-events-auto relative z-30">View Source Code →</div>
+                    </div>
+                </article>
 
-                <article class="project-card glass p-10 rounded-3xl hover:border-white/20 transition-all group text-center relative overflow-hidden" data-project="2">
-                    <a href="https://github.com/ZeyadYasser114/JustToDO" target="_blank" class="absolute inset-0 z-20" aria-label="View JustToDo"></a>
+                <article class="project-card glass p-10 rounded-3xl hover:border-white/20 transition-all group text-center relative overflow-hidden">
+                    <a href="https://github.com/ZeyadYasser114/JustToDO" target="_blank" rel="noopener noreferrer" class="absolute inset-0 z-20" aria-label="View JustToDo"></a>
                     
                     <div class="absolute inset-0 bg-gradient-to-br from-white/0 to-white/0 group-hover:from-white/5 group-hover:to-transparent transition-all pointer-events-none"></div>
                     
@@ -316,20 +307,20 @@
             <div class="cursive text-3xl mb-4 opacity-80">Founder at Meraki Studios</div>
             <p class="mono text-[10px] uppercase tracking-[0.4em] opacity-30 mb-8">Animation • Editing • Production</p>
             <div class="flex justify-center space-x-8 text-sm mono opacity-40">
-                <a href="https://github.com/ZeyadYasser114" target="_blank" class="hover:text-white transition-colors">GitHub</a>
+                <a href="https://github.com/ZeyadYasser114" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">GitHub</a>
                 <a href="mailto:zeyad2007.4y@gmail.com" class="hover:text-white transition-colors">Email</a>
             </div>
-            <p class="mt-12 text-[10px] mono opacity-20">© 2026 ZEYAD YASSER. ALL RIGHTS RESERVED.</p>
+            <p class="mt-12 text-[10px] mono opacity-20">© <span id="year"></span> ZEYAD YASSER. ALL RIGHTS RESERVED.</p>
         </footer>
     </div>
 
     <script>
-        // ==========================================
-        // LENIS SMOOTH SCROLL
-        // ==========================================
-        
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+
         const lenis = new Lenis({
-            duration: 1.2,
+            duration: prefersReducedMotion ? 0 : 1.2,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             direction: 'vertical',
             gestureDirection: 'vertical',
@@ -347,25 +338,21 @@
 
         requestAnimationFrame(raf);
 
-        // ==========================================
-        // ENHANCED SCATTER PARTICLE SYSTEM
-        // ==========================================
-        
         class Particle {
-            constructor(canvas, ctx) {
-                this.canvas = canvas;
-                this.ctx = ctx;
+            constructor(system) {
+                this.system = system;
+                this.ctx = system.ctx;
                 this.reset();
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
+                this.x = Math.random() * system.width;
+                this.y = Math.random() * system.height;
                 this.glow = 0;
                 this.vx = 0;
                 this.vy = 0;
             }
 
             reset() {
-                this.x = Math.random() * this.canvas.width;
-                this.y = Math.random() * this.canvas.height;
+                this.x = Math.random() * this.system.width;
+                this.y = Math.random() * this.system.height;
                 this.size = Math.random() * 2 + 0.5;
                 this.baseX = this.x;
                 this.baseY = this.y;
@@ -392,23 +379,19 @@
             }
 
             update(mouse, scatterPoint) {
-                // Natural floating movement
                 this.angle += this.va;
                 
-                // Apply velocity with damping
                 this.vx *= 0.95;
                 this.vy *= 0.95;
                 
                 this.x += Math.cos(this.angle) * 0.3 + this.speedX + this.vx;
                 this.y += Math.sin(this.angle) * 0.3 + this.speedY + this.vy;
 
-                // Mouse interaction
                 let targetX = mouse.x;
                 let targetY = mouse.y;
                 let maxDistance = 150;
                 let isScatter = false;
 
-                // Use scatter point if provided (for card hover)
                 if (scatterPoint && scatterPoint.x !== null) {
                     targetX = scatterPoint.x;
                     targetY = scatterPoint.y;
@@ -427,12 +410,10 @@
                         let forceDirectionY = dy / distance;
                         
                         if (isScatter) {
-                            // Stronger, immediate scatter for card hover
                             this.vx -= forceDirectionX * force * 5;
                             this.vy -= forceDirectionY * force * 5;
                             this.glow = Math.max(this.glow, force * 30);
                         } else {
-                            // Gentle mouse follow
                             let directionX = forceDirectionX * force * this.density * -0.5;
                             let directionY = forceDirectionY * force * this.density * -0.5;
                             this.x += directionX;
@@ -449,13 +430,11 @@
                     this.glow += (0 - this.glow) * 0.1;
                 }
 
-                // Boundary wrap
-                if (this.x < 0) this.x = this.canvas.width;
-                if (this.x > this.canvas.width) this.x = 0;
-                if (this.y < 0) this.y = this.canvas.height;
-                if (this.y > this.canvas.height) this.y = 0;
+                if (this.x < 0) this.x = this.system.width;
+                if (this.x > this.system.width) this.x = 0;
+                if (this.y < 0) this.y = this.system.height;
+                if (this.y > this.system.height) this.y = 0;
 
-                // Gentle return to base position
                 if (targetX === null && scatterPoint === null) {
                     this.x += (this.baseX - this.x) * 0.01;
                     this.y += (this.baseY - this.y) * 0.01;
@@ -485,11 +464,14 @@
                 this.canvas = document.getElementById('scatter-canvas');
                 this.ctx = this.canvas.getContext('2d');
                 this.particles = [];
-                this.particleCount = window.innerWidth < 768 ? 50 : 100;
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.particleCount = this.width < 768 ? 50 : 100;
                 this.mouse = { x: null, y: null };
                 this.scatterPoint = { x: null, y: null, active: false };
                 this.connectionDistance = 100;
                 this.maxConnections = 3;
+                this.isPaused = false;
                 
                 this.init();
                 this.animate();
@@ -503,15 +485,21 @@
             }
 
             resize() {
-                this.canvas.width = window.innerWidth;
-                this.canvas.height = window.innerHeight;
-                this.particleCount = window.innerWidth < 768 ? 50 : 100;
+                const dpr = window.devicePixelRatio || 1;
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.canvas.width = this.width * dpr;
+                this.canvas.height = this.height * dpr;
+                this.canvas.style.width = this.width + 'px';
+                this.canvas.style.height = this.height + 'px';
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                this.particleCount = this.width < 768 ? 50 : 100;
             }
 
             createParticles() {
                 this.particles = [];
                 for (let i = 0; i < this.particleCount; i++) {
-                    this.particles.push(new Particle(this.canvas, this.ctx));
+                    this.particles.push(new Particle(this));
                 }
             }
 
@@ -535,7 +523,6 @@
                     }
                 });
 
-                // Touch support
                 window.addEventListener('touchmove', (e) => {
                     if (!this.scatterPoint.active) {
                         this.mouse.x = e.touches[0].clientX;
@@ -549,26 +536,27 @@
                         this.mouse.y = null;
                     }
                 });
+
+                document.addEventListener('visibilitychange', () => {
+                    this.isPaused = document.hidden;
+                });
             }
 
             setupCardInteractions() {
                 const cards = document.querySelectorAll('.project-card, .tech-card');
                 
                 cards.forEach(card => {
-                    // Use mouseenter on the card itself
-                    card.addEventListener('mouseenter', (e) => {
+                    card.addEventListener('mouseenter', () => {
                         const rect = card.getBoundingClientRect();
                         this.scatterPoint.x = rect.left + rect.width / 2;
                         this.scatterPoint.y = rect.top + rect.height / 2;
                         this.scatterPoint.active = true;
                         
-                        // Clear mouse position to prevent conflict
                         this.mouse.x = null;
                         this.mouse.y = null;
                     });
                     
                     card.addEventListener('mouseleave', () => {
-                        // Delay clearing scatter to let particles drift
                         setTimeout(() => {
                             this.scatterPoint.active = false;
                             this.scatterPoint.x = null;
@@ -579,6 +567,8 @@
             }
 
             drawConnections() {
+                if (this.width < 768) return;
+
                 for (let i = 0; i < this.particles.length; i++) {
                     let connections = 0;
                     for (let j = i + 1; j < this.particles.length; j++) {
@@ -603,7 +593,12 @@
             }
 
             animate() {
-                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                if (this.isPaused) {
+                    requestAnimationFrame(() => this.animate());
+                    return;
+                }
+
+                this.ctx.clearRect(0, 0, this.width, this.height);
                 
                 const scatter = this.scatterPoint.active ? this.scatterPoint : null;
                 
@@ -618,15 +613,31 @@
             }
         }
 
-        // Initialize scatter system
         window.addEventListener('load', () => {
-            new ScatterSystem();
+            if (!prefersReducedMotion) {
+                new ScatterSystem();
+            }
         });
 
-        // ==========================================
-        // SCRAMBLE TEXT ANIMATION
-        // ==========================================
-        
+        document.querySelectorAll('.tech-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                if (prefersReducedMotion) return;
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -6;
+                const rotateY = ((x - centerX) / centerX) * 6;
+
+                card.style.transform = `perspective(600px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(600px) rotateX(0deg) rotateY(0deg) scale(1)';
+            });
+        });
+
         class ScrambleText {
             constructor(element) {
                 this.element = element;
@@ -637,7 +648,6 @@
             }
 
             setText(newText) {
-                // Cancel any existing animation
                 if (this.frameRequest) {
                     cancelAnimationFrame(this.frameRequest);
                 }
@@ -700,7 +710,6 @@
             }
         }
 
-        // Intersection Observer for scroll-triggered animation
         const observerOptions = {
             threshold: 0.3,
             rootMargin: '0px'
@@ -728,7 +737,6 @@
         document.querySelectorAll('.project-card').forEach(card => {
             observer.observe(card);
             
-            // Replay scramble on hover
             card.addEventListener('mouseenter', () => {
                 const scrambleElements = card.querySelectorAll('.scramble-text');
                 scrambleElements.forEach((element, index) => {
@@ -741,10 +749,6 @@
             });
         });
 
-        // ==========================================
-        // SECTION FADE-IN ANIMATION
-        // ==========================================
-        
         const revealElements = document.querySelectorAll('.reveal');
         
         const revealObserver = new IntersectionObserver((entries) => {
@@ -760,10 +764,6 @@
 
         revealElements.forEach(el => revealObserver.observe(el));
 
-        // ==========================================
-        // SMOOTH SCROLL WITH LENIS
-        // ==========================================
-        
         document.querySelectorAll('.scroll-link').forEach(link => {
             link.addEventListener('click', function(e) {
                 e.preventDefault();
