@@ -109,7 +109,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = `rgba(157,190,130,${(mobile ? 0.09 : 0.15) + excitation * 0.15})`;
+      ctx.strokeStyle = `rgba(174,164,214,${(mobile ? 0.09 : 0.15) + excitation * 0.15})`;
       ctx.lineWidth = 0.65;
       ctx.stroke();
     });
@@ -125,13 +125,13 @@ document.getElementById("year").textContent = new Date().getFullYear();
       const x = a.x + (b.x - a.x) * p,
         y = a.y + (b.y - a.y) * p;
       const glow = ctx.createRadialGradient(x, y, 0, x, y, 9);
-      glow.addColorStop(0, "rgba(208,239,167,.5)");
-      glow.addColorStop(1, "rgba(208,239,167,0)");
+      glow.addColorStop(0, "rgba(235,229,250,.5)");
+      glow.addColorStop(1, "rgba(235,229,250,0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(x, y, 9, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#d4ecb5";
+      ctx.fillStyle = "#eee9f8";
       ctx.beginPath();
       ctx.arc(x, y, 1.3, 0, Math.PI * 2);
       ctx.fill();
@@ -147,13 +147,13 @@ document.getElementById("year").textContent = new Date().getFullYear();
         node.y,
         12 + node.energy * 10,
       );
-      glow.addColorStop(0, `rgba(180,215,145,${opacity * 0.3})`);
-      glow.addColorStop(1, "rgba(180,215,145,0)");
+      glow.addColorStop(0, `rgba(183,169,222,${opacity * 0.3})`);
+      glow.addColorStop(1, "rgba(183,169,222,0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(node.x, node.y, 12 + node.energy * 10, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = `rgba(195,225,160,${opacity})`;
+      ctx.fillStyle = `rgba(209,198,235,${opacity})`;
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.size + node.energy, 0, Math.PI * 2);
       ctx.fill();
@@ -225,4 +225,32 @@ document.getElementById("year").textContent = new Date().getFullYear();
   });
   resize();
   sync();
+})();
+
+// A tiny signature detail: hover, keyboard focus, or tap to reveal.
+(() => {
+  const button = document.querySelector(".human-button");
+  const signature = document.querySelector(".human-signature");
+  if (!button || !signature) return;
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") === "true";
+    button.setAttribute("aria-expanded", String(!open));
+  });
+  document.addEventListener("click", (event) => {
+    if (!signature.contains(event.target))
+      button.setAttribute("aria-expanded", "false");
+  });
+  signature.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      button.setAttribute("aria-expanded", "false");
+      signature.classList.add("detail-dismissed");
+    }
+  });
+  signature.addEventListener("pointerleave", () =>
+    signature.classList.remove("detail-dismissed"),
+  );
+  signature.addEventListener("focusout", () => {
+    button.setAttribute("aria-expanded", "false");
+    signature.classList.remove("detail-dismissed");
+  });
 })();
