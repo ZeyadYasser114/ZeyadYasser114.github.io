@@ -951,3 +951,44 @@ nav .nav-contact span {
     animation: none !important;
   }
 }
+
+/* Keep drag input over the sculpture, away from the introduction and links. */
+.neural-interaction {
+  position: absolute;
+  right: -4%;
+  top: 10%;
+  width: 38%;
+  height: 65%;
+  z-index: 2;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 24px;
+}
+.neural-interaction.is-dragging {
+  cursor: grabbing;
+}
+.neural-interaction:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 5px;
+}
+@media (max-width: 760px) {
+  .neural-interaction {
+    top: auto;
+    bottom: 150px;
+    right: -5%;
+    width: 32%;
+    height: 180px;
+  }
+}
+
+.neural-label {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.hero.is-dragging,
+.hero.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}

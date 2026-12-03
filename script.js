@@ -2,7 +2,7 @@
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// A lightweight neural graph: impulses travel along synapses and excite adjacent nodes.
+// Perspective-projected 3D neural sculpture, rendered without a graphics dependency.
 (() => {
   const canvas = document.getElementById("network");
   const ctx = canvas.getContext("2d");
@@ -11,162 +11,220 @@ document.getElementById("year").textContent = new Date().getFullYear();
     toggle.hidden = true;
     return;
   }
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = reducedMotion.matches;
-  let width = 0,
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = reduced.matches,
+    width = 0,
     height = 0,
-    nodes = [],
+    radius = 0;
+  let nodes = [],
     edges = [],
-    impulses = [];
-  let frame = 0,
+    pulses = [],
+    frame = 0,
     last = 0,
     clock = 0,
-    spawnClock = 0;
-  let pointer = { x: -1000, y: -1000 };
-  // Seeded randomness keeps the composition stable on resize.
+    spawn = 0;
+  let tiltX = 0,
+    tiltY = 0;
+  const interaction = document.querySelector(".hero");
+  const keyboardControl = document.querySelector(".neural-interaction");
+  let yaw = 0.3,
+    pitch = -0.12,
+    velocityX = 0,
+    velocityY = 0;
+  let dragging = false,
+    dragId = null,
+    dragX = 0,
+    dragY = 0,
+    moved = false;
+  let idleTime = 2;
+  const pointer = { x: -9999, y: -9999, active: false };
   let seed = 114;
   const random = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   function resize() {
-    const rect = document.querySelector(".hero").getBoundingClientRect();
-    width = window.innerWidth;
-    height = rect.height + document.querySelector(".header").offsetHeight + 80;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    canvas.style.height = height + "px";
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    width = innerWidth;
+    height =
+      document.querySelector(".hero").offsetHeight +
+      document.querySelector(".header").offsetHeight +
+      80;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    radius = Math.min(width < 760 ? width * 0.63 : width * 0.3, height * 0.4);
     seed = 114;
     nodes = [];
     edges = [];
-    impulses = [];
-    const mobile = width < 760;
-    const count = mobile ? 52 : 95;
-    // The graph is concentrated on the right, leaving the text comfortably legible.
+    pulses = [];
+    const count = width < 760 ? 100 : 180;
     for (let i = 0; i < count; i++) {
-      const angle = random() * Math.PI * 2;
-      const radius = Math.sqrt(random());
-      const x =
-        width * (mobile ? 0.88 : 0.78) +
-        Math.cos(angle) * radius * width * (mobile ? 0.65 : 0.34);
-      const y = height * 0.47 + Math.sin(angle) * radius * height * 0.49;
+      const y = 1 - (2 * (i + 0.5)) / count;
+      const angle = i * Math.PI * (3 - Math.sqrt(5));
+      const r = Math.sqrt(1 - y * y);
+      const shell = 0.7 + random() * 0.3;
       nodes.push({
-        x,
-        y,
-        baseX: x,
-        baseY: y,
-        phase: random() * 6.28,
-        size: random() * 1.8 + 0.7,
+        x: Math.cos(angle) * r * shell,
+        y: y * shell,
+        z: Math.sin(angle) * r * shell,
+        size: 1.5 + random() * 1.8,
         energy: 0,
       });
     }
-    const reach = mobile ? 128 : Math.min(180, width * 0.14);
-    nodes.forEach((node, i) => {
-      const neighbors = nodes
-        .map((other, j) => ({
-          j,
-          distance: Math.hypot(node.x - other.x, node.y - other.y),
-        }))
-        .filter((n) => n.j !== i && n.distance < reach)
-        .sort((a, b) => a.distance - b.distance)
-        .slice(0, 3);
-      neighbors.forEach(({ j }) => {
-        if (
-          !edges.some(
-            (e) => (e.a === i && e.b === j) || (e.a === j && e.b === i),
-          )
-        )
-          edges.push({ a: i, b: j });
-      });
+    nodes.forEach((a, i) => {
+      nodes
+        .map((b, j) => ({ j, d: Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) }))
+        .filter((n) => n.j !== i)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 5)
+        .forEach(({ j }) => {
+          if (!edges.some((e) => e.a === j && e.b === i))
+            edges.push({ a: i, b: j });
+        });
     });
     draw(0);
   }
-
-  function fire(index) {
-    const edge = edges[index];
-    if (!edge || impulses.length > 32) return;
-    nodes[edge.a].energy = 1;
-    impulses.push({ edge, progress: 0, speed: 0.3 + Math.random() * 0.45 });
+  function project(point) {
+    const turn = yaw + tiltY,
+      lean = pitch + tiltX;
+    const x = point.x * Math.cos(turn) + point.z * Math.sin(turn);
+    const z = -point.x * Math.sin(turn) + point.z * Math.cos(turn);
+    const y = point.y * Math.cos(lean) - z * Math.sin(lean);
+    const depth = point.y * Math.sin(lean) + z * Math.cos(lean);
+    const scale = 3.6 / (3.6 - depth);
+    return {
+      x: width * (width < 760 ? 0.9 : 0.83) + x * radius * scale,
+      y: height * 0.48 + y * radius * scale,
+      depth,
+      scale,
+    };
   }
-
+  function fire(index) {
+    if (!edges[index] || pulses.length >= 24) return;
+    pulses.push({
+      edge: edges[index],
+      t: 0,
+      speed: 0.5 + Math.random() * 0.35,
+    });
+    nodes[edges[index].a].energy = 1;
+  }
   function draw(dt) {
     ctx.clearRect(0, 0, width, height);
-    const mobile = width < 760;
-    nodes.forEach((node) => {
-      node.x = node.baseX + Math.sin(clock * 0.15 + node.phase) * 7;
-      node.y = node.baseY + Math.cos(clock * 0.12 + node.phase) * 7;
-      node.energy = Math.max(0, node.energy - dt * 0.7);
-      if (Math.hypot(node.x - pointer.x, node.y - pointer.y) < 100)
-        node.energy = Math.max(node.energy, 0.65);
+    const easing = 1 - Math.exp(-dt * 3);
+    const targetX = pointer.active
+      ? clamp((pointer.y / height - 0.5) * 0.35, -0.22, 0.22)
+      : 0;
+    const targetY = pointer.active
+      ? clamp((pointer.x / width - 0.5) * 0.5, -0.25, 0.25)
+      : 0;
+    tiltX += (targetX - tiltX) * easing;
+    tiltY += (targetY - tiltY) * easing;
+    const projected = nodes.map(project);
+    nodes.forEach((node, i) => {
+      node.energy = Math.max(0, node.energy - dt * 0.75);
+      if (
+        pointer.active &&
+        Math.hypot(projected[i].x - pointer.x, projected[i].y - pointer.y) < 65
+      )
+        node.energy = Math.max(node.energy, 0.7);
     });
-    edges.forEach((edge) => {
-      const a = nodes[edge.a],
-        b = nodes[edge.b];
-      const excitation = Math.max(a.energy, b.energy);
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = `rgba(174,164,214,${(mobile ? 0.09 : 0.15) + excitation * 0.15})`;
-      ctx.lineWidth = 0.65;
-      ctx.stroke();
-    });
-    impulses = impulses.filter((impulse) => {
-      impulse.progress += dt * impulse.speed;
-      if (impulse.progress >= 1) {
-        nodes[impulse.edge.b].energy = 1;
+    const opacity = width < 760 ? 0.58 : 1;
+    edges
+      .slice()
+      .sort(
+        (a, b) =>
+          projected[a.a].depth +
+          projected[a.b].depth -
+          (projected[b.a].depth + projected[b.b].depth),
+      )
+      .forEach((edge) => {
+        const a = projected[edge.a],
+          b = projected[edge.b];
+        const depth = (a.depth + b.depth + 2) / 4;
+        ctx.strokeStyle = `rgba(174,164,214,${(0.045 + depth * 0.2 + Math.max(nodes[edge.a].energy, nodes[edge.b].energy) * 0.15) * opacity})`;
+        ctx.lineWidth = 0.45 + depth * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      });
+    pulses = pulses.filter((pulse) => {
+      pulse.t += dt * pulse.speed;
+      if (pulse.t >= 1) {
+        nodes[pulse.edge.b].energy = 1;
         return false;
       }
-      const a = nodes[impulse.edge.a],
-        b = nodes[impulse.edge.b],
-        p = impulse.progress;
-      const x = a.x + (b.x - a.x) * p,
-        y = a.y + (b.y - a.y) * p;
-      const glow = ctx.createRadialGradient(x, y, 0, x, y, 9);
-      glow.addColorStop(0, "rgba(235,229,250,.5)");
-      glow.addColorStop(1, "rgba(235,229,250,0)");
-      ctx.fillStyle = glow;
+      const a = nodes[pulse.edge.a],
+        b = nodes[pulse.edge.b],
+        t = pulse.t;
+      // Project the moving 3D point itself, rather than interpolating screen coordinates.
+      const p = project({
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        z: a.z + (b.z - a.z) * t,
+      });
+      glow(p.x, p.y, 8 * p.scale, 0.38 * opacity);
+      ctx.fillStyle = `rgba(239,233,250,${(0.5 + p.depth * 0.2) * opacity})`;
       ctx.beginPath();
-      ctx.arc(x, y, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#eee9f8";
-      ctx.beginPath();
-      ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 1.3 * p.scale, 0, Math.PI * 2);
       ctx.fill();
       return true;
     });
-    nodes.forEach((node) => {
-      const opacity = (mobile ? 0.2 : 0.35) + node.energy * 0.6;
-      const glow = ctx.createRadialGradient(
-        node.x,
-        node.y,
-        0,
-        node.x,
-        node.y,
-        12 + node.energy * 10,
-      );
-      glow.addColorStop(0, `rgba(183,169,222,${opacity * 0.3})`);
-      glow.addColorStop(1, "rgba(183,169,222,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, 12 + node.energy * 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = `rgba(209,198,235,${opacity})`;
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, node.size + node.energy, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    projected
+      .map((p, i) => ({ ...p, i }))
+      .sort((a, b) => a.depth - b.depth)
+      .forEach((p) => {
+        const node = nodes[p.i],
+          r = (node.size + node.energy) * p.scale;
+        const alpha =
+          (0.35 + (p.depth + 1) * 0.24 + node.energy * 0.16) * opacity;
+        glow(p.x, p.y, (10 + node.energy * 12) * p.scale, alpha * 0.24);
+        const sphere = ctx.createRadialGradient(
+          p.x - r * 0.3,
+          p.y - r * 0.35,
+          r * 0.05,
+          p.x,
+          p.y,
+          r,
+        );
+        sphere.addColorStop(0, `rgba(242,236,255,${alpha})`);
+        sphere.addColorStop(0.4, `rgba(182,168,220,${alpha})`);
+        sphere.addColorStop(1, `rgba(91,77,132,${alpha * 0.65})`);
+        ctx.fillStyle = sphere;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+  }
+  function glow(x, y, r, alpha) {
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
+    gradient.addColorStop(0, `rgba(183,169,222,${alpha})`);
+    gradient.addColorStop(1, "rgba(183,169,222,0)");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
   }
   function tick(time) {
     const dt = last ? Math.min((time - last) / 1000, 0.05) : 0;
     last = time;
     clock += dt;
-    spawnClock += dt;
-    if (spawnClock > 0.38) {
+    if (!dragging) {
+      idleTime += dt;
+      const resume = clamp((idleTime - 0.35) / 1.1, 0, 1);
+      yaw += (velocityY + 0.065 * resume) * dt;
+      pitch = clamp(pitch + velocityX * dt, -1.2, 1.2);
+      velocityX *= Math.exp(-dt * 4);
+      velocityY *= Math.exp(-dt * 4);
+    }
+    spawn += dt;
+    if (spawn > 0.32) {
       fire(Math.floor(Math.random() * edges.length));
-      spawnClock = 0;
+      spawn = 0;
     }
     draw(dt);
     frame = requestAnimationFrame(tick);
@@ -180,45 +238,154 @@ document.getElementById("year").textContent = new Date().getFullYear();
       "aria-label",
       paused ? "Play neural animation" : "Pause neural animation",
     );
-    if (!paused && !document.hidden && window.scrollY < height)
+    if (!paused && !document.hidden && scrollY < height)
       frame = requestAnimationFrame(tick);
   }
   toggle.addEventListener("click", () => {
     paused = !paused;
     sync();
   });
-  reducedMotion.addEventListener("change", (event) => {
+  reduced.addEventListener("change", (event) => {
     paused = event.matches;
+    pointer.active = false;
     sync();
   });
   document.addEventListener("visibilitychange", sync);
-  let inView = true;
-  window.addEventListener(
+  let visible = true;
+  addEventListener(
     "scroll",
     () => {
-      const visible = window.scrollY < height;
-      if (visible !== inView) {
-        inView = visible;
+      const next = scrollY < height;
+      if (next !== visible) {
+        visible = next;
         sync();
       }
     },
     { passive: true },
   );
-  window.addEventListener(
+  addEventListener(
     "pointermove",
     (event) => {
-      if (!paused)
-        pointer = { x: event.clientX, y: event.clientY + window.scrollY };
+      if (!paused) {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY + scrollY;
+        pointer.active = pointer.y < height;
+      }
     },
     { passive: true },
   );
   document.addEventListener("pointerleave", () => {
-    pointer = { x: -1000, y: -1000 };
+    pointer.active = false;
   });
-  let resizeTimer;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
+  addEventListener(
+    "pointerup",
+    (event) => {
+      if (
+        paused ||
+        moved ||
+        event.target.closest("a, button") ||
+        event.clientY + scrollY > height
+      )
+        return;
+      const x = event.clientX,
+        y = event.clientY + scrollY;
+      const nearest = nodes
+        .map((n, i) => ({ i, p: project(n) }))
+        .sort(
+          (a, b) =>
+            Math.hypot(a.p.x - x, a.p.y - y) - Math.hypot(b.p.x - x, b.p.y - y),
+        )[0];
+      if (nearest && Math.hypot(nearest.p.x - x, nearest.p.y - y) < 100) {
+        nodes[nearest.i].energy = 1;
+        edges.forEach((e, i) => {
+          if (e.a === nearest.i || e.b === nearest.i) fire(i);
+        });
+      }
+      if (event.pointerType === "touch") pointer.active = false;
+    },
+    { passive: true },
+  );
+  function endDrag(event) {
+    if (event && event.pointerId !== dragId) return;
+    dragging = false;
+    idleTime = 0;
+    interaction?.classList.remove("is-dragging");
+    const capturedId = dragId;
+    dragId = null;
+    if (capturedId !== null && interaction?.hasPointerCapture(capturedId))
+      interaction.releasePointerCapture(capturedId);
+    pointer.active = false;
+  }
+  if (interaction) {
+    document.addEventListener("pointerdown", (event) => {
+      moved = false;
+      if (
+        event.isPrimary === false ||
+        event.button !== 0 ||
+        event.target.closest("a, button, input, textarea, select")
+      )
+        return;
+      const x = event.clientX,
+        y = event.clientY + scrollY;
+      const centerX = width * (width < 760 ? 0.9 : 0.83);
+      if (Math.hypot(x - centerX, y - height * 0.48) > radius * 1.25) return;
+      // Document-level input also covers the sculpture outside the hero bounds.
+      // Touch keeps pan-y behavior through the dedicated interaction surface.
+      if (event.pointerType === "mouse") event.preventDefault();
+      dragging = true;
+      dragId = event.pointerId;
+      dragX = event.clientX;
+      dragY = event.clientY;
+      velocityX = velocityY = 0;
+      interaction.setPointerCapture?.(dragId);
+      interaction.classList.add("is-dragging");
+    });
+    document.addEventListener("pointermove", (event) => {
+      if (!dragging || event.pointerId !== dragId) return;
+      const dx = event.clientX - dragX,
+        dy = event.clientY - dragY;
+      if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+      yaw += dx * 0.007;
+      pitch = clamp(pitch + dy * 0.006, -1.2, 1.2);
+      velocityY = clamp(dx * 0.1, -1.5, 1.5);
+      velocityX = clamp(dy * 0.08, -1, 1);
+      dragX = event.clientX;
+      dragY = event.clientY;
+      // Manual input must paint immediately, even when auto-animation is paused
+      // (including the reduced-motion default).
+      if (paused) draw(0);
+    });
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", endDrag);
+    interaction.addEventListener("lostpointercapture", endDrag);
+    keyboardControl?.addEventListener("keydown", (event) => {
+      if (
+        !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)
+      )
+        return;
+      event.preventDefault();
+      idleTime = 0;
+      if (event.key === "ArrowLeft") yaw -= 0.12;
+      if (event.key === "ArrowRight") yaw += 0.12;
+      if (event.key === "ArrowUp") pitch = clamp(pitch - 0.12, -1.2, 1.2);
+      if (event.key === "ArrowDown") pitch = clamp(pitch + 0.12, -1.2, 1.2);
+      if (paused) draw(0);
+    });
+    toggle.addEventListener("click", () => {
+      if (paused) endDrag();
+    });
+    reduced.addEventListener("change", () => {
+      endDrag();
+      velocityX = velocityY = 0;
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) endDrag();
+    });
+  }
+  let timer;
+  addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
       resize();
       sync();
     }, 150);
