@@ -22,7 +22,7 @@
     <link rel="canonical" href="https://zeyadyasser114.github.io/" />
     <link rel="icon" href="favicon-32x32.png" />
     <link rel="stylesheet" href="style.css" />
-    <script src="script.js" defer></script>
+    <script src="script.js?v=neural-drag-2" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#work">Skip to projects</a>
@@ -40,6 +40,13 @@
       </header>
       <main>
         <section class="hero wrap" aria-labelledby="hero-title">
+          <div
+            class="neural-interaction"
+            tabindex="0"
+            role="group"
+            aria-label="Interactive neural network. Drag to spin, or use arrow keys. Automatic rotation resumes when you stop."
+            aria-describedby="neural-drag-hint"
+          ></div>
           <div class="hero-copy">
             <p class="eyebrow">
               <span class="status-dot"></span> DEVELOPER BY LOGIC. CREATOR BY
@@ -67,11 +74,8 @@
               >
             </div>
           </div>
-          <div class="neural-label" aria-hidden="true">
-            <span class="cross">+</span> A THOUGHT BECOMES A CONNECTION.<br /><span
-              class="label-indent"
-              >A CONNECTION BECOMES SOMETHING NEW.</span
-            >
+          <div class="neural-label" id="neural-drag-hint">
+            <span class="cross" aria-hidden="true">+</span> DRAG TO SPIN
           </div>
           <div class="hero-bottom">
             <a href="#work"><span>↓</span> SCROLL TO EXPLORE</a>
