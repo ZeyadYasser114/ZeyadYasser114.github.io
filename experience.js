@@ -3454,9 +3454,11 @@ function inspectStart(id) {
   const reach = id === 'sap1' ? 1.55 : 1.35;
   const awayFromWall = fromPos.z >= 0 ? -1 : 1;   /* stand between the item and the room */
   const vantage = new THREE.Vector3(fromPos.x, Math.min(fromPos.y + lift, 1.85), fromPos.z + awayFromWall * reach);
+  const lookM = new THREE.Matrix4().lookAt(vantage, fromPos, INSPECT_UP);
+  const vantageQuat = new THREE.Quaternion().setFromRotationMatrix(lookM);
   flyTo([vantage.x, vantage.y, vantage.z], [fromPos.x, fromPos.y, fromPos.z], id);
 
-  const pose = liveInspectPose(id, fitRH, fitRV, halfY);
+  const pose = inspectPoseFor(vantage, vantageQuat, id, fitRH, fitRV, halfY);
 
   const anchor = new THREE.Group();
   anchor.position.copy(fromPos);
@@ -3522,33 +3524,36 @@ function inspectNdc() {
   const sheet = Math.min(330, w * 0.92) + 16;
   return { x: -sheet / w, y: 0 };
 }
-/* distance from the model's own bounds + the free-area width — fits at any window size */
-function liveInspectPose(id, fitRH, fitRV, halfY) {
+/* distance from the model's own bounds + the free-area width — fits at any window size.
+   Computed from the FINAL camera pose (post fly-to) so the target is fixed for the
+   whole flight — recomputing from the live camera used to swing the model through
+   the room into the far wall early in the tween */
+function inspectPoseFor(camPos, camQuat, id, fitRH, fitRV, halfY) {
+  const tmpCam = camera.clone();
+  tmpCam.position.copy(camPos);
+  tmpCam.quaternion.copy(camQuat);
+  tmpCam.updateProjectionMatrix();
+  tmpCam.updateMatrixWorld();
   const ndc = inspectNdc();
-  const p = new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(camera);
-  const dir = p.sub(camera.position).normalize();
-  const vHalf = THREE.MathUtils.degToRad(camera.fov * 0.5);
-  const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+  const p = new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(tmpCam);
+  const dir = p.sub(camPos).normalize();
+  const vHalf = THREE.MathUtils.degToRad(tmpCam.fov * 0.5);
+  const hHalf = Math.atan(Math.tan(vHalf) * tmpCam.aspect);
   const sheetPx = window.innerWidth > 720 ? Math.min(330, window.innerWidth * 0.92) + 16 : 0;
   const freeFrac = THREE.MathUtils.clamp((window.innerWidth - sheetPx) / window.innerWidth, 0.4, 1);
   const fill = 0.6;
   const dV = fitRV / (Math.tan(vHalf) * fill);
   const dH = fitRH / (Math.tan(hHalf) * freeFrac * fill);
   const dist = Math.max(dV, dH, 0.9);
-  const baseTarget = camera.position.clone().addScaledVector(dir, dist);
+  const baseTarget = camPos.clone().addScaledVector(dir, dist);
   baseTarget.y = Math.max(baseTarget.y, benchTopY + halfY + 0.06);   /* stays clear of the bench top — never clip into it */
-  const m = new THREE.Matrix4().lookAt(baseTarget, camera.position, INSPECT_UP);
+  const m = new THREE.Matrix4().lookAt(baseTarget, camPos, INSPECT_UP);
   const quat = new THREE.Quaternion().setFromRotationMatrix(m);
   return { baseTarget, quat };
 }
 function inspectTick(dt, elapsed) {
   const st = inspectState;
   if (!st) return;
-  if (st.mode !== 'out') {
-    const pose = liveInspectPose(st.id, st.fitRH, st.fitRV, st.halfY);
-    st.baseTarget = pose.baseTarget;
-    st.targetQuat = pose.quat;
-  }
   if (st.mode === 'in' || st.mode === 'out') {
     st.t += dt / st.dur;
     const k = easeInOutCubic(Math.min(st.t, 1));
@@ -3934,6 +3939,12 @@ function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  if (inspectState && inspectState.mode !== 'out') {
+    const st = inspectState;
+    const pose = inspectPoseFor(camera.position, camera.quaternion, st.id, st.fitRH, st.fitRV, st.halfY);
+    st.baseTarget.copy(pose.baseTarget);
+    st.targetQuat.copy(pose.quat);
+  }
 }
 window.addEventListener('resize', onResize);
 animate();
