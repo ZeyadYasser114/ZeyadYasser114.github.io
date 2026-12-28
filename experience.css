@@ -63,15 +63,15 @@ body.mouse-locked .crosshair{opacity:1}
 /* ── Detail panel ───────────────────────────────────────── */
 .panel-backdrop{position:fixed;inset:0;z-index:8;background:rgba(4,6,8,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .35s}
 .panel-backdrop.visible{opacity:1}
-.panel{position:fixed;z-index:9;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--panel);border-left:1px solid var(--line);padding:88px clamp(24px,4vw,44px) 34px;overflow-y:auto;overscroll-behavior:contain;transform:translateX(103%);transition:transform .5s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column;box-shadow:-30px 0 80px rgba(0,0,0,.5)}
+.panel{position:fixed;z-index:9;top:0;right:0;bottom:0;width:min(380px,100vw);background:var(--panel);border-left:1px solid var(--line);padding:84px clamp(20px,3.2vw,32px) 30px;overflow-y:auto;overscroll-behavior:contain;transform:translateX(103%);transition:transform .5s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column;box-shadow:-30px 0 80px rgba(0,0,0,.5)}
 .panel.visible{transform:translateX(0)}
 .panel-close{position:absolute;top:18px;right:18px;width:42px;height:42px;border:1px solid var(--line);background:transparent;border-radius:2px;cursor:pointer;color:#c9d2cd;display:grid;place-items:center;transition:border-color .2s,color .2s,transform .2s}
 .panel-close svg{width:17px;height:17px}
 .panel-close:hover{border-color:var(--mint);color:#fff;transform:rotate(90deg)}
 .panel-kicker{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--mint);margin-bottom:14px;display:flex;align-items:center;gap:10px}
 .panel-kicker::before{content:"";display:block;width:26px;height:1px;background:var(--mint)}
-.panel-title{font-size:clamp(30px,3.4vw,42px);font-weight:800;letter-spacing:-1.5px;line-height:1.02;margin-bottom:20px}
-.panel-body{color:#a9b2b9;font-size:14px;line-height:1.85}
+.panel-title{font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-1.5px;line-height:1.02;margin-bottom:20px}
+.panel-body{color:#a9b2b9;font-size:13px;line-height:1.75}
 .panel-body p+p{margin-top:14px}
 .panel-body strong{color:#dfe6e0;font-weight:600}
 .panel-body .note{font-family:var(--mono);font-size:9px;letter-spacing:.6px;color:#6f7f76;border:1px solid #23302a;background:#101815;padding:10px 12px;border-radius:2px;margin-top:16px;line-height:1.7}
