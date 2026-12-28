@@ -16,6 +16,7 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 | `assets/aero-delta-logo.png` | The AERO-DELTA team's mission logo, cut out on transparency |
 | `assets/aero-delta-logo.jpeg` | Source file for the logo (kept) |
 | `assets/bliss.jpg` | Bliss-style hill wallpaper for the monitor's Windows XP desktop |
+| `assets/ui-click.wav` | UI mouse click — [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds), CC0 |
 
 ## Controls
 
@@ -29,9 +30,10 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
   (green `start` button) and a taskbar with a live clock. Clicking icons opens
   Notepad documents (About Me, Projects, Now, Contact). `Esc` steps back to
   the room; the Start menu's *Turn Off XP* does the same
-- **Click the gripper or the SAP-1**: you fly in close, a panel with the
-  write-up opens, and you can drag to spin the project. `Esc` closes the
-  panel and flies you back to the exact spot you were standing
+- **Click the robot arm or the SAP-1**: you fly in close; the write-up opens as
+  a paper datasheet pinned to the right edge while the project floats in front
+  of you and you drag to spin it. `Esc` slides the sheet away and flies you
+  back to the exact spot you were standing
 - **Touch**: left half of the screen is a move stick, right half is look
 - **Click what glows**: posters (CORTEX, AERO-DELTA, ToDo API, NASA Space
   Apps), the envelope, the bookshelf, the monitor
@@ -39,7 +41,8 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
   over the city with railings, string lights, a bistro table and two potted
   plants. It's walkable: the collider lets you through the doorway and stops
   you at the railing
-- Sound is synthesized in the browser (room tone, footsteps, UI) and the site
+- Sound is synthesized in the browser (room tone, footsteps, UI clicks) with
+  the mouse click as a real CC0 sample (Kenney, Interface Sounds), and the site
   opens with a Windows 95-style startup chime. Mutable from the HUD
 
 Reduced-motion and keyboard access are supported.
