@@ -204,6 +204,5 @@ body.mouse-locked .crosshair{opacity:1}
 .inspect-hint{position:fixed;z-index:7;left:50%;bottom:78px;transform:translateX(-50%) translateY(6px);font-family:var(--mono);font-size:9px;letter-spacing:1.6px;color:#dfe6e0;background:rgba(14,18,22,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:9px 16px;border-radius:2px;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;white-space:nowrap}
 .inspect-hint i{font-style:normal;color:var(--mint);padding:0 6px}
 body.inspect-open .inspect-hint{opacity:1;transform:translateX(-50%) translateY(0)}
-body.monitor-open .monitor-hint{opacity:1;transform:translateX(-50%) translateY(0)}
 #scene.dragging{cursor:grabbing}
 body.inspect-open #scene{cursor:grab}

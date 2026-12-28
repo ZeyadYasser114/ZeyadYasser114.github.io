@@ -16,7 +16,7 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 | `assets/aero-delta-logo.png` | The AERO-DELTA team's mission logo, cut out on transparency |
 | `assets/aero-delta-logo.jpeg` | Source file for the logo (kept) |
 | `assets/bliss.jpg` | Bliss-style hill wallpaper for the monitor's Windows XP desktop |
-| `assets/ui-click.wav` | UI mouse click — [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds), CC0 |
+| `assets/ui-click.wav` | UI mouse click — gain-baked edit of click_002 from [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds) (CC0), faint but audible |
 
 ## Controls
 
@@ -27,9 +27,10 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 - **LCTRL** toggles the pointer: capture it, or free it with the same button
 - **Click the monitor**: the camera pulls in close and the Windows XP
   desktop is live *on the CRT* — Bliss wallpaper, desktop icons, a Start menu
-  (green `start` button) and a taskbar with a live clock. Clicking icons opens
-  Notepad documents (About Me, Projects, Now, Contact). `Esc` steps back to
-  the room; the Start menu's *Turn Off XP* does the same
+  (green `start` button), a taskbar with a live clock, menu bars, and tray
+  glyphs. Clicking icons opens real apps: About Me and Projects in Notepad,
+  Contact, and a playable Tic Tac Toe (unbeatable minimax machine). `Esc`
+  steps back to the room; the Start menu's *Turn Off XP* does the same
 - **Click the robot arm or the SAP-1**: you fly in close; the write-up opens as
   a paper datasheet pinned to the right edge while the project floats in front
   of you and you drag to spin it. `Esc` slides the sheet away and flies you
