@@ -3536,8 +3536,7 @@ function liveInspectPose(id, fitRH, fitRV, halfY) {
   const dH = fitRH / (Math.tan(hHalf) * freeFrac * fill);
   const dist = Math.max(dV, dH, 0.9);
   const baseTarget = camera.position.clone().addScaledVector(dir, dist);
-  baseTarget.y = Math.max(baseTarget.y, benchTopY + halfY + 0.06);   /* floats clear of the bench top */
-  if (id === 'hand' || id === 'sap1') baseTarget.z = Math.min(baseTarget.z, 3.25);  /* ...in open air, in front of the bench */
+  baseTarget.y = Math.max(baseTarget.y, benchTopY + halfY + 0.06);   /* stays clear of the bench top — never clip into it */
   const m = new THREE.Matrix4().lookAt(baseTarget, camera.position, INSPECT_UP);
   const quat = new THREE.Quaternion().setFromRotationMatrix(m);
   return { baseTarget, quat };
