@@ -3143,7 +3143,7 @@ window.addEventListener('keydown', (e) => {
     if (lockState()) document.exitPointerLock(); else requestLock();
     return;
   }
-  if (e.key === 'Escape') { if (monitorActive) { exitMonitorMode(); return; } closePanel(true); return; }
+  if (e.key === 'Escape') { if (monitorActive) { exitMonitorMode(); return; } closePanel(false); return; }
   if (KEY_CODES.has(e.code)) {
     if (panelIsOpen() || overlayOpen() || monitorActive) return;
     keysDown.add(e.code);
@@ -3794,7 +3794,7 @@ function closePanel(silent) {
   } else {
     document.body.classList.remove('inspect-open');
     rig.inspectId = null;
-    if (rig.mode === 'focus') flyHome(0.95);
+    if (rig.mode !== 'home') flyHome(0.95);
   }
   window.setTimeout(() => { panel.hidden = true; }, 520);
 }
