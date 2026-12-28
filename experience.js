@@ -3634,6 +3634,34 @@ function setBackdrop(open) {
   requestAnimationFrame(() => panelBackdrop.classList.toggle('visible', open));
   if (!open) window.setTimeout(() => { panelBackdrop.hidden = true; }, 380);
 }
+/* the focused piece stays sharp behind the side panel — the backdrop
+   keeps a clear window positioned/sized from the object's own bounds */
+let panelTargetId = null;
+const holeBox = new THREE.Box3();
+const holeSphere = new THREE.Sphere();
+const holeCenter = new THREE.Vector3();
+function setBackdropMask(mask) {
+  panelBackdrop.style.webkitMaskImage = mask;
+  panelBackdrop.style.maskImage = mask;
+}
+function updatePanelBackdropHole() {
+  if (!panelTargetId || !panelBackdrop || panelBackdrop.hidden) return;
+  const it = interactables.find(i => i.id === panelTargetId);
+  if (!it || !it.meshes || it.meshes.length === 0) return;
+  holeBox.makeEmpty();
+  for (const m of it.meshes) holeBox.expandByObject(m);
+  if (holeBox.isEmpty()) return;
+  holeBox.getBoundingSphere(holeSphere);
+  holeCenter.copy(holeSphere.center).project(camera);
+  const w = window.innerWidth, h = window.innerHeight;
+  const x = (holeCenter.x * 0.5 + 0.5) * w;
+  const y = (-holeCenter.y * 0.5 + 0.5) * h;
+  const dist = Math.max(0.5, camera.position.distanceTo(holeSphere.center));
+  const projR = (holeSphere.radius / dist) * (h * 0.5) / Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+  const rx = Math.round(Math.min(Math.max(projR * 1.3, 170), w * 0.45));
+  const ry = Math.round(Math.min(Math.max(projR * 1.55, 205), h * 0.62));
+  setBackdropMask(`radial-gradient(ellipse ${rx}px ${ry}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, transparent 58%, #000 92%)`);
+}
 function openPanel(id) {
   if (!PANELS[id]) return;
   const focusEntry = FOCUS[id];
@@ -3647,6 +3675,8 @@ function openPanel(id) {
     return;
   }
   AudioKit.open();
+  panelTargetId = id;
+  setBackdropMask('');
   fillPanel(id);
   visited.add(id);
   panel.hidden = false;
@@ -3664,6 +3694,8 @@ function openPanel(id) {
 function closePanel(silent) {
   if (!panelIsOpen() && rig.mode === 'home') return;
   if (!silent) AudioKit.close();
+  panelTargetId = null;
+  setBackdropMask('');
   panel.classList.remove('visible');
   setBackdrop(false);
   document.body.classList.remove('panel-open');
@@ -3802,6 +3834,7 @@ function animate(now) {
 
   /* the floating project: bob, turntable, intro/outro tweens */
   inspectTick(dt, elapsed);
+  updatePanelBackdropHole();
 
   /* ambient life */
   dust.rotation.y = elapsed * 0.006;
