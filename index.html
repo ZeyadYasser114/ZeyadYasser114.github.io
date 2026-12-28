@@ -61,8 +61,20 @@
     <button class="panel-back" id="panelBack" type="button">← BACK TO THE ROOM</button>
   </aside>
 
-  <!-- ── Inspect float backdrop: blurs the room behind the project ── -->
+  <!-- ── Inspect float backdrop: blurs the room's edges, keeps the project sharp ── -->
   <div class="inspect-backdrop" id="inspectBackdrop" hidden aria-hidden="true"></div>
+
+  <!-- ── Floating project card: hovers with the project while it is inspected ── -->
+  <div class="inspect-card" id="inspectCard" hidden aria-hidden="true">
+    <button class="inspect-card-close" id="inspectCardClose" type="button" aria-label="Put the project back">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="inspect-card-kicker" id="inspectCardKicker">HARDWARE</div>
+    <div class="inspect-card-title" id="inspectCardTitle"></div>
+    <p class="inspect-card-body" id="inspectCardBody"></p>
+    <div class="inspect-card-tags" id="inspectCardTags"></div>
+    <a class="inspect-card-link" id="inspectCardLink" href="https://github.com/ZeyadYasser114" target="_blank" rel="noopener noreferrer"><span id="inspectCardLinkLabel"></span> <span aria-hidden="true">↗</span></a>
+  </div>
 
   <!-- ── The monitor's desktop · Windows XP ───────────────── -->
   <div class="pc-shell" id="pcShell" role="dialog" aria-modal="true" aria-label="Zeyad's Windows XP desktop" hidden>

@@ -338,18 +338,18 @@ const lampLight = new THREE.PointLight(0xffc98f, 13, 6.5, 2);
 const fillLight = new THREE.DirectionalLight(0xffe2c0, 0.32);
 fillLight.position.set(-3, 4.2, 5.5);
 scene.add(fillLight);
-lampLight.position.set(4.51, 1.62, -4.05);
+lampLight.position.set(1.76, 1.62, -4.05);
 lampLight.castShadow = true;
 lampLight.shadow.mapSize.set(512, 512);
 lampLight.shadow.bias = -0.002;
 scene.add(lampLight);
 
 const monitorLight = new THREE.PointLight(0x8fe0b6, 5.5, 4, 2);
-monitorLight.position.set(2.75, 1.5, -3.85);
+monitorLight.position.set(0, 1.5, -3.85);
 scene.add(monitorLight);
 
 const neonLight = new THREE.PointLight(0xffc27a, 7, 5.5, 2);
-neonLight.position.set(-3.0, 3.2, -3.55);
+neonLight.position.set(3.98, 3.2, -3.55);
 scene.add(neonLight);
 
 /* ════════════ 4 · Canvas-texture factory ════════════ */
@@ -454,7 +454,7 @@ const rugTex = makeTex(512, 512, (ctx) => {
 });
 const rug = new THREE.Mesh(new THREE.CircleGeometry(1.45, 48), std({ map: rugTex, roughness: 1 }));
 rug.rotation.x = -Math.PI / 2;
-rug.position.set(2.6, 0.006, -1.6);
+rug.position.set(0, 0.006, -1.5);
 rug.receiveShadow = true;
 scene.add(rug);
 
@@ -670,7 +670,7 @@ deskTex.repeat.set(2, 1);
 const deskMat = std({ map: deskTex, roughness: 0.6, color: 0xb8a88e });
 const deskTopY = 0.845;
 const deskGroup = new THREE.Group();
-deskGroup.position.set(2.75, 0, 0);   /* the desk zone moved right to give the back wall to the bench */
+deskGroup.position.set(0, 0, 0);      /* centred — the bench moved to the back-right instead */
 scene.add(deskGroup);
 box(4.8, 0.09, 1.2, deskMat, 0, 0.8, -4.2, deskGroup);
 box(0.09, 0.75, 1.14, deskMat, -2.25, 0.375, -4.2, deskGroup);
@@ -1402,7 +1402,7 @@ neon.rotation.y = Math.PI / 2;
 
 /* ════════════ 10 · Letter envelope (interactable: contact) ════════════ */
 const envGroup = new THREE.Group();
-envGroup.position.set(1.13, deskTopY + 0.012, -3.78);
+envGroup.position.set(-1.62, deskTopY + 0.012, -3.78);
 envGroup.rotation.y = 0.42;
 scene.add(envGroup);
 const envelope = box(0.46, 0.022, 0.31, std({ color: 0xe6dcc6, roughness: 0.85 }), 0, 0, 0, envGroup);
@@ -1424,7 +1424,7 @@ const monGlow = plane(1.66, 1.0, new THREE.MeshBasicMaterial({ color: 0x86e0b3, 
 interactables.push({ id: 'about', meshes: [screenBody, screenPlane], highlight: monGlow.material });
 
 /* ════════════ 10b · The workbench — Arduino hand + SAP-1 ════════════ */
-const BENCH_POS = { x: -3.02, z: -4.14 };  /* the far back wall, facing the entrance */
+const BENCH_POS = { x: 3.98, z: -4.14 };   /* back wall, right of the centred desk, facing the entrance */
 const benchGroup = new THREE.Group();
 benchGroup.position.set(BENCH_POS.x, 0, BENCH_POS.z);
 benchGroup.rotation.y = 0;   /* faces into the room, entrance-first */
@@ -1432,10 +1432,10 @@ scene.add(benchGroup);
 
 const benchTopY = 0.905;
 const woodMat = std({ color: 0x3a2f24, roughness: 0.7 });
-box(3.95, 0.12, 1.14, woodMat, 0, 0.84, 0, benchGroup);
-box(0.1, 0.8, 1.06, woodMat, -1.9, 0.39, 0, benchGroup);
-box(0.1, 0.8, 1.06, woodMat, 1.9, 0.39, 0, benchGroup);
-box(3.75, 0.07, 0.98, std({ color: 0x2c241c, roughness: 0.8 }), 0, 0.3, 0, benchGroup);
+box(2.92, 0.12, 1.14, woodMat, 0, 0.84, 0, benchGroup);
+box(0.1, 0.8, 1.06, woodMat, -1.38, 0.39, 0, benchGroup);
+box(0.1, 0.8, 1.06, woodMat, 1.38, 0.39, 0, benchGroup);
+box(2.72, 0.07, 0.98, std({ color: 0x2c241c, roughness: 0.8 }), 0, 0.3, 0, benchGroup);
 /* pegboard backing mounted on the wall behind the bench */
 const pegTex = makeTex(1024, 448, (ctx, w, h) => {
   ctx.fillStyle = '#201a14'; ctx.fillRect(0, 0, w, h);
@@ -1476,25 +1476,25 @@ const pegTex = makeTex(1024, 448, (ctx, w, h) => {
   ctx.beginPath(); ctx.arc(900, 330, 44, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#201a14'; ctx.beginPath(); ctx.arc(900, 330, 22, 0, Math.PI * 2); ctx.fill();
 });
-const peg = plane(3.62, 1.02, std({ map: pegTex, roughness: 0.92 }), BENCH_POS.x, 1.74, -4.74);
+const peg = plane(2.55, 1.02, std({ map: pegTex, roughness: 0.92 }), BENCH_POS.x, 1.74, -4.74);
 
 /* ── Arduino Uno ── */
 /* electronics tray — open box the Uno and breadboard live in */
 const trayMat = std({ color: 0x2f3338, roughness: 0.55 });
-box(0.52, 0.02, 0.42, trayMat, 0.56, benchTopY + 0.01, -0.05, benchGroup);
-box(0.52, 0.045, 0.02, trayMat, 0.56, benchTopY + 0.032, -0.255, benchGroup);
-box(0.52, 0.045, 0.02, trayMat, 0.56, benchTopY + 0.032, 0.155, benchGroup);
-box(0.02, 0.045, 0.42, trayMat, 0.31, benchTopY + 0.032, -0.05, benchGroup);
-box(0.02, 0.045, 0.42, trayMat, 0.81, benchTopY + 0.032, -0.05, benchGroup);
+box(0.52, 0.02, 0.42, trayMat, 0.42, benchTopY + 0.01, -0.05, benchGroup);
+box(0.52, 0.045, 0.02, trayMat, 0.42, benchTopY + 0.032, -0.255, benchGroup);
+box(0.52, 0.045, 0.02, trayMat, 0.42, benchTopY + 0.032, 0.155, benchGroup);
+box(0.02, 0.045, 0.42, trayMat, 0.17, benchTopY + 0.032, -0.05, benchGroup);
+box(0.02, 0.045, 0.42, trayMat, 0.67, benchTopY + 0.032, -0.05, benchGroup);
 const trayLabel = makeTex(384, 64, (ctx, w, h) => {
   ctx.fillStyle = '#2f3338'; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#aeb6bf'; ctx.font = '500 26px "DM Mono", monospace'; ctx.textAlign = 'center';
   ctx.fillText('ARDUINO · UNO', w / 2, 40);
 });
-plane(0.3, 0.05, std({ map: trayLabel, roughness: 0.6 }), 0.56, benchTopY + 0.056, 0.158, benchGroup).rotation.x = -Math.PI / 2;
+plane(0.3, 0.05, std({ map: trayLabel, roughness: 0.6 }), 0.42, benchTopY + 0.056, 0.158, benchGroup).rotation.x = -Math.PI / 2;
 
 const unoGroup = new THREE.Group();
-unoGroup.position.set(0.56, benchTopY + 0.02, -0.115);
+unoGroup.position.set(0.42, benchTopY + 0.02, -0.115);
 unoGroup.rotation.y = 0.18;
 benchGroup.add(unoGroup);
 const pcbMat = std({ color: 0x16508c, roughness: 0.45 });
@@ -1517,19 +1517,19 @@ box(0.085, 0.013, 0.028, std({ color: 0x222222, roughness: 0.45 }), 0.075, 0.013
 
 /* ── breadboard ── */
 const bbWhite = std({ color: 0xdcd8cc, roughness: 0.6 });
-const breadboard = box(0.23, 0.025, 0.155, bbWhite, 0.56, benchTopY + 0.0325, 0.055, benchGroup);
+const breadboard = box(0.23, 0.025, 0.155, bbWhite, 0.42, benchTopY + 0.0325, 0.055, benchGroup);
 const bbTex = makeTex(256, 168, (ctx, w, h) => {
   ctx.fillStyle = '#dcd8cc'; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#b9b4a6';
   for (let r = 0; r < 6; r++) for (let c = 0; c < 16; c++) { ctx.fillRect(18 + c * 14, 22 + r * 24, 5, 5); }
   ctx.fillStyle = '#c96a5a'; ctx.fillRect(10, 8, w - 20, 3); ctx.fillStyle = '#4a7ac9'; ctx.fillRect(10, h - 11, w - 20, 3);
 });
-plane(0.22, 0.145, std({ map: bbTex, roughness: 0.6 }), 0.56, benchTopY + 0.0465, 0.055, benchGroup).rotation.x = -Math.PI / 2;
+plane(0.22, 0.145, std({ map: bbTex, roughness: 0.6 }), 0.42, benchTopY + 0.0465, 0.055, benchGroup).rotation.x = -Math.PI / 2;
 
 /* ── 9V battery ── */
-box(0.032, 0.05, 0.048, std({ color: 0x1c1c1c, roughness: 0.4 }), 0.98, benchTopY + 0.026, 0.06, benchGroup);
-box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.972, benchTopY + 0.056, 0.065, benchGroup);
-box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.992, benchTopY + 0.056, 0.065, benchGroup);
+box(0.032, 0.05, 0.048, std({ color: 0x1c1c1c, roughness: 0.4 }), 0.78, benchTopY + 0.026, 0.06, benchGroup);
+box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.772, benchTopY + 0.056, 0.065, benchGroup);
+box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.792, benchTopY + 0.056, 0.065, benchGroup);
 
 /* ── the two-finger gripper ── */
 const handParts = [];
@@ -1540,7 +1540,7 @@ const hornMat = std({ color: 0xd8d4c8, roughness: 0.4 });
 const rodMat = std({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.8 });
 
 const handRoot = new THREE.Group();
-handRoot.position.set(-0.42, benchTopY + 0.004, 0.02);
+handRoot.position.set(-0.3, benchTopY + 0.004, 0.02);
 benchGroup.add(handRoot);
 
 /* cardboard plate + printed wrist bracket */
@@ -1606,8 +1606,8 @@ handRoot.add(lead);
 handParts.push(lead);
 
 /* hand interactable — any mesh on the gripper opens the panel */
-const handHit = box(0.46, 0.4, 0.58, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -0.42, benchTopY + 0.18, 0.03, benchGroup);
-const handGlow = plane(0.64, 0.64, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -0.42, benchTopY + 0.24, 0.03, benchGroup);
+const handHit = box(0.46, 0.4, 0.58, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -0.3, benchTopY + 0.18, 0.03, benchGroup);
+const handGlow = plane(0.64, 0.64, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -0.3, benchTopY + 0.24, 0.03, benchGroup);
 handGlow.rotation.x = -Math.PI / 2;
 interactables.push({ id: 'hand', meshes: [handHit, ...handParts], highlight: handGlow.material });
 
@@ -1615,7 +1615,7 @@ interactables.push({ id: 'hand', meshes: [handHit, ...handParts], highlight: han
 /* Reference: Ben Eater's eight-bit breadboard computer series — 74LS logic on
    half-size breadboards, hand-stepped clock, EEPROM microcode. */
 const sapGroup = new THREE.Group();
-sapGroup.position.set(-1.35, benchTopY + 0.004, -0.05);
+sapGroup.position.set(-0.98, benchTopY + 0.004, -0.05);
 sapGroup.rotation.y = -0.14;
 benchGroup.add(sapGroup);
 const sapParts = [];
@@ -1746,7 +1746,7 @@ sapGlow.rotation.x = -Math.PI / 2;
 interactables.push({ id: 'sap1', meshes: [sapHit, ...sapParts], highlight: sapGlow.material });
 
 /* Malvino manual */
-const manual = box(0.34, 0.02, 0.25, std({ color: 0xd9cfb4, roughness: 0.85 }), -0.45, benchTopY + 0.014, -0.22, benchGroup);
+const manual = box(0.34, 0.02, 0.25, std({ color: 0xd9cfb4, roughness: 0.85 }), 0.42, benchTopY + 0.014, 0.375, benchGroup);
 manual.rotation.y = 0.3;
 const manualTex = makeTex(256, 196, (ctx, w, h) => {
   ctx.fillStyle = '#d9cfb4'; ctx.fillRect(0, 0, w, h);
@@ -1755,7 +1755,7 @@ const manualTex = makeTex(256, 196, (ctx, w, h) => {
   ctx.fillStyle = '#6a6152'; ctx.font = '400 13px "DM Mono", monospace';
   ctx.fillText('MALVINO · BROWN', 26, 150);
 });
-plane(0.32, 0.23, std({ map: manualTex, roughness: 0.85 }), -0.45, benchTopY + 0.025, -0.22, benchGroup).rotation.x = -Math.PI / 2;
+plane(0.32, 0.23, std({ map: manualTex, roughness: 0.85 }), 0.42, benchTopY + 0.025, 0.375, benchGroup).rotation.x = -Math.PI / 2;
 
 /* bench tag — small label so the bench reads as intentional */
 const tagTex = makeTex(384, 128, (ctx, w, h) => {
@@ -1811,14 +1811,14 @@ const blueprintTex = makeTex(1024, 512, (ctx, w, h) => {
   ctx.font = '400 11px "DM Mono", monospace'; ctx.fillText('REV A · DO NOT FOLD', w - 248, h - 32);
 });
 blueprintTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-const blueprint = plane(2.9, 0.88, std({ map: blueprintTex, roughness: 0.92 }), -0.58, benchTopY + 0.0025, 0.02, benchGroup);
+const blueprint = plane(2.15, 0.85, std({ map: blueprintTex, roughness: 0.92 }), -0.3, benchTopY + 0.0025, 0.02, benchGroup);
 blueprint.rotation.x = -Math.PI / 2;
 blueprint.rotation.z = 0.018;
 
 
 /* ── parts organizer: 2 x 3 colour bins + labels ── */
 const orgGroup = new THREE.Group();
-orgGroup.position.set(1.33, benchTopY + 0.002, 0.14);
+orgGroup.position.set(1.08, benchTopY + 0.002, 0.14);
 orgGroup.rotation.y = -0.06;
 benchGroup.add(orgGroup);
 box(0.62, 0.025, 0.42, std({ color: 0x26262b, roughness: 0.55 }), 0, 0.012, 0, orgGroup);
@@ -1848,7 +1848,7 @@ binCols.forEach((c, i) => {
 
 /* ── yellow multimeter ── */
 const mmGroup = new THREE.Group();
-mmGroup.position.set(1.55, benchTopY + 0.002, -0.32);
+mmGroup.position.set(1.28, benchTopY + 0.002, -0.32);
 mmGroup.rotation.y = 0.32;
 benchGroup.add(mmGroup);
 box(0.13, 0.038, 0.2, std({ color: 0xd8a92c, roughness: 0.5 }), 0, 0.02, 0, mmGroup);
@@ -1874,7 +1874,7 @@ const blkLead = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3
 mmGroup.add(blkLead);
 
 /* ── jars on the back edge: SCREWS · WIRE · GLUE ── */
-[['SCREWS', 1.06], ['WIRE', 1.33], ['GLUE', 1.6]].forEach(([label, jx]) => {
+[['SCREWS', 0.84], ['WIRE', 1.08], ['GLUE', 1.32]].forEach(([label, jx]) => {
   const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.1, 14), std({ color: 0xbcd0d8, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.55 }));
   jar.position.set(jx, benchTopY + 0.05, -0.44);
   benchGroup.add(jar);
@@ -1922,10 +1922,10 @@ const rig = {
 };
 const WALK = 1.9, SPRINT = 3.2;
 const colliders = [
-  { minX: 0.1, maxX: 5.45, minZ: -4.9, maxZ: -3.52 },    /* desk */
+  { minX: -2.5, maxX: 2.5, minZ: -4.9, maxZ: -3.52 },   /* desk */
   { minX: -5.6, maxX: -4.96, minZ: -2.35, maxZ: 0.55 },   /* shelf */
   { minX: -0.72, maxX: -0.18, minZ: -4.55, maxZ: -3.95 }, /* plant */
-  { minX: -5.1, maxX: -0.95, minZ: -4.78, maxZ: -3.5 },     /* workbench */
+  { minX: 2.5, maxX: 5.45, minZ: -4.78, maxZ: -3.52 },      /* workbench */
   { minX: 4.6, maxX: 5.5, minZ: 0.55, maxZ: 1.4 },            /* credenza */
   { minX: 5.25, maxX: 5.8, minZ: -2.8, maxZ: -2.5 },           /* balcony door jamb, back */
   { minX: 5.25, maxX: 5.8, minZ: 0.0, maxZ: 0.28 },            /* balcony door jamb, front */
@@ -1978,7 +1978,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (pcIsOpen()) { pcClose(); return; }
     if (isCoarse) return;
-    if (panelIsOpen() || overlayOpen()) return;
+    if (panelIsOpen() || overlayOpen() || inspectState) return;
     if (lockState()) document.exitPointerLock(); else requestLock();
     return;
   }
@@ -2131,6 +2131,14 @@ function openInteractable(id) {
 }
 /* ── inspect presentation: the project floats in front of you ── */
 const inspectBackdrop = document.getElementById('inspectBackdrop');
+const inspectCard        = document.getElementById('inspectCard');
+const inspectCardClose   = document.getElementById('inspectCardClose');
+const inspectCardKicker  = document.getElementById('inspectCardKicker');
+const inspectCardTitle   = document.getElementById('inspectCardTitle');
+const inspectCardBody    = document.getElementById('inspectCardBody');
+const inspectCardTags    = document.getElementById('inspectCardTags');
+const inspectCardLink    = document.getElementById('inspectCardLink');
+const inspectCardLinkLabel = document.getElementById('inspectCardLinkLabel');
 let inspectState = null;
 function inspectStart(id) {
   const obj = id === 'hand' ? handRoot : sapGroup;
@@ -2153,9 +2161,9 @@ function inspectStart(id) {
 
   /* the camera goes to a top view of the project first, then it floats up to meet you */
   const dist = id === 'sap1' ? 1.5 : 1.1;
-  const lift = id === 'sap1' ? 1.85 : 1.6;
+  const lift = id === 'sap1' ? 0.78 : 0.68;
   const reach = id === 'sap1' ? 1.55 : 1.35;
-  const vantage = new THREE.Vector3(fromPos.x, fromPos.y + lift, fromPos.z + reach);
+  const vantage = new THREE.Vector3(fromPos.x, Math.min(fromPos.y + lift, 1.62), fromPos.z + reach);
   flyTo([vantage.x, vantage.y, vantage.z], [fromPos.x, fromPos.y + 0.05, fromPos.z], id);
 
   const pose = liveInspectPose(dist);
@@ -2185,13 +2193,41 @@ function inspectStart(id) {
   }
   if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
 }
+function fillCard(id) {
+  const p = PANELS[id];
+  if (!p) return;
+  inspectCardKicker.textContent = p.kicker;
+  inspectCardTitle.textContent = p.title;
+  inspectCardBody.innerHTML = (p.body.match(/<p[\s\S]*?<\/p>/g) || []).join('') || p.body.replace(/<[^>]+>/g, ' ');
+  inspectCardTags.innerHTML = (p.tags || []).slice(0, 4).map(t => `<span>${t}</span>`).join('');
+  const l = (p.links || [])[0];
+  if (l && inspectCardLink) {
+    inspectCardLink.href = l.href;
+    if (inspectCardLinkLabel) inspectCardLinkLabel.textContent = String(l.label).toUpperCase();
+    inspectCardLink.style.display = 'inline-flex';
+  } else if (inspectCardLink) {
+    inspectCardLink.style.display = 'none';
+  }
+}
+function showCard(id) {
+  if (!inspectCard) return;
+  fillCard(id);
+  inspectCard.hidden = false;
+  inspectCard.style.opacity = '0';
+  inspectCard.setAttribute('aria-hidden', 'false');
+}
+function hideCard() {
+  if (!inspectCard) return;
+  inspectCard.hidden = true;
+  inspectCard.setAttribute('aria-hidden', 'true');
+}
 const INSPECT_UP = new THREE.Vector3(0, 1, 0);
 function liveInspectPose(dist) {
   const camPos = camera.position;
   const fwd = new THREE.Vector3();
   camera.getWorldDirection(fwd);
   const baseTarget = camPos.clone().addScaledVector(fwd, dist);
-  baseTarget.y = THREE.MathUtils.clamp(camPos.y - 0.32, 0.72, 2.35);
+  baseTarget.y = THREE.MathUtils.clamp(camPos.y - 0.5, 0.85, 1.35);
   const m = new THREE.Matrix4().lookAt(baseTarget, camPos, INSPECT_UP);
   const quat = new THREE.Quaternion().setFromRotationMatrix(m);
   return { baseTarget, quat };
@@ -2229,6 +2265,21 @@ function inspectTick(dt, elapsed) {
   st.anchor.position.set(st.baseTarget.x, st.baseTarget.y + Math.sin(elapsed * 1.5) * 0.035, st.baseTarget.z);
   st.anchor.quaternion.copy(st.targetQuat);
   if (LOOK.id === null) st.spin.rotation.y += dt * 0.42;
+  /* the info rides on the project */
+  if (inspectCard && !inspectCard.hidden && st.mode !== 'out') {
+    const v = st.anchor.position.clone();
+    v.y += st.id === 'sap1' ? 0.52 : 0.42;
+    v.project(camera);
+    if (v.z < 1) {
+      const w = window.innerWidth, h = window.innerHeight;
+      const x = THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * w, 168, w - 168);
+      const y = THREE.MathUtils.clamp((-v.y * 0.5 + 0.5) * h, 96, h - 40);
+      inspectCard.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+      inspectCard.style.opacity = '1';
+    } else {
+      inspectCard.style.opacity = '0';
+    }
+  }
 }
 function inspectClose() {
   const st = inspectState;
@@ -2287,15 +2338,15 @@ function flyHome(dur) {
 }
 
 const FOCUS = {
-  about:  { pos: [2.75, 1.56, -2.3],   look: [2.75, 1.38, -4.3] },
+  about:  { pos: [0, 1.56, -2.3],      look: [0, 1.38, -4.3] },
   cortex: { pos: [-1.75, 2.72, -1.15], look: [-2.64, 2.95, -4.74] },
   aero:   { pos: [-0.6, 2.7, -1.0],    look: [-0.88, 2.95, -4.74] },
   api:    { pos: [0.6, 2.7, -1.0],     look: [0.88, 2.95, -4.74] },
   nasa:   { pos: [1.75, 2.72, -1.15],  look: [2.64, 2.95, -4.74] },
-  letter: { pos: [1.75, 1.38, -2.15],  look: [1.11, deskTopY, -3.8] },
+  letter: { pos: [-0.85, 1.38, -2.15], look: [-1.64, deskTopY, -3.8] },
   shelf:  { pos: [-2.55, 2.02, 0.65],  look: [-5.3, 2.1, -0.95] },
-  hand:   { pos: [-3.44, 2.5, -2.75],   look: [-3.44, benchTopY, -4.14], inspect: 'hand' },
-  sap1:   { pos: [-4.37, 2.5, -2.7],    look: [-4.37, benchTopY, -4.14], inspect: 'sap1' },
+  hand:   { pos: [3.68, 1.58, -2.72],   look: [3.68, 1.02, -4.14], inspect: 'hand' },
+  sap1:   { pos: [3.0, 1.6, -2.64],   look: [3.0, 1.05, -4.14], inspect: 'sap1' },
 };
 
 /* ════════════ 13 · Panels & HUD ════════════ */
@@ -2329,6 +2380,16 @@ function setBackdrop(open) {
 }
 function openPanel(id) {
   if (!PANELS[id]) return;
+  const focusEntry = FOCUS[id];
+  if (focusEntry && focusEntry.inspect) {
+    /* no side panel — the project becomes the interface */
+    AudioKit.open();
+    visited.add(id);
+    keysDown.clear();
+    inspectStart(id);
+    showCard(id);
+    return;
+  }
   AudioKit.open();
   fillPanel(id);
   visited.add(id);
@@ -2338,13 +2399,9 @@ function openPanel(id) {
   setBackdrop(true);
   document.body.classList.add('panel-open');
   const f = FOCUS[id];
-  if (f && f.inspect) {
-    inspectStart(id);
-  } else {
-    rig.inspectId = null;
-    document.body.classList.remove('inspect-open');
-    if (f) flyTo(f.pos, f.look, id);
-  }
+  rig.inspectId = null;
+  document.body.classList.remove('inspect-open');
+  if (f) flyTo(f.pos, f.look, id);
   /* move focus into the panel for keyboard users */
   window.setTimeout(() => { panelClose.focus({ preventScroll: true }); }, 120);
 }
@@ -2356,6 +2413,7 @@ function closePanel(silent) {
   document.body.classList.remove('panel-open');
   if (inspectState) {
     inspectClose();
+    hideCard();
     if (rig.mode !== 'home') flyHome(0.95);
   } else {
     document.body.classList.remove('inspect-open');
@@ -2364,6 +2422,7 @@ function closePanel(silent) {
   }
   window.setTimeout(() => { panel.hidden = true; }, 520);
 }
+if (inspectCardClose) inspectCardClose.addEventListener('click', () => closePanel(false));
 panelClose.addEventListener('click', () => closePanel(false));
 panelBack.addEventListener('click', () => closePanel(false));
 panelBackdrop.addEventListener('click', () => closePanel(false));
