@@ -90,37 +90,60 @@ body.mouse-locked .crosshair{opacity:1}
 .stick-base{position:fixed;z-index:6;width:112px;height:112px;border-radius:50%;border:1.5px solid rgba(158,184,170,.45);background:rgba(14,18,22,.35);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:none;pointer-events:none}
 .stick-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--mint);opacity:.9;box-shadow:0 2px 12px rgba(0,0,0,.45)}
 
-/* ── Start overlay · CMD boot window ─────────────────────── */
-.start-overlay{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 90% at 50% 110%,#101a16 0%,#07090c 55%);transition:opacity .7s ease,visibility .7s;overflow:hidden;padding:20px}
+/* ── Start overlay · Windows 95 desktop + MS-DOS Prompt ─────── */
+.start-overlay{position:fixed;inset:0;z-index:10;overflow:hidden;background:#008080;transition:opacity .7s ease,visibility .7s;font-family:Tahoma,'Segoe UI',Arial,sans-serif}
 .start-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
-.cmd-window{width:min(760px,100%);border:1px solid #3d3d3d;border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.04) inset;background:#050505;overflow:hidden;animation:cmd-pop .35s ease-out both}
-@keyframes cmd-pop{from{opacity:0;transform:scale(.965) translateY(8px)}to{opacity:1;transform:none}}
-.cmd-titlebar{display:flex;align-items:center;gap:9px;height:30px;padding:0 8px 0 10px;background:linear-gradient(#181818,#0e0e0e);border-bottom:1px solid #2a2a2a;user-select:none}
-.cmd-app-ic{width:14px;height:14px;flex:none}
-.cmd-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.5px;color:#c9c9c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmd-closebox{margin-left:auto;width:18px;height:16px;flex:none;border-radius:2px;display:grid;place-items:center;background:linear-gradient(#e81123,#e81123)}
-.cmd-closebox svg{width:11px;height:11px}
-.cmd-body{background:#050505;color:#d7d7d7;font-family:"Consolas","Lucida Console",var(--mono);font-size:13px;line-height:1.62;padding:14px 16px 10px;min-height:280px;display:flex;flex-direction:column}
-#cmdLog{white-space:pre-wrap}
-.cmd-line{min-height:1.3em}
-.cmd-echo{color:#8a8a8a}
-.cmd-dim{color:#6f6f6f}
-.cmd-ok{color:#4de07a;font-weight:700;letter-spacing:2px}
-.cmd-err{color:#ff5a4d;font-weight:700}
-.cmd-bar{margin-top:10px;color:#d7d7d7;letter-spacing:1px;font-size:12.5px}
-.cmd-caret-line{display:flex;align-items:center;gap:6px;margin-top:6px}
-.cmd-prompt{color:#d7d7d7}
-.cmd-caret{display:inline-block;width:8px;height:14px;background:#d7d7d7;animation:cmd-blink 1.06s steps(1) infinite}
-@keyframes cmd-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
-.cmd-failed .cmd-titlebar{background:linear-gradient(#2a0a08,#1a0605)}
-.cmd-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;height:26px;padding:0 10px;background:#0e0e0e;border-top:1px solid #262626;font-family:var(--mono);font-size:8.5px;letter-spacing:1.4px;color:#7a7a7a}
-.cmd-foot a{color:#9fd6b4;text-decoration:none;letter-spacing:1.2px}
-.cmd-foot a:hover{color:#c9ffdf;text-decoration:underline}
-.cmd-noscript{color:#d7d7d7;font-family:var(--mono);font-size:12px}
-.cmd-noscript a{color:#9fd6b4}
-.start-fallback{max-width:560px;border:1px solid #3a2c22;background:#17110b;padding:16px 18px;border-radius:2px;color:#d8c7b2;font-size:13px;line-height:1.7;position:relative;z-index:1}
-.start-fallback a{color:var(--amber);text-decoration:underline;text-underline-offset:3px}
-.start-error{margin-top:12px;font-family:var(--mono);font-size:8px;letter-spacing:.6px;color:#b8907a;opacity:.85;word-break:break-word}
+.w95-desktop{position:absolute;inset:0;background:radial-gradient(140% 110% at 50% 20%,#0a8585 0%,#008080 45%,#006b6b 100%)}
+.w95-desktop::after{content:"";position:absolute;inset:0;opacity:.16;background-image:repeating-conic-gradient(#000 0 .25turn,transparent .25turn .5turn);background-size:4px 4px;mix-blend-mode:multiply}
+
+/* raised silver bevel recipe, used by window frame + taskbar buttons */
+.w95-window{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(690px,94vw);background:#c0c0c0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf,10px 14px 0 rgba(0,0,0,.32);padding:3px;animation:w95-pop .18s steps(2) both;z-index:2}
+@keyframes w95-pop{from{opacity:0}to{opacity:1}}
+.w95-titlebar{display:flex;align-items:center;gap:5px;height:22px;padding:2px 2px 2px 3px;background:linear-gradient(90deg,#000080,#1084d0);user-select:none}
+.w95-failed .w95-titlebar{background:linear-gradient(90deg,#5c0000,#a01010)}
+.w95-app-ic{width:16px;height:16px;flex:none}
+.w95-title{flex:1;min-width:0;font-size:11px;font-weight:700;color:#fff;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w95-tbtns{display:flex;gap:2px;flex:none}
+.w95-tbtn{width:16px;height:14px;background:#c0c0c0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;display:grid;place-items:center}
+.w95-tbtn svg{width:10px;height:10px}
+
+.w95-body{background:#000;color:#c8c8c8;font-family:"Lucida Console","Courier New",var(--mono);font-size:12px;line-height:1.42;padding:10px 12px 8px;height:min(342px,58vh);overflow:auto;scrollbar-width:thin;scrollbar-color:#808080 #000}
+.w95-body::-webkit-scrollbar{width:14px}
+.w95-body::-webkit-scrollbar-thumb{background:#c0c0c0;border:2px solid #000;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff}
+.w95-body::-webkit-scrollbar-track{background:#000}
+.w95-line{min-height:1.32em;white-space:pre-wrap}
+.w95-echo{color:#fff}
+.w95-dim{color:#8a8a8a}
+.w95-ok{color:#fff;font-weight:700}
+.w95-err{color:#fff}
+.w95-barwrap{margin-top:10px}
+#cmdBar{color:#c8c8c8;letter-spacing:1px;font-size:11.5px;white-space:nowrap}
+.w95-caretline{display:flex;align-items:center;gap:7px;margin-top:2px}
+.w95-prompt{color:#c8c8c8}
+.w95-blockcursor{display:inline-block;width:8px;height:13px;background:#c8c8c8;animation:w95-blink 1.06s steps(1) infinite}
+@keyframes w95-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* fallback: same 95 chrome, as an alert dialog */
+.w95-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;padding:16px}
+.w95-dlg{width:min(520px,94vw);background:#c0c0c0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf,10px 14px 0 rgba(0,0,0,.32);padding:3px}
+.w95-titlebar-alert{background:linear-gradient(90deg,#000080,#1084d0)}
+.w95-dlg-body{display:flex;gap:14px;padding:14px 14px 12px;align-items:flex-start}
+.w95-dlg-msg{flex:1;min-width:0}
+.w95-dlg-msg p{margin:0 0 8px;font-size:11px;line-height:1.5;color:#000}
+.w95-dlg-msg p:last-child{margin-bottom:0}
+.start-error{margin-top:8px;font-family:var(--mono);font-size:8px;letter-spacing:.3px;color:#7a1010;word-break:break-word}
+.w95-dlg-btns{display:flex;flex-direction:column;gap:6px;align-self:center}
+.w95-btn-big{min-width:88px;text-align:center;background:#c0c0c0;color:#000;font-size:11px;padding:4px 14px;text-decoration:none;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;border:1px solid #000}
+.w95-btn-big:active{box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff,inset 2px 2px #808080,inset -2px -2px #dfdfdf}
+
+/* taskbar: teal desktop sells the 95 illusion */
+.w95-taskbar{position:absolute;left:0;right:0;bottom:0;height:30px;z-index:2;background:#c0c0c0;border-top:1px solid #dfdfdf;display:flex;align-items:center;gap:6px;padding:3px 4px;font-size:11px;color:#000}
+.w95-start{display:flex;align-items:center;gap:5px;font-weight:700;background:#c0c0c0;padding:1px 9px 1px 4px;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;user-select:none}
+.w95-flag{width:18px;height:18px}
+.w95-taskbtn{width:170px;text-align:left;padding:3px 8px;font-weight:400;color:#000;background:#dfdfdf;box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff,inset 2px 2px #808080;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w95-clock{margin-left:auto;padding:3px 12px;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;font-variant-numeric:tabular-nums;user-select:none}
+.cmd-noscript{position:relative;z-index:3;color:#fff;font-family:var(--mono);font-size:12px;text-align:center}
+.cmd-noscript a{color:#fffbdc}
 
 /* inspect-open: blur the WebGL canvas behind the floating project */
 .inspect-backdrop{position:fixed;inset:0;z-index:5;pointer-events:none;background:rgba(5,7,9,.28);backdrop-filter:blur(5px) saturate(.82) brightness(.82);-webkit-backdrop-filter:blur(5px) saturate(.82) brightness(.82);opacity:0;transition:opacity .45s ease}
@@ -129,8 +152,10 @@ body.mouse-locked .crosshair{opacity:1}
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width:860px){
   .hud-coord{display:none}
-  .cmd-body{min-height:220px;font-size:11.5px}
-  .cmd-title{font-size:9px}
+  .w95-body{height:240px;font-size:10.5px}
+  .w95-title{font-size:9.5px}
+  .w95-window{top:42%}
+  .w95-taskbtn{width:120px}
 }
 @media (max-width:640px){
   .hud-bottom{display:none}
@@ -141,7 +166,9 @@ body.mouse-locked .crosshair{opacity:1}
   .panel{width:100vw;border-left:0;top:auto;bottom:0;max-height:88vh;border-top:1px solid var(--line);padding:64px 22px 26px;transform:translateY(103%)}
   .panel.visible{transform:translateY(0)}
   .panel-close{top:12px;right:12px}
-  .cmd-window{border-radius:2px}
+  .w95-window{top:38%}
+  .w95-tbtns{display:none}
+  .w95-taskbtn{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
