@@ -178,17 +178,6 @@ const PANELS = {
     ],
     label: 'write me a letter',
   },
-  shelf: {
-    kicker: 'THE SHELF',
-    title: 'What keeps me curious',
-    body: `<p><strong>Embedded systems</strong>: code meeting copper.<br>
-           <strong>Space</strong>: navigation and mission design.<br>
-           <strong>Medicine</strong>: imaging ML, with honest limits.<br>
-           <strong>Craft</strong>: Meraki Studios, small things shipped often.</p>`,
-    tags: ['Embedded systems','Meraki Studios','Builder'],
-    links: [{ label:'GitHub', href: GH + '?tab=repositories', primary:true }],
-    label: 'on the shelf',
-  },
 };
 
 /* ── User SFX drop-in slots (assets/sfx/, see assets/sfx/README.md) ──
@@ -2122,6 +2111,16 @@ const fieldTex = makeTex(480, 640, (ctx, w, h) => {
 });
 plane(0.78, 1.04, std({ map: fieldTex, roughness: 0.8 }), 4.4, 2.72, -4.78);
 
+const HOVER_LABELS = {
+  about:  'THE MONITOR · CLICK FOR THE DESKTOP',
+  cortex: 'CORTEX',
+  aero:   'AERO-DELTA',
+  api:    'TODO CRUD API',
+  nasa:   'THE 48-HOUR FUSE',
+  letter: 'THE ENVELOPE · SAY HELLO',
+  hand:   'THE ROBOT ARM',
+  sap1:   'SAP-1 · BEN EATER',
+};
 /* ════════════ 9 · Shelf + books + keepsakes (interactable) ════════════ */
 const shelfGroup = new THREE.Group();
 scene.add(shelfGroup);
@@ -2135,7 +2134,58 @@ boardYs.forEach(y => shelfCarcass.push(box(0.34, 0.055, 3.6, shelfMat, -5.33, y,
 boardYs.forEach(y => [-1.68, 0, 1.68].forEach(z => shelfCarcass.push(box(0.05, 0.32, 0.06, shelfMat, -5.43, y - 0.19, z, shelfGroup))));
 
 const bookPalette = [0x5c3a2e, 0x2e4a5c, 0x495c2e, 0x5c2e47, 0x6b5a2a, 0x374b46, 0x54362a, 0x2f3a56, 0x603f1f, 0x403a5c];
-const bookMeshes = [];
+/* each pulled book shows an index card — factual topic, factual line, no invented bio */
+const SHELF_TOPICS = [
+  { t: 'EMBEDDED',    line: 'code meets copper · hand-wired logic' },
+  { t: 'CIRCUITS',    line: 'clocks, gates & chasing signals' },
+  { t: 'SYSTEMS',     line: 'C, compilers & how machines run' },
+  { t: 'ALGORITHMS',  line: 'the canon · analysis & proofs' },
+  { t: 'MATH',        line: 'signals, transforms & elegance' },
+  { t: 'SPACE',       line: 'navigation & mission design' },
+  { t: 'MEDICINE',    line: 'imaging ML, honestly bounded' },
+  { t: 'GAMES',       line: 'engines & the tight loop' },
+  { t: 'CRAFT',       line: 'Meraki Studios · ship small, ship often' },
+  { t: 'DESIGN',      line: 'type, grid & motion that ships' },
+];
+const shelfItems = [];          /* { id, kind, mesh, topic, ...kind-specific } */
+const shelfItemById = {};
+function addShelfItem(kind, mesh, topic, extra) {
+  const id = 'shelf:item:' + shelfItems.length;
+  const item = Object.assign({ id, kind, mesh, topic: topic || null }, extra || {});
+  shelfItems.push(item);
+  shelfItemById[id] = item;
+  HOVER_LABELS[id] = kind === 'book' ? `PULL · ${topic.t}` : (extra && extra.hover) || 'THE SHELF';
+  return item;
+}
+/* soft additive shell used as the hover glow (its opacity is what the loop animates) */
+function addShell(mesh, sx, sy, sz, col) {
+  const shell = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshBasicMaterial({ color: col || 0xffc27a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  const src = mesh.geometry.parameters || {};
+  const w = (src.width || 0.2), h = (src.height || 0.2), d = (src.depth || 0.2);
+  shell.scale.set(w * (sx || 1.3), h * (sy || 1.12), d * (sz || 1.18));
+  mesh.add(shell);
+  return shell.material;
+}
+/* fat invisible hit box — the rows are hard to tap from across the room otherwise */
+function addHit(mesh, w, h, d, padZ) {
+  const hit = new THREE.Mesh(
+    new THREE.BoxGeometry(Math.max(w, 0.095), h, d + (padZ || 0.07)),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  mesh.add(hit);
+  return hit;
+}
+function registerBook(mesh, i, seedOffset) {
+  const topic = SHELF_TOPICS[(i * 5 + seedOffset * 11) % SHELF_TOPICS.length];
+  const shellMat = addShell(mesh);
+  const item = addShelfItem('book', mesh, topic, { hover: `PULL · ${topic.t}` });
+  const src = mesh.geometry.parameters;
+  const hit = addHit(mesh, src.width, src.height, src.depth);
+  interactables.push({ id: item.id, meshes: [hit], highlight: shellMat });
+}
 function bookRow(baseY, seedOffset, zStart, zEnd) {
   let z = zStart, i = 0;
   while (z < zEnd) {
@@ -2144,7 +2194,7 @@ function bookRow(baseY, seedOffset, zStart, zEnd) {
     const depth = 0.21 + ((i * 29 + seedOffset * 7) % 10) / 130;
     const col = bookPalette[(i * 7 + seedOffset * 3) % bookPalette.length];
     const book = box(depth, bh, bw, std({ color: col, roughness: 0.72 }), -5.33, baseY + bh / 2 + 0.028, z + bw / 2, shelfGroup);
-    bookMeshes.push(book);
+    registerBook(book, i, seedOffset);
     z += bw + 0.012;
     i++;
   }
@@ -2154,23 +2204,46 @@ bookRow(1.348, 1, -1.7, 0.62);
 [0x374b46, 0x6b5a2a, 0x2e4a5c].forEach((c, k) => {
   const b = box(0.2, 0.038, 0.28, std({ color: c, roughness: 0.7 }), -5.33, 1.348 + 0.019 + k * 0.04, 1.25, shelfGroup);
   b.rotation.y = (k % 2 ? -1 : 1) * 0.14;
-  bookMeshes.push(b);
+  registerBook(b, k + 2, 8 + k);
 });
 /* ── middle board · books left, storage boxes + a plant right ── */
 bookRow(2.008, 4, -1.7, -0.62);
-[0x4a4238, 0x39424d].forEach((c, k) => {
-  const bz = 0.02 + k * 0.78;
+/* storage boxes — click the lid, it flips open on a back hinge */
+const boxDefs = [[0x4a4238, 0.02], [0x39424d, 0.80]];
+boxDefs.forEach(([c, bz], k) => {
   const bx = box(0.24, 0.19, 0.34, std({ color: c, roughness: 0.8 }), -5.33, 2.008 + 0.095, bz, shelfGroup);
-  const lid = box(0.25, 0.03, 0.35, std({ color: 0x2c2620, roughness: 0.75 }), -5.33, 2.008 + 0.205, bz, shelfGroup);
+  const pivot = new THREE.Group();
+  pivot.position.set(-5.33, 2.008 + 0.19 + 0.000, bz - 0.172);
+  shelfGroup.add(pivot);
+  const lid = box(0.25, 0.03, 0.345, std({ color: 0x2c2620, roughness: 0.75 }), 0, 0.016, 0.173, pivot);
   const lab = plane(0.17, 0.055, std({ color: 0xc8b285, roughness: 0.8 }), -5.205, 2.008 + 0.095, bz, shelfGroup);
   lab.rotation.y = Math.PI / 2;
-  bookMeshes.push(bx, lid);
+  /* the card inside — a Meraki Studios label on kraft paper */
+  const cardTex = makeTex(256, 144, (ctx, w, h) => {
+    ctx.fillStyle = '#d9cfb4'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#211d12'; ctx.font = '800 30px Manrope, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('MERAKI', w / 2, 58); ctx.fillText('STUDIOS', w / 2, 92);
+    ctx.fillStyle = '#46583c'; ctx.font = '500 13px "DM Mono", monospace';
+    ctx.fillText('MAKE · SHIP · REPEAT', w / 2, 122);
+  });
+  const card = plane(0.15, 0.085, new THREE.MeshBasicMaterial({ map: cardTex }), -5.33, 2.008 + 0.192, bz);
+  card.rotation.x = -Math.PI / 2;
+  card.visible = false;
+  shelfGroup.add(card);
+  const shellMat = addShell(bx, 1.32, 1.28, 1.18);
+  const hit = addHit(bx, 0.24, 0.22, 0.36);
+  const item = addShelfItem('box', bx, null, { hover: 'OPEN THE BOX', lidPivot: pivot, card, open: false, hit });
+  interactables.push({ id: item.id, meshes: [hit, lid], highlight: shellMat });
 });
 const plantPot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.058, 0.12, 14), std({ color: 0x8a5a3a, roughness: 0.8 }));
 plantPot.position.set(-5.33, 2.008 + 0.06, 1.4); plantPot.castShadow = true; shelfGroup.add(plantPot);
 const plantTop = new THREE.Mesh(new THREE.IcosahedronGeometry(0.105, 0), std({ color: 0x3f5a3a, roughness: 0.85, flatShading: true }));
 plantTop.scale.set(1, 1.3, 1); plantTop.position.set(-5.33, 2.008 + 0.21, 1.4); plantTop.castShadow = true; shelfGroup.add(plantTop);
-bookMeshes.push(plantPot, plantTop);
+const plantShell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.135, 0), new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, flatShading: true }));
+plantShell.scale.set(1, 1.3, 1); plantTop.add(plantShell);
+const plantHit = addHit(plantPot, 0.17, 0.26, 0.17);
+const plantItem = addShelfItem('plant', plantPot, null, { hover: 'RUFFLE THE PLANT' });
+interactables.push({ id: plantItem.id, meshes: [plantHit, plantPot, plantTop], highlight: plantShell.material });
 /* ── top board · book cluster + a little globe ── */
 bookRow(2.668, 7, -1.7, -0.72);
 const globeStand = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.078, 0.05, 12), std({ color: 0x51402a, roughness: 0.45, metalness: 0.55 }));
@@ -2179,15 +2252,139 @@ const globe = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 12), std({ colo
 globe.position.set(-5.33, 2.668 + 0.125, 0.3); globe.castShadow = true; shelfGroup.add(globe);
 const globeArm = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.0075, 8, 26), std({ color: 0x8a7a4a, roughness: 0.4, metalness: 0.75 }));
 globeArm.position.copy(globe.position); globeArm.rotation.set(0.42, 0.62, 0); shelfGroup.add(globeArm);
-bookMeshes.push(globeStand, globe, globeArm);
+const globeShell = new THREE.Mesh(new THREE.SphereGeometry(0.125, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+globe.add(globeShell);
+const globeHit = addHit(globe, 0.22, 0.22, 0.22);
+const globeItem = addShelfItem('globe', globe, null, { hover: 'SPIN THE GLOBE' });
+interactables.push({ id: globeItem.id, meshes: [globeHit, globe, globeArm, globeStand], highlight: globeShell.material });
 const topBox = box(0.22, 0.13, 0.3, std({ color: 0x54362a, roughness: 0.8 }), -5.33, 2.668 + 0.065, 1.35, shelfGroup);
-bookMeshes.push(topBox);
+registerBook(topBox, 3, 13);   /* the keepsake box top-right pulls like a drawer */
 
-const shelfHit = plane(3.7, 1.75, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -5.08, 2.0, 0);
-shelfHit.rotation.y = Math.PI / 2;
-shelfHit.castShadow = false;
-const shelfCage = edgeCage(shelfCarcass);
-interactables.push({ id: 'shelf', meshes: [shelfHit, ...bookMeshes], highlight: shelfCage });
+/* ── pull-the-book runtime: tweens, the floating index card, ambient motion ── */
+const posTweens = [], rotTweens = [];
+const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+const easeOutBack = (t) => { const c = 1.70158, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
+function tweenPos(obj, to, dur, onDone) {
+  for (let i = posTweens.length - 1; i >= 0; i--) if (posTweens[i].obj === obj) posTweens.splice(i, 1);
+  posTweens.push({ obj, from: obj.position.clone(), to: to.clone(), t: 0, dur: dur || 0.32, onDone });
+}
+function tweenRotX(obj, to, dur) {
+  for (let i = rotTweens.length - 1; i >= 0; i--) if (rotTweens[i].obj === obj) rotTweens.splice(i, 1);
+  rotTweens.push({ obj, from: obj.rotation.x, to, t: 0, dur: dur || 0.42 });
+}
+/* the floating index card — one shared canvas plane, redrawn per pull */
+const pullTagCanvas = document.createElement('canvas');
+pullTagCanvas.width = 512; pullTagCanvas.height = 240;
+const pullTagCtx = pullTagCanvas.getContext('2d');
+const pullTagTex = new THREE.CanvasTexture(pullTagCanvas);
+tagTex.colorSpace = THREE.SRGBColorSpace;
+const pullTagMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.46, 0.215),
+  new THREE.MeshBasicMaterial({ map: tagTex, transparent: true, opacity: 0, depthWrite: false })
+);
+pullTagMesh.renderOrder = 7; pullTagMesh.visible = false; scene.add(pullTagMesh);
+let pullTagFade = 0, pullTagFadingOut = false;
+function drawTag(topic, line) {
+  const w = 512, h = 240, ctx = pullTagCtx;
+  ctx.fillStyle = '#f2eee0'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#211d12'; ctx.lineWidth = 3; ctx.setLineDash([10, 7]);
+  ctx.strokeRect(13, 13, w - 26, h - 26); ctx.setLineDash([]);
+  ctx.fillStyle = '#46583c'; ctx.font = '500 15px "DM Mono", monospace'; ctx.textAlign = 'left';
+  ctx.fillText('THE SHELF', 32, 46);
+  ctx.textAlign = 'right'; ctx.fillText('ORDER #0003', w - 32, 46); ctx.textAlign = 'left';
+  ctx.fillStyle = '#211d12'; ctx.font = '800 46px Manrope, sans-serif';
+  ctx.fillText(topic, 30, 116);
+  ctx.fillStyle = '#2c2820'; ctx.font = '400 16px "DM Mono", monospace';
+  ctx.fillText(line, 30, 156);
+  ctx.fillStyle = '#8b8163'; ctx.font = '400 12px "DM Mono", monospace';
+  ctx.fillText('PULL AGAIN TO PUT IT BACK', 30, 206);
+  pullTagTex.needsUpdate = true;
+}
+function showTag(item) {
+  drawTag(item.topic.t, item.topic.line);
+  const p = item.mesh.position;
+  pullTagMesh.position.set(p.x + 0.34, p.y + 0.14, p.z);
+  pullTagMesh.scale.setScalar(0.65);
+  pullTagMesh.material.opacity = 0;
+  pullTagFade = 0; pullTagFadingOut = false;
+  pullTagMesh.visible = true;
+}
+function hideTag() { if (pullTagMesh.visible) pullTagFadingOut = true; }
+let pulledShelf = null;     /* the item currently pulled out (at most one) */
+let globeVel = 0, plantWobbleT = 0;
+function returnShelfItem() {
+  if (!pulledShelf) return;
+  const p = pulledShelf; pulledShelf = null;
+  if (p.basePos) tweenPos(p.mesh, p.basePos, 0.3);
+  HOVER_LABELS[p.id] = p.kind === 'book' ? `PULL · ${p.topic.t}` : p.hover;
+  hideTag();
+}
+function activateShelfItem(id) {
+  const item = shelfItemById[id];
+  if (!item) return;
+  const current = pulledShelf;
+  returnShelfItem();                       /* any previous pull slides back first */
+  if (current === item) return;            /* clicked the pulled item → just put it back */
+  if (item.kind === 'book') {
+    item.basePos = item.mesh.position.clone();
+    pulledShelf = item;
+    HOVER_LABELS[item.id] = 'PUT IT BACK';
+    const to = item.mesh.position.clone(); to.x += 0.095;
+    tweenPos(item.mesh, to, 0.34);
+    showTag(item);
+    playSfx('mouseClick', 0.22, () => {});
+  } else if (item.kind === 'box') {
+    item.open = !item.open;
+    item.card.visible = true;
+    tweenRotX(item.lidPivot, item.open ? -2.02 : 0, 0.45);
+    HOVER_LABELS[id] = item.open ? 'CLOSE THE BOX' : 'OPEN THE BOX';
+    playSfx('mouseClick', 0.3, () => {});
+  } else if (item.kind === 'globe') {
+    globeVel = Math.min(globeVel + 3.1, 7);
+    AudioKit.select();
+  } else if (item.kind === 'plant') {
+    plantWobbleT = 1.15;
+    AudioKit.select();
+  }
+}
+function updateShelfAnims(dt) {
+  for (let i = posTweens.length - 1; i >= 0; i--) {
+    const tw = posTweens[i]; tw.t += dt / tw.dur;
+    const k = easeOutCubic(Math.min(tw.t, 1));
+    tw.obj.position.lerpVectors(tw.from, tw.to, k);
+    if (tw.t >= 1) { posTweens.splice(i, 1); if (tw.onDone) tw.onDone(); }
+  }
+  for (let i = rotTweens.length - 1; i >= 0; i--) {
+    const tw = rotTweens[i]; tw.t += dt / tw.dur;
+    const k = easeOutCubic(Math.min(tw.t, 1));
+    tw.obj.rotation.x = tw.from + (tw.to - tw.from) * k;
+    if (tw.t >= 1) rotTweens.splice(i, 1);
+  }
+  if (globeVel > 0.02) { globe.rotation.y += globeVel * dt; globeVel *= Math.exp(-1.85 * dt); } else globeVel = 0;
+  if (plantWobbleT > 0) {
+    plantWobbleT -= dt;
+    const k = Math.max(plantWobbleT, 0) / 1.15;
+    plantTop.rotation.z = Math.sin((1.15 - plantWobbleT) * 13.5) * 0.21 * k;
+    if (plantWobbleT <= 0) plantTop.rotation.z = 0;
+  }
+  if (pullTagMesh.visible) {
+    if (pullTagFadingOut) {
+      pullTagFade -= dt / 0.16;
+      if (pullTagFade <= 0) { pullTagMesh.visible = false; pullTagMesh.material.opacity = 0; }
+    } else if (pullTagFade < 1) {
+      pullTagFade = Math.min(1, pullTagFade + dt / 0.3);
+      pullTagMesh.scale.setScalar(0.65 + 0.35 * easeOutBack(pullTagFade));
+      pullTagMesh.material.opacity = pullTagFade;
+    } else {
+      pullTagMesh.material.opacity = 1;
+    }
+    pullTagMesh.lookAt(camera.position);
+  }
+  /* a closed box hides its card again once the lid is shut */
+  for (const it of shelfItems) {
+    if (it.kind === 'box' && it.open === false && it.card.visible && it.lidPivot.rotation.x > -0.25) it.card.visible = false;
+  }
+}
 
 /* ── wall sconces flanking the shelf — small warm accents ── */
 function sconce(z) {
@@ -3143,7 +3340,7 @@ window.addEventListener('keydown', (e) => {
     if (lockState()) document.exitPointerLock(); else requestLock();
     return;
   }
-  if (e.key === 'Escape') { if (monitorActive) { exitMonitorMode(); return; } closePanel(false); return; }
+  if (e.key === 'Escape') { if (monitorActive) { exitMonitorMode(); return; } if (pulledShelf) { returnShelfItem(); return; } closePanel(false); return; }
   if (KEY_CODES.has(e.code)) {
     if (panelIsOpen() || overlayOpen() || monitorActive) return;
     keysDown.add(e.code);
@@ -3292,6 +3489,7 @@ function pickInteractable() {
 }
 function openInteractable(id) {
   if (id === 'about') { enterMonitorMode(); return; }
+  if (id.startsWith('shelf:item:')) { activateShelfItem(id); return; }
   AudioKit.select();
   openPanel(id);
 }
@@ -3391,6 +3589,7 @@ function monitorClick(e) {
   }
 }
 function enterMonitorMode() {
+  returnShelfItem();
   monitorActive = true;
   keysDown.clear();
   if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
@@ -3688,23 +3887,11 @@ const FOCUS = {
   api:    { pos: [0.6, 2.7, -1.0],     look: [0.88, 2.95, -4.74] },
   nasa:   { pos: [1.75, 2.72, -1.15],  look: [2.64, 2.95, -4.74] },
   letter: { pos: [-0.85, 1.38, -2.15], look: [-1.64, deskTopY, -3.8] },
-  shelf:  { pos: [-2.55, 2.04, 0.15],  look: [-5.3, 2.0, 0] },
   hand:   { pos: [0.3, 1.58, 2.35],    look: [0.3, 1.02, 4.18], inspect: 'hand' },
   sap1:   { pos: [0.98, 1.6, 2.42],   look: [0.98, 1.05, 4.25], inspect: 'sap1' },
 };
 
 /* ════════════ 13 · Panels & HUD ════════════ */
-const HOVER_LABELS = {
-  about:  'THE MONITOR · CLICK FOR THE DESKTOP',
-  cortex: 'CORTEX',
-  aero:   'AERO-DELTA',
-  api:    'TODO CRUD API',
-  nasa:   'THE 48-HOUR FUSE',
-  letter: 'THE ENVELOPE · SAY HELLO',
-  shelf:  'THE SHELF',
-  hand:   'THE ROBOT ARM',
-  sap1:   'SAP-1 · BEN EATER',
-};
 const visited = new Set();
 
 function fillPanel(id) {
@@ -3751,6 +3938,7 @@ function updatePanelBackdropHole() {
   setBackdropMask(`radial-gradient(ellipse ${rx}px ${ry}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, transparent 58%, #000 92%)`);
 }
 function openPanel(id) {
+  returnShelfItem();
   if (!PANELS[id]) return;
   const focusEntry = FOCUS[id];
   if (focusEntry && focusEntry.inspect) {
@@ -3969,6 +4157,7 @@ function animate(now) {
 
   /* the floating project: bob, turntable, intro/outro tweens */
   inspectTick(dt, elapsed);
+  updateShelfAnims(dt);
   updatePanelBackdropHole();
 
   /* ambient life */
