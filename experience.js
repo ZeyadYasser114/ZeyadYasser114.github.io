@@ -78,6 +78,7 @@ const PANELS = {
              <div class="spec-row"><span>METHOD</span><b>computer vision · ML classification</b></div>
              <div class="spec-row"><span>STATUS</span><b>research prototype</b></div>
            </div>
+           <div class="spec-total"><span>TOTAL</span><b>1 × CORTEX</b></div>
            <p class="note">Research prototype. Not for clinical use.</p>`,
     tags: ['Medical software','Machine learning','Computer vision','Research'],
     links: [{ label:'Source on GitHub', href: GH + '/CORTEX', primary:true }],
@@ -92,7 +93,8 @@ const PANELS = {
              <div class="spec-row"><span>BRIEF</span><b>rank south-pole sites near 89.4° S</b></div>
              <div class="spec-row"><span>SCORING</span><b>sunlight availability · line of sight to Earth</b></div>
              <div class="spec-row"><span>MY PART</span><b>physics · logic · implementation</b></div>
-           </div>`,
+           </div>
+           <div class="spec-total"><span>TOTAL</span><b>1 × AERO-DELTA</b></div>`,
     tags: ['Space','Physics','NASA Space Apps','Team project'],
     links: [
       { label:'Open live project', href:'https://rushing-cygnus-ijt5wua-omar-alshafai.vercel.app/', primary:true },
@@ -109,7 +111,8 @@ const PANELS = {
              <div class="spec-row"><span>METHODS</span><b>create · read · update · delete</b></div>
              <div class="spec-row"><span>PROMISES</span><b>clear routes · honest status codes</b></div>
              <div class="spec-row"><span>STATUS</span><b>shipped · source on GitHub</b></div>
-           </div>`,
+           </div>
+           <div class="spec-total"><span>TOTAL</span><b>1 × TODO CRUD API</b></div>`,
     tags: ['JavaScript','REST API','Backend','CRUD'],
     links: [{ label:'Source on GitHub', href: GH + '/Flyrank-ToDo-CRUD-API', primary:true }],
     label: 'ToDo CRUD API · backend',
@@ -122,7 +125,8 @@ const PANELS = {
              <div class="spec-row"><span>FORMAT</span><b>48 hours · global · NASA-hosted</b></div>
              <div class="spec-row"><span>BRIEF</span><b>lunar south-pole landing-site navigation</b></div>
              <div class="spec-row"><span>OUR ANSWER</span><b>AERO-DELTA</b></div>
-           </div>`,
+           </div>
+           <div class="spec-total"><span>TOTAL</span><b>1 × 48-HOUR FUSE</b></div>`,
     tags: ['NASA Space Apps','Hackathon','Team project'],
     links: [
       { label:'NASA Space Apps', href:'https://www.nasa.gov/spaceapps/', primary:true },
@@ -140,6 +144,7 @@ const PANELS = {
              <div class="spec-row"><span>BUILD</span><b>printed white links · black joints · orange hubs</b></div>
              <div class="spec-row"><span>MOTION</span><b>shoulder · elbow · wrist · grip</b></div>
            </div>
+           <div class="spec-total"><span>TOTAL</span><b>1 × ROBOT ARM</b></div>
            <p class="note">First print. The claw pads are still hot glue.</p>`,
     tags: ['Arduino Uno','Servo ×3','Robot arm','Hot glue'],
     links: [{ label:'More on GitHub', href: GH + '?tab=repositories', primary:true }],
@@ -155,6 +160,7 @@ const PANELS = {
              <div class="spec-row"><span>MICROCODE</span><b>28C16 EEPROM, every wire placed twice</b></div>
              <div class="spec-row"><span>CLOCK</span><b>hand-stepped — watch one instruction land</b></div>
            </div>
+           <div class="spec-total"><span>TOTAL</span><b>1 × SAP-1</b></div>
            <p class="note">Following Ben Eater's breadboard computer series. The 74LS283 ALU lands next.</p>`,
     tags: ['SAP-1','74LS logic','Breadboard','Ben Eater'],
     links: [{ label:'More on GitHub', href: GH + '?tab=repositories', primary:true }],
@@ -3486,6 +3492,7 @@ function hideCard() {
   window.setTimeout(() => { inspectCard.hidden = true; }, 420);
 }
 const INSPECT_UP = new THREE.Vector3(0, 1, 0);
+const INSPECT_FLOOR = { sap1: 1.45, hand: 1.3 };   /* stay clear of the bench top */
 /* the datasheet pins the right edge (bottom sheet on small screens) —
    aim the floating project at the centre of the free area instead of
    the viewport centre, so it is never clipped or parked behind the sheet */
@@ -3500,6 +3507,7 @@ function liveInspectPose(dist, id) {
   const p = new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(camera);
   const dir = p.sub(camera.position).normalize();
   const baseTarget = camera.position.clone().addScaledVector(dir, dist);
+  baseTarget.y = Math.max(baseTarget.y, INSPECT_FLOOR[id] ?? 1.2);
   const m = new THREE.Matrix4().lookAt(baseTarget, camera.position, INSPECT_UP);
   const quat = new THREE.Quaternion().setFromRotationMatrix(m);
   return { baseTarget, quat };
@@ -3713,7 +3721,54 @@ function closePanel(silent) {
 if (inspectCardClose) inspectCardClose.addEventListener('click', () => closePanel(false));
 panelClose.addEventListener('click', () => closePanel(false));
 panelBack.addEventListener('click', () => closePanel(false));
-panelBackdrop.addEventListener('click', () => closePanel(false));
+panelBackdrop.addEventListener('click', (e) => {
+  setNdc(e.clientX, e.clientY);
+  const hit = pickInteractable();
+  if (hit && PANELS[hit] && FOCUS[hit]) { openPanel(hit); return; }
+  closePanel(false);
+});
+
+/* wheel cycles projects — no closing one panel to open the next */
+const CYCLE_PANEL = ['cortex', 'aero', 'api', 'nasa'];
+const CYCLE_INSPECT = ['sap1', 'hand'];
+let lastCycleWheel = 0;
+const cycleStep = (list, current, dir) => {
+  const i = list.indexOf(current);
+  return i < 0 ? list[0] : list[(i + dir + list.length) % list.length];
+};
+function stepInspectTo(id) {
+  visited.add(id);
+  AudioKit.open();
+  inspectStart(id);
+  fillCard(id);
+  if (inspectCard) inspectCard.scrollTop = 0;
+}
+window.addEventListener('wheel', (e) => {
+  const dir = Math.sign(e.deltaY);
+  if (!dir) return;
+  if (inspectState) {
+    if (inspectState.mode === 'out') return;
+    const now = performance.now();
+    if (now - lastCycleWheel < 260) { e.preventDefault(); return; }
+    lastCycleWheel = now;
+    stepInspectTo(cycleStep(CYCLE_INSPECT, inspectState.id, dir));
+    e.preventDefault();
+    return;
+  }
+  if (panelIsOpen() && panelTargetId && CYCLE_PANEL.includes(panelTargetId)) {
+    const inPanel = e.target instanceof Element ? e.target.closest('.panel') : null;
+    if (inPanel) {
+      const canDown = inPanel.scrollHeight - inPanel.clientHeight - inPanel.scrollTop > 2;
+      const canUp = inPanel.scrollTop > 2;
+      if ((dir > 0 && canDown) || (dir < 0 && canUp)) return;   /* the sheet itself scrolls */
+    }
+    const now = performance.now();
+    if (now - lastCycleWheel < 260) { e.preventDefault(); return; }
+    lastCycleWheel = now;
+    openPanel(cycleStep(CYCLE_PANEL, panelTargetId, dir));
+    e.preventDefault();
+  }
+}, { passive: false });
 
 /* ════════════ 14 · Enter flow & HUD behaviour ════════════ */
 let roomEntered = false;
