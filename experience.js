@@ -3471,6 +3471,7 @@ function inspectStart(id) {
 
   inspectState = {
     id, obj, anchor, spin, fitRH, fitRV, halfY,
+    faceCam: id === 'sap1',
     baseTarget: pose.baseTarget, targetQuat: pose.quat,
     fromPos, fromQuat, toParent, toLocalPos, toLocalQuat,
     t: 0, dur: REDUCED ? 0.01 : 0.85, mode: 'in',
@@ -3547,8 +3548,15 @@ function inspectPoseFor(camPos, camQuat, id, fitRH, fitRV, halfY) {
   const dist = Math.max(dV, dH, 0.9);
   const baseTarget = camPos.clone().addScaledVector(dir, dist);
   baseTarget.y = Math.max(baseTarget.y, benchTopY + halfY + 0.06);   /* stays clear of the bench top — never clip into it */
-  const m = new THREE.Matrix4().lookAt(baseTarget, camPos, INSPECT_UP);
-  const quat = new THREE.Quaternion().setFromRotationMatrix(m);
+  let quat;
+  if (id === 'sap1') {
+    /* the bench build lies flat, face-up — pitch the board to face you (like a floating display card) */
+    const dirToCam = camPos.clone().sub(baseTarget).normalize();
+    quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirToCam);
+  } else {
+    const m = new THREE.Matrix4().lookAt(baseTarget, camPos, INSPECT_UP);
+    quat = new THREE.Quaternion().setFromRotationMatrix(m);
+  }
   return { baseTarget, quat };
 }
 function inspectTick(dt, elapsed) {
@@ -3578,7 +3586,7 @@ function inspectTick(dt, elapsed) {
   /* hold: gentle bob, slow turntable */
   st.anchor.position.set(st.baseTarget.x, st.baseTarget.y + Math.sin(elapsed * 1.5) * 0.035, st.baseTarget.z);
   st.anchor.quaternion.copy(st.targetQuat);
-  if (LOOK.id === null) st.spin.rotation.y += dt * 0.42;
+  if (LOOK.id === null && !st.faceCam) st.spin.rotation.y += dt * 0.42;
 }
 function inspectClose() {
   const st = inspectState;
