@@ -17,6 +17,7 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 | `assets/aero-delta-logo.jpeg` | Source file for the logo (kept) |
 | `assets/bliss.jpg` | Bliss-style hill wallpaper for the monitor's Windows XP desktop |
 | `assets/ui-click.wav` | UI mouse click — gain-baked edit of click_002 from [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds) (CC0), faint but audible |
+| `assets/sfx/` | **Your sound-effect drop-in folder.** See `assets/sfx/README.md` for the file names to supply; every sound falls back to a synth/CC0 stand-in until then |
 
 ## Controls
 
@@ -29,7 +30,9 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
   desktop is live *on the CRT* — Bliss wallpaper, desktop icons, a Start menu
   (green `start` button), a taskbar with a live clock, menu bars, and tray
   glyphs. Clicking icons opens real apps: About Me and Projects in Notepad,
-  Contact, and a playable Tic Tac Toe (unbeatable minimax machine). `Esc`
+  Contact, a playable Tic Tac Toe (unbeatable minimax machine), a playable
+  **Minesweeper** (9×9, ten mines, right-click flags) and a **System
+  Properties** easter egg straight out of the BIOS POST. `Esc`
   steps back to the room; the Start menu's *Turn Off XP* does the same
 - **Click the robot arm or the SAP-1**: you fly in close; the write-up opens as
   a paper datasheet pinned to the right edge while the project floats in front
@@ -42,9 +45,13 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
   over the city with railings, string lights, a bistro table and two potted
   plants. It's walkable: the collider lets you through the doorway and stops
   you at the railing
-- Sound is synthesized in the browser (room tone, footsteps, UI clicks) with
-  the mouse click as a real CC0 sample (Kenney, Interface Sounds), and the site
-  opens with a Windows 95-style startup chime. Mutable from the HUD
+- **The boot**: a ZYBIOS power-on self test prints while the 3D room builds,
+  then a black-and-white showcase card waits for a real click — `start` — before
+  the room fades in. `Esc` skips the POST, `Enter` starts the showcase
+- Sound is synthesized in the browser (room tone, footsteps, UI tones) with
+  the mouse click as a real CC0 sample (Kenney, Interface Sounds). Drop-in
+  slots in `assets/sfx/` let you swap in your own recordings — see its README
+- Mutable from the HUD
 
 Reduced-motion and keyboard access are supported.
 
@@ -60,9 +67,28 @@ python3 -m http.server 8000
 No build, no package.json, no framework. Push to `main` and GitHub Pages
 serves it.
 
+### Test harness (local only)
+
+```sh
+cd scripts/smoke && npm install && node run.mjs && node functional.mjs
+```
+
+`scripts/smoke/` is git-ignored tooling: it evaluates the module against a
+stubbed jsdom (WebGL/2D) environment and drives the boot flow end to end
+(BIOS prints → start card → `Enter` hides the overlay).
+
 ## Credits & scope
 
 Inspired by the first-person 3D portfolio genre popularized by
 [henryheffernan.com](https://henryheffernan.com/). All geometry and textures
-are generated procedurally in code. The AERO-DELTA poster uses the team's own
-logo asset.
+are generated procedurally in code; the boot screen and the start card are an
+original tribute written for this site, not Heffernan's files or text. The
+AERO-DELTA poster uses the team's own logo asset.
+
+## About Me copy
+
+The About sections are final in structure, placeholder in wording — Zeyad is
+dictating the final copy. The two places to swap text: the `ABOUT_SECTIONS`
+array in the `page === 'ABOUT'` branch of `experience.js` (monitor) and
+`PANELS.about` near the top of the same file (3D panel). The 3D handheld cards
+are unaffected.

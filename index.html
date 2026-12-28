@@ -72,37 +72,46 @@
     <a class="inspect-sheet-link" id="inspectCardLink" href="https://github.com/ZeyadYasser114" target="_blank" rel="noopener noreferrer"><span id="inspectCardLinkLabel"></span> <span aria-hidden="true">↗</span></a>
   </aside>
 
-  <!-- ── Boot screen: Windows 95 desktop + MS-DOS Prompt building the room ── -->
-  <div class="start-overlay" id="startOverlay" role="status" aria-label="Windows 95 command prompt loading the 3D workshop">
-    <div class="w95-desktop" aria-hidden="true"></div>
+  <!-- ── Boot screen: ZYBIOS power-on self test building the room ── -->
+  <div class="start-overlay" id="startOverlay" role="status" aria-label="ZYBIOS power-on self test loading the 3D workshop">
+    <div class="bios-crt" aria-hidden="true"></div>
 
-    <div class="w95-window" id="cmdWindow">
-      <div class="w95-titlebar">
-        <svg class="w95-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#c0c0c0"/><rect x="1.5" y="2" width="13" height="12" fill="#000" stroke="#000" stroke-width="0.6"/><path d="M3.4 4.6 6 6.9 3.4 9.2M7.3 10h4.7" stroke="#c0c0c0" stroke-width="1.35" stroke-linecap="square" fill="none"/></svg>
-        <span class="w95-title">C:\WINDOWS\WORKSHOP.EXE — MS-DOS Prompt</span>
-        <span class="w95-tbtns" aria-hidden="true">
-          <span class="w95-tbtn"><svg viewBox="0 0 11 11"><path d="M2 8.2h7" stroke="#000" stroke-width="1.6"/></svg></span>
-          <span class="w95-tbtn"><svg viewBox="0 0 11 11" fill="none"><path d="M2.2 2.2h6.6v6.6H2.2z" stroke="#000" stroke-width="1.5"/></svg></span>
-          <span class="w95-tbtn w95-tbtn-close"><svg viewBox="0 0 11 11" fill="none"><path d="M2.1 2.1l6.8 6.8M8.9 2.1L2.1 8.9" stroke="#000" stroke-width="1.5"/></svg></span>
-        </span>
+    <div class="bios-screen" id="biosScreen">
+      <div class="bios-line">YASSER, Zeyad Inc.<span class="bios-right" id="biosDate1">Released: 12/28/2026</span></div>
+      <div class="bios-line">ZYBIOS (C)2026 Yasser Inc.,</div>
+      <div class="bios-gap"></div>
+      <div class="bios-line">ZY S13 2026-2026 Special UC131S</div>
+      <div class="bios-line">ZY Showcase(tm) ZX 113</div>
+      <div class="bios-gap"></div>
+      <div class="bios-line">Checking RAM : 16384K <span class="bios-ok">OK</span></div>
+      <div class="bios-gap"></div>
+      <div class="bios-line">LOADING WORKSPACE (<span id="biosCount">05</span>/19)...</div>
+      <div class="bios-res" id="biosResources"></div>
+      <div class="bios-line bios-cursorline" id="biosCursorLine">_</div>
+      <div class="bios-foot">
+        <span>Press DEL to enter SETUP , ESC to skip memory test</span>
+        <span id="biosDate2">12/28/2026</span>
       </div>
-      <div class="w95-body">
-        <div id="cmdLog" aria-hidden="true"></div>
-        <div class="w95-barwrap"><span id="cmdBar">[░░░░░░░░░░░░░░░░░░░░░░░░] 0%</span></div>
-        <div class="w95-caretline"><span class="w95-prompt">C:\&gt;</span><span class="w95-blockcursor" aria-hidden="true"></span></div>
+    </div>
+
+    <div class="bios-card" id="biosCard" hidden>
+      <div class="bios-card-box">
+        <div class="bios-card-text">Zeyad Yasser — Portfolio Showcase 2026</div>
+        <div class="bios-card-text">Click start to begin <span class="bios-card-under">_</span></div>
+        <button class="bios-start-btn" id="biosStart" type="button" autofocus>START</button>
       </div>
     </div>
 
     <div class="w95-fallback" id="startFallback" hidden>
       <div class="w95-dlg" role="alertdialog" aria-labelledby="w95DlgTitle">
-        <div class="w95-titlebar w95-titlebar-alert">
+        <div class="w95-titlebar">
           <svg class="w95-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#c0c0c0"/><path d="M8 2.2 15 13.6H1Z" fill="#fffbdc" stroke="#000" stroke-width="1" stroke-linejoin="round"/><path d="M8 6.4v3.6" stroke="#000" stroke-width="1.4"/><circle cx="8" cy="11.9" r="0.85" fill="#000"/></svg>
-          <span class="w95-title" id="w95DlgTitle">WORKSHOP.EXE — Cannot Start</span>
+          <span class="w95-title" id="w95DlgTitle">ZYBIOS — Cannot Start</span>
         </div>
         <div class="w95-dlg-body">
           <div class="w95-dlg-msg">
-            <p>WORKSHOP.EXE caused a stack fault in module SCENE.EXE at 0028:C0011E36.</p>
-            <p>The 3D room could not start. Your graphics acceleration is probably fine — this is usually a stale cache or a transient failure.</p>
+            <p>ZYBIOS could not finish the power-on self test.</p>
+            <p>The 3D room failed to start. Your graphics acceleration is probably fine — this is usually a stale cache or a transient failure.</p>
             <p class="start-error" id="startError" hidden></p>
           </div>
           <div class="w95-dlg-btns">
@@ -111,23 +120,10 @@
         </div>
       </div>
     </div>
-
-    <div class="w95-taskbar" aria-hidden="true">
-      <span class="w95-start">
-        <svg viewBox="0 0 18 18" class="w95-flag"><path d="M2 4.6C4.6 3.4 6.9 3.6 9 4.7c2.1-1.1 4.3-1.3 6.9-.2v8.6c-2.6-1.1-4.8-.9-6.9.2-2.1-1.1-4.4-1.3-6.9-.2Z" fill="#f7f7f7" stroke="#000" stroke-width="0.7" stroke-linejoin="round"/><path d="M2 4.6v8.6M9 4.7v8.6M2 9h7M9 9h7" stroke="#000" stroke-width="0.7"/><path d="M2 4.6C4.6 3.4 6.9 3.6 9 4.7V9H2Z" fill="#e33e2b"/><path d="M9 4.7c2.1-1.1 4.3-1.3 6.9-.2V9H9Z" fill="#2b8a3e"/><path d="M2 9h7v4.2C6.4 12.3 4.3 12.2 2 13.2Z" fill="#2f5fd0"/><path d="M9 9h7v4.2c-2.6-1-4.7-.9-6.9.2Z" fill="#e8c832"/></svg>
-        Start
-      </span>
-      <span class="w95-taskbtn">WORKSHOP.EXE</span>
-      <span class="w95-clock" id="w95Clock">12:00 PM</span>
-    </div>
-    <noscript>
-      <div class="cmd-noscript">JavaScript is off, so the 3D workshop can't boot.</div>
-    </noscript>
-  </div>
-
+    <div class="cmd-noscript">JavaScript is off, so the 3D workshop can't boot.</div>
   <script>
-    /* CMD boot: prints a fake BIOS/MS-DOS log while the module builds,
-       then auto-starts the room. Lives after the markup so the DOM exists. */
+    /* BIOS boot: a fake POST prints while the module builds, then hands over
+       to the start card. Lives after the markup so the DOM exists. */
     window.__roomReady = false;
     window.__bootError = '';
     window.addEventListener('error', function (e) {
@@ -135,106 +131,109 @@
       window.__bootError = (e && e.error && e.error.message) || (e && e.message) || 'unknown error';
     }, true);
     (function () {
-      var log = document.getElementById('cmdLog');
-      var bar = document.getElementById('cmdBar');
-      var win = document.getElementById('cmdWindow');
+      var res = document.getElementById('biosResources');
+      var countEl = document.getElementById('biosCount');
+      var screenEl = document.getElementById('biosScreen');
+      var card = document.getElementById('biosCard');
+      var startBtn = document.getElementById('biosStart');
+      var cur = document.getElementById('biosCursorLine');
       var fallback = document.getElementById('startFallback');
-      if (!log) return;
+      if (!res || !screenEl) return;
       var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var LINES = [
-        ['C:\\>WORKSHOP.SYS', 'w95-echo'],
-        ['WORKSHOP (R) 3D ROOM BUILDER   [Version 4.00.950]', 'w95-dim'],
-        ['(C)Copyright Zeyad Yasser 1995-2026. All rights reserved.', 'w95-dim'],
-        ['', ''],
-        ['Memory Test .............. 65536K OK', ''],
-        ['Extended memory .......... OK', ''],
-        ['Detecting HDD 0 .......... 2140 MB OK', ''],
-        ['HIMEM.SYS loaded', ''],
-        ['EMM386.EXE loaded', ''],
-        ['Sound Blaster 16 ......... I/O 220 · IRQ 5 · DMA 1', ''],
-        ['Mouse driver ............. v8.20 OK', ''],
-        ['MODE CON ................. 80 x 25 OK', ''],
-        ['C:\\>MOUNT C:\\WORKSHOP', 'w95-echo'],
-        ['Mounting C:\\WORKSHOP ........ OK', ''],
-        ['C:\\>START', 'w95-echo'],
-        ['Loading room textures ........ OK', ''],
-        ['Linking scene graph .......... OK', ''],
-        ['Sound Blaster mixer .......... OK', ''],
-        ['Initializing workshop ........ OK', '']
+      var pad = function (n) { return ('0' + n).slice(-2); };
+      var now = new Date();
+      var dateStr = pad(now.getMonth() + 1) + '/' + pad(now.getDate()) + '/' + now.getFullYear();
+      var d1 = document.getElementById('biosDate1'), d2 = document.getElementById('biosDate2');
+      if (d1) d1.textContent = 'Released: ' + dateStr;
+      if (d2) d2.textContent = dateStr;
+
+      /* genre tribute in our own assets — none of this is real loading */
+      var RESOURCES = [
+        ['mouseDown', 19], ['sap1Texture', 24], ['robotArmModel', 31],
+        ['environmentModel', 38], ['monitorSmudgeTexture', 43], ['keyboardKeydown4', 48],
+        ['bliss.jpg', 53], ['monitorShadowTexture', 58], ['clickSample', 63],
+        ['decorTexture', 68], ['benchBlueprints', 74], ['cornerLampTexture', 79],
+        ['startup', 84], ['computerSetupTexture', 89]
       ];
-      function printLine(text, cls) {
+      var printed = 0, shown = 0;
+      function printResource(i) {
         var div = document.createElement('div');
-        div.className = 'w95-line' + (cls ? ' ' + cls : '');
-        div.textContent = text;
-        log.appendChild(div);
+        div.className = 'bios-line bios-resline';
+        var dots = ' ';
+        while (dots.length < 24 - RESOURCES[i][0].length) dots += '.';
+        div.innerHTML = '&nbsp;&nbsp;Loaded&nbsp;' + RESOURCES[i][0] + '&nbsp;' + dots + '&nbsp;...&nbsp;' + RESOURCES[i][1] + '%';
+        res.appendChild(div);
+        if (countEl) countEl.textContent = pad(i + 6);
       }
-      var printed = 0;
-      function flushLines() {
-        while (printed < LINES.length) { printLine(LINES[printed][0], LINES[printed][1]); printed++; }
+      function flushAll() {
+        while (printed < RESOURCES.length) { printResource(printed); printed++; }
       }
-      function setClock() {
-        var el = document.getElementById('w95Clock');
-        if (!el) return;
-        var d = new Date(), h = d.getHours(), am = h < 12 ? 'AM' : 'PM';
-        h = h % 12; if (h === 0) h = 12;
-        var m = ('0' + d.getMinutes()).slice(-2);
-        el.textContent = h + ':' + m + ' ' + am;
+      function leakToCard() {
+        screenEl.classList.add('bios-gone');
+        if (card) { card.hidden = false; }
+        if (startBtn) { try { startBtn.focus({ preventScroll: true }); } catch (e) { /* noop */ } }
       }
-      var clockTimer = window.setInterval(setClock, 10000);
-      setClock();
-      function finishBoot() {
-        window.clearInterval(clockTimer);
-        var ov = document.getElementById('startOverlay');
-        if (window.__enterRoom) { try { window.__enterRoom(); return; } catch (err) { window.__bootError = String(err && err.message || err); } }
-        if (ov) ov.classList.add('hidden');
+      function failBoot(msg) {
+        flushAll();
+        var div = document.createElement('div');
+        div.className = 'bios-line bios-errline';
+        div.textContent = 'LOADING WORKSPACE . . . FAILED';
+        res.appendChild(div);
+        var detail = document.getElementById('startError');
+        if (detail && msg) { detail.textContent = 'Details: ' + msg; detail.hidden = false; }
+        if (cur) cur.textContent = '';
+        if (fallback) fallback.hidden = false;
       }
       var lineTimer = null;
       if (REDUCED) {
-        flushLines();
-        if (bar) bar.textContent = '[████████████████████████] 100%';
+        flushAll();
       } else {
         lineTimer = window.setInterval(function () {
-          if (printed >= LINES.length) { window.clearInterval(lineTimer); return; }
-          printLine(LINES[printed][0], LINES[printed][1]); printed++;
-        }, 105);
+          if (printed >= RESOURCES.length) { window.clearInterval(lineTimer); return; }
+          printResource(printed); printed++;
+        }, 128);
       }
-      var prog = 0;
-      var barTimer = window.setInterval(function () {
-        if (window.__roomReady) return;
-        prog = Math.min(prog + 2 + Math.random() * 6, 92);
-        var filled = Math.floor(prog / 4), out = '';
-        for (var k = 0; k < 24; k++) out += k < filled ? '█' : '░';
-        if (bar) bar.textContent = '[' + out + '] ' + Math.floor(prog) + '%';
-      }, 110);
+      function skipToCard() {
+        window.clearInterval(lineTimer);
+        flushAll();
+        leakToCard();
+      }
+      window.addEventListener('keydown', function (e) {
+        if (card && !card.hidden) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); beginShowcase(); }
+          return;
+        }
+        if (e.key === 'Escape') { skipToCard(); }
+        else if (e.key === 'Delete' && cur && printed < RESOURCES.length) {
+          cur.textContent = 'Setup is password-protected. Nice try.';
+        }
+      }, true);
+      function beginShowcase() {
+        if (window.__enterRoom) { try { window.__enterRoom(); return; } catch (err) { /* fall through to reload */ } }
+        window.location.reload();
+      }
+      if (startBtn) startBtn.addEventListener('click', beginShowcase);
+      /* wait for the 3D room, then flip to the start card */
       var waited = 0;
       var poll = window.setInterval(function () {
         waited += 90;
         if (window.__roomReady) {
-          window.clearInterval(poll); window.clearInterval(barTimer);
+          window.clearInterval(poll);
           if (lineTimer) window.clearInterval(lineTimer);
-          flushLines();
-          if (bar) bar.textContent = '[████████████████████████] 100%';
-          printLine('C:\\>WINWORK.COM', 'w95-echo');
-          printLine('Fetching Zeyad Yasser ....... OK', '');
-          printLine('', '');
-          printLine('WELCOME TO WORKSHOP 95.', 'w95-ok');
-          window.setTimeout(finishBoot, REDUCED ? 60 : 700);
+          flushAll();
+          if (countEl) countEl.textContent = '19';
+          window.setTimeout(leakToCard, REDUCED ? 40 : 650);
           return;
         }
         if (waited > 15000 || window.__bootError) {
-          window.clearInterval(poll); window.clearInterval(barTimer); window.clearInterval(clockTimer);
-          if (lineTimer) window.clearInterval(lineTimer);
-          flushLines();
-          printLine('C:\\>WINWORK.COM', 'w95-echo');
-          printLine('Bad command or file name', 'w95-err');
-          var detail = document.getElementById('startError');
-          if (detail && window.__bootError) { detail.textContent = 'Details: ' + window.__bootError; detail.hidden = false; }
-          if (win) win.classList.add('w95-failed');
-          if (fallback) fallback.hidden = false;
+          window.clearInterval(poll);
+          failBoot(window.__bootError);
         }
       }, 90);
     })();
   </script>
+</body>
+</html>  </script>
 </body>
 </html>
 
