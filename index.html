@@ -72,121 +72,165 @@
     <button class="panel-back" id="panelBack" type="button">← BACK TO THE ROOM</button>
   </aside>
 
-  <!-- ── The monitor's desktop ─────────────────────────── -->
-  <div class="pc-shell" id="pcShell" role="dialog" aria-modal="true" aria-label="Zeyad's desktop" hidden>
+  <!-- ── The monitor's desktop · Windows XP ───────────────── -->
+  <div class="pc-shell" id="pcShell" role="dialog" aria-modal="true" aria-label="Zeyad's Windows XP desktop" hidden>
     <div class="pc-bezel">
       <div class="pc-topbar">
-        <span class="pc-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="pc-title">zeyad@workshop ~/desktop</span>
+        <span class="pc-brand">ZEYAD<span>·</span>VISION 15&#8221; LCD</span>
+        <span class="pc-power" aria-hidden="true"><i></i><small>POWER</small></span>
         <button class="pc-close" id="pcClose" type="button" aria-label="Leave the desktop">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         </button>
       </div>
       <div class="pc-screen">
+        <div class="pc-wallpaper" aria-hidden="true"></div>
         <div class="pc-scan" aria-hidden="true"></div>
 
-        <!-- app launcher grid -->
+        <!-- desktop icons -->
         <div class="pc-grid" id="pcGrid">
-          <p class="pc-welcome">WORKSHOP-OS <span>build 1.0</span></p>
           <div class="pc-icons">
             <button class="pc-icon" type="button" data-app="about">
-              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="15" r="8.5" stroke="currentColor" stroke-width="2.2"/><path d="M7.5 42c3.2-9.6 10-14 16.5-14S37.3 32.4 40.5 42" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-              <span>ABOUT ME</span>
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="13.5" r="8.4" fill="#f8c58f" stroke="#7a4c1e" stroke-width="1.7"/><path d="M7.5 42.5c3.6-10.6 10.8-15.6 16.5-15.6s12.9 5 16.5 15.6z" fill="#3a72c4" stroke="#16386e" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              <span>About Me</span>
             </button>
             <button class="pc-icon" type="button" data-app="projects">
-              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9h10l4.5 5h16.5A3.5 3.5 0 0 1 43 17.5v17A3.5 3.5 0 0 1 39.5 38h-31A3.5 3.5 0 0 1 5 34.5v-22Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
-              <span>PROJECTS</span>
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M4 11a4 4 0 0 1 4-4h11.2l5 6H44a4 4 0 0 1 4 4v3H4z" fill="#e8b93e" stroke="#7a5b10" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 17h40v19a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#f6d878" stroke="#7a5b10" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              <span>My Projects</span>
             </button>
             <button class="pc-icon" type="button" data-app="contact">
-              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="11" width="38" height="26" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="m8 14 16 12L40 14" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
-              <span>CONTACT</span>
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3.5" y="10" width="41" height="28" rx="2.5" fill="#fdfdf4" stroke="#5c5c4c" stroke-width="1.7"/><path d="M5 12.5 24 27l19-14.5" stroke="#5c5c4c" stroke-width="1.7" stroke-linejoin="round"/><circle cx="37" cy="32" r="6" fill="#2b6ac2" stroke="#fdfdf4" stroke-width="1.4"/><text x="37" y="35.2" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Tahoma,sans-serif">@</text></svg>
+              <span>Contact</span>
             </button>
           </div>
-          <p class="pc-tip">click an app · ESC backs out · LCTRL leaves the desktop</p>
+          <p class="pc-tip">Click an icon &nbsp;·&nbsp; ESC backs out &nbsp;·&nbsp; LCTRL leaves the desktop</p>
         </div>
 
-        <!-- ABOUT ME -->
-        <section class="pc-app" id="pcAppAbout" aria-label="About Zeyad" hidden>
-          <button class="pc-back" type="button">← DESKTOP</button>
-          <h2 class="pc-h2">ZEYAD YASSER</h2>
-          <p class="pc-sub">Software &amp; embedded systems engineering · Zewail City University of Science and Technology</p>
-          <div class="pc-cols">
-            <div>
-              <h3 class="pc-h3">EXPERIENCE</h3>
-              <ul class="pc-list">
-                <li><strong>CORTEX</strong><span>Research project. Computer vision and machine learning for brain-tumor classification on medical imaging. Research prototype, not for clinical use.</span></li>
-                <li><strong>AERO-DELTA · NASA Space Apps</strong><span>Landing-site selection for the lunar south pole. Open data, 89.4° S, compete against the field in 48 hours. My part: physics, logic, implementation.</span></li>
-                <li><strong>Meraki Studios</strong><span>Creative work. Small things, shipped often.</span></li>
-                <li><strong>ToDo CRUD API</strong><span>Backend fundamentals. Create, read, update, delete. Honest status codes.</span></li>
-                <li><strong>The bench</strong><span>A two-finger Arduino gripper and a SAP-1 breadboard computer, Ben Eater style.</span></li>
-              </ul>
-            </div>
-            <div>
-              <h3 class="pc-h3">RIGHT NOW</h3>
-              <ul class="pc-plain">
-                <li>Building CORTEX's first trainable version</li>
-                <li>Wiring EEPROM microcode into the SAP-1</li>
-                <li>First-year CS + systems courses</li>
-              </ul>
-              <h3 class="pc-h3">INTO</h3>
-              <ul class="pc-plain">
-                <li>Medicine</li>
-                <li>Space</li>
-                <li>Electronics</li>
-              </ul>
-              <h3 class="pc-h3">STUDYING</h3>
-              <p class="pc-note">Zewail City University of Science and Technology. Software and embedded systems. The kind of degree where the lab smells like solder.</p>
+        <!-- ABOUT ME window -->
+        <section class="pc-app" id="pcAppAbout" aria-label="About Me window" hidden>
+          <div class="xp-titlebar">
+            <span class="xp-tb-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="13.5" r="8.4" fill="#f8c58f" stroke="#7a4c1e" stroke-width="2.4"/><path d="M7.5 42.5c3.6-10.6 10.8-15.6 16.5-15.6s12.9 5 16.5 15.6z" fill="#3a72c4" stroke="#16386e" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
+            <span class="xp-tb-text">About Me</span>
+            <button class="xp-tb-close pc-app-close" type="button" aria-label="Close About Me"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="xp-menubar" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+          <div class="xp-client">
+            <h2 class="pc-h2">ZEYAD YASSER</h2>
+            <p class="pc-sub">Software &amp; embedded systems engineering · Zewail City University of Science and Technology</p>
+            <div class="pc-cols">
+              <div>
+                <h3 class="pc-h3">Experience</h3>
+                <ul class="pc-list">
+                  <li><strong>CORTEX</strong><span>Research project. Computer vision and machine learning for brain-tumor classification on medical imaging. Research prototype, not for clinical use.</span></li>
+                  <li><strong>AERO-DELTA · NASA Space Apps</strong><span>Landing-site selection for the lunar south pole. Open data, 89.4° S, compete against the field in 48 hours. My part: physics, logic, implementation.</span></li>
+                  <li><strong>Meraki Studios</strong><span>Creative work. Small things, shipped often.</span></li>
+                  <li><strong>ToDo CRUD API</strong><span>Backend fundamentals. Create, read, update, delete. Honest status codes.</span></li>
+                  <li><strong>The bench</strong><span>A two-finger Arduino gripper and a SAP-1 breadboard computer, Ben Eater style.</span></li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="pc-h3">Right now</h3>
+                <ul class="pc-plain">
+                  <li>Building CORTEX's first trainable version</li>
+                  <li>Wiring EEPROM microcode into the SAP-1</li>
+                  <li>First-year CS + systems courses</li>
+                </ul>
+                <h3 class="pc-h3">Into</h3>
+                <ul class="pc-plain">
+                  <li>Medicine</li>
+                  <li>Space</li>
+                  <li>Electronics</li>
+                </ul>
+                <h3 class="pc-h3">Studying</h3>
+                <p class="pc-note">Zewail City University of Science and Technology. Software and embedded systems. The kind of degree where the lab smells like solder.</p>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- PROJECTS -->
-        <section class="pc-app" id="pcAppProjects" aria-label="Projects" hidden>
-          <button class="pc-back" type="button">← DESKTOP</button>
-          <h2 class="pc-h2">PROJECTS</h2>
-          <div class="pc-proj">
-            <a class="pc-row" href="https://github.com/ZeyadYasser114/CORTEX" target="_blank" rel="noopener noreferrer">
-              <span class="pc-row-main"><strong>CORTEX</strong><em>neuro-imaging ML, brain-tumor classification</em></span>
-              <span class="pc-stage" style="--c:#ffc27a">IN DEV</span>
-            </a>
-            <a class="pc-row" href="https://rushing-cygnus-ijt5wua-omar-alshafai.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <span class="pc-row-main"><strong>AERO-DELTA</strong><em>lunar south pole landing-site selection</em></span>
-              <span class="pc-stage" style="--c:#7ce0a3">LIVE</span>
-            </a>
-            <a class="pc-row" href="https://github.com/ZeyadYasser114/Flyrank-ToDo-CRUD-API" target="_blank" rel="noopener noreferrer">
-              <span class="pc-row-main"><strong>TODO CRUD API</strong><em>REST fundamentals, no clever tricks</em></span>
-              <span class="pc-stage" style="--c:#8ec5ff">SHIPPED</span>
-            </a>
-            <a class="pc-row" href="https://github.com/ZeyadYasser114?tab=repositories" target="_blank" rel="noopener noreferrer">
-              <span class="pc-row-main"><strong>ARDUINO GRIPPER</strong><em>two-finger servo claw, Uno-driven</em></span>
-              <span class="pc-stage" style="--c:#f2a0bd">PROTO</span>
-            </a>
-            <a class="pc-row" href="https://github.com/ZeyadYasser114?tab=repositories" target="_blank" rel="noopener noreferrer">
-              <span class="pc-row-main"><strong>SAP-1</strong><em>Ben Eater breadboard 8-bit computer</em></span>
-              <span class="pc-stage" style="--c:#d8c390">MODEL</span>
-            </a>
+        <!-- MY PROJECTS window -->
+        <section class="pc-app" id="pcAppProjects" aria-label="My Projects window" hidden>
+          <div class="xp-titlebar">
+            <span class="xp-tb-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M4 11a4 4 0 0 1 4-4h11.2l5 6H44a4 4 0 0 1 4 4v3H4z" fill="#e8b93e" stroke="#7a5b10" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 17h40v19a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#f6d878" stroke="#7a5b10" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
+            <span class="xp-tb-text">My Projects</span>
+            <button class="xp-tb-close pc-app-close" type="button" aria-label="Close My Projects"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg></button>
           </div>
-          <p class="pc-foot">everything above is mine to build and mine to break</p>
+          <div class="xp-menubar" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Help</span></div>
+          <div class="xp-client">
+            <div class="pc-proj">
+              <a class="pc-row" href="https://github.com/ZeyadYasser114/CORTEX" target="_blank" rel="noopener noreferrer">
+                <span class="pc-row-main"><strong>CORTEX</strong><em>neuro-imaging ML, brain-tumor classification</em></span>
+                <span class="pc-stage" style="--c:#c2571a">IN DEV</span>
+              </a>
+              <a class="pc-row" href="https://rushing-cygnus-ijt5wua-omar-alshafai.vercel.app/" target="_blank" rel="noopener noreferrer">
+                <span class="pc-row-main"><strong>AERO-DELTA</strong><em>lunar south pole landing-site selection</em></span>
+                <span class="pc-stage" style="--c:#1f8a3d">LIVE</span>
+              </a>
+              <a class="pc-row" href="https://github.com/ZeyadYasser114/Flyrank-ToDo-CRUD-API" target="_blank" rel="noopener noreferrer">
+                <span class="pc-row-main"><strong>TODO CRUD API</strong><em>REST fundamentals, no clever tricks</em></span>
+                <span class="pc-stage" style="--c:#1f5fd0">SHIPPED</span>
+              </a>
+              <a class="pc-row" href="https://github.com/ZeyadYasser114?tab=repositories" target="_blank" rel="noopener noreferrer">
+                <span class="pc-row-main"><strong>ARDUINO GRIPPER</strong><em>two-finger servo claw, Uno-driven</em></span>
+                <span class="pc-stage" style="--c:#b03060">PROTO</span>
+              </a>
+              <a class="pc-row" href="https://github.com/ZeyadYasser114?tab=repositories" target="_blank" rel="noopener noreferrer">
+                <span class="pc-row-main"><strong>SAP-1</strong><em>Ben Eater breadboard 8-bit computer</em></span>
+                <span class="pc-stage" style="--c:#6d6d54">MODEL</span>
+              </a>
+            </div>
+            <p class="pc-foot">everything above is mine to build and mine to break</p>
+          </div>
         </section>
 
-        <!-- CONTACT -->
-        <section class="pc-app" id="pcAppContact" aria-label="Contact" hidden>
-          <button class="pc-back" type="button">← DESKTOP</button>
-          <h2 class="pc-h2">SAY HELLO</h2>
-          <p class="pc-big">zeyad2007.4y@gmail.com</p>
-          <div class="pc-btnrow">
-            <button class="pc-btn pc-btn-primary" id="pcCopyEmail" type="button">COPY ADDRESS</button>
-            <a class="pc-btn" href="mailto:zeyad2007.4y@gmail.com">OPEN MAIL ↗</a>
-            <a class="pc-btn" href="https://github.com/ZeyadYasser114" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+        <!-- CONTACT window -->
+        <section class="pc-app" id="pcAppContact" aria-label="Contact window" hidden>
+          <div class="xp-titlebar">
+            <span class="xp-tb-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3.5" y="10" width="41" height="28" rx="2.5" fill="#fdfdf4" stroke="#5c5c4c" stroke-width="2.4"/><path d="M5 12.5 24 27l19-14.5" stroke="#5c5c4c" stroke-width="2.4" stroke-linejoin="round"/><circle cx="37" cy="32" r="6.4" fill="#2b6ac2" stroke="#fdfdf4" stroke-width="1.8"/><text x="37" y="35.6" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Tahoma,sans-serif">@</text></svg></span>
+            <span class="xp-tb-text">Contact</span>
+            <button class="xp-tb-close pc-app-close" type="button" aria-label="Close Contact"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg></button>
           </div>
-          <p class="pc-note">Best by email. I read everything and reply to most. Bring a problem worth solving.</p>
+          <div class="xp-menubar" aria-hidden="true"><span>File</span><span>Edit</span><span>Help</span></div>
+          <div class="xp-client">
+            <h2 class="pc-h2">SAY HELLO</h2>
+            <a class="pc-big" href="mailto:zeyad2007.4y@gmail.com">zeyad2007.4y@gmail.com</a>
+            <div class="pc-btnrow">
+              <button class="pc-btn pc-btn-primary" id="pcCopyEmail" type="button">Copy Address</button>
+              <a class="pc-btn" href="mailto:zeyad2007.4y@gmail.com">Open Mail</a>
+              <a class="pc-btn" href="https://github.com/ZeyadYasser114" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+            <p class="pc-note">Best by email. I read everything and reply to most. Bring a problem worth solving.</p>
+          </div>
         </section>
+
+        <!-- Start menu -->
+        <div class="xp-startmenu" id="pcStartMenu" hidden>
+          <div class="xp-sm-head">
+            <span class="xp-sm-avatar"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="13.5" r="8.4" fill="#f8c58f" stroke="#7a4c1e" stroke-width="2.2"/><path d="M7.5 42.5c3.6-10.6 10.8-15.6 16.5-15.6s12.9 5 16.5 15.6z" fill="#3a72c4" stroke="#16386e" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+            Zeyad Yasser
+          </div>
+          <div class="xp-sm-body">
+            <button class="xp-sm-item" type="button" data-app="about"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="13.5" r="8.4" fill="#f8c58f" stroke="#7a4c1e" stroke-width="2.2"/><path d="M7.5 42.5c3.6-10.6 10.8-15.6 16.5-15.6s12.9 5 16.5 15.6z" fill="#3a72c4" stroke="#16386e" stroke-width="2.2" stroke-linejoin="round"/></svg>About Me</button>
+            <button class="xp-sm-item" type="button" data-app="projects"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M4 11a4 4 0 0 1 4-4h11.2l5 6H44a4 4 0 0 1 4 4v3H4z" fill="#e8b93e" stroke="#7a5b10" stroke-width="2.4" stroke-linejoin="round"/><path d="M4 17h40v19a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#f6d878" stroke="#7a5b10" stroke-width="2.4" stroke-linejoin="round"/></svg>My Projects</button>
+            <button class="xp-sm-item" type="button" data-app="contact"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3.5" y="10" width="41" height="28" rx="2.5" fill="#fdfdf4" stroke="#5c5c4c" stroke-width="2.2"/><path d="M5 12.5 24 27l19-14.5" stroke="#5c5c4c" stroke-width="2.2" stroke-linejoin="round"/></svg>Contact</button>
+            <div class="xp-sm-sep" role="separator"></div>
+            <a class="xp-sm-item" href="https://github.com/ZeyadYasser114" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="19" stroke="#333" stroke-width="3"/><path d="M19 41c-2-4 .5-6.5-2-9m14 9c2-4-.5-6.5 2-9M17 24.5c-2 .5-4-1-4.5-3m22.5 3c2 .5 4-1 4.5-3" stroke="#333" stroke-width="3" stroke-linecap="round"/></svg>GitHub</a>
+          </div>
+          <div class="xp-sm-foot">
+            <button class="xp-sm-off" id="pcTurnOff" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="11" r="7" stroke="#ffd24a" stroke-width="2.4"/><path d="M10 1.5v8" stroke="#ffd24a" stroke-width="2.4" stroke-linecap="round"/></svg>Turn Off Computer</button>
+          </div>
+        </div>
 
         <!-- taskbar -->
         <div class="pc-taskbar">
-          <button class="pc-start" id="pcStart" type="button"><i></i>workshop-os</button>
-          <span class="pc-path" id="pcPath">~/desktop</span>
-          <span class="pc-clock" id="pcClock">--:--</span>
+          <button class="pc-start" id="pcStart" type="button" aria-haspopup="true">
+            <svg class="xp-flag" viewBox="0 0 28 20" aria-hidden="true"><path fill="#f65314" d="M2.5 3.9c3.4-1.6 6.9-1.6 10.3 0v6.2c-3.4-1.6-6.9-1.6-10.3 0z"/><path fill="#7cbb00" d="M14.4 3.9c3.4-1.6 6.9-1.6 10.3 0v6.2c-3.4-1.6-6.9-1.6-10.3 0z"/><path fill="#00a1f1" d="M2.5 11.2c3.4-1.6 6.9-1.6 10.3 0v6.2c-3.4-1.6-6.9-1.6-10.3 0z"/><path fill="#ffbb00" d="M14.4 11.2c3.4-1.6 6.9-1.6 10.3 0v6.2c-3.4-1.6-6.9-1.6-10.3 0z"/></svg>
+            <span>start</span>
+          </button>
+          <div class="pc-tasks" id="pcTasks"></div>
+          <div class="pc-tray">
+            <span class="pc-tray-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M2 6v4h3l4 3.5v-11L5 6H2z" fill="#fff"/><path d="M12 5.5a3.5 3.5 0 0 1 0 5M14.2 3.5a6.4 6.4 0 0 1 0 9" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <span class="pc-clock" id="pcClock">--:--</span>
+          </div>
         </div>
 
       </div>
@@ -212,7 +256,7 @@
       </div>
 
       <div class="start-foot">
-        <span>WASD TO MOVE · MOUSE LOOKS · <b>LCTRL</b> FREES THE MOUSE</span>
+        <span>WASD TO MOVE · MOUSE LOOKS · <b>LCTRL</b> TOGGLES THE MOUSE</span>
         <span class="start-foot-sep">/</span>
         <a href="classic.html">NO 3D? CLASSIC VERSION →</a>
       </div>
