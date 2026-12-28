@@ -3122,7 +3122,7 @@ window.addEventListener('keydown', (e) => {
     if (lockState()) document.exitPointerLock(); else requestLock();
     return;
   }
-  if (e.key === 'Escape') { if (osOpen) { closeOS(); return; } if (monitorActive) { exitMonitorMode(); return; } closePanel(true); return; }
+  if (e.key === 'Escape') { if (monitorActive) { exitMonitorMode(); return; } closePanel(true); return; }
   if (KEY_CODES.has(e.code)) {
     if (panelIsOpen() || overlayOpen() || monitorActive) return;
     keysDown.add(e.code);
@@ -3269,17 +3269,8 @@ function pickInteractable() {
   const hits = raycaster.intersectObjects(hitMeshes, false);
   return hits.length ? hits[0].object.userData.interactId : null;
 }
-function openShowcasePC() {
-  /* Henry: you walk up to the machine and wake it — not a separate page */
-  playSfx('mouseClick', 0.35, null);
-  playSfx('pcOn', 0.5, () => AudioKit.pcOn());
-  keysDown.clear();
-  if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
-  flyTo([0, 1.4, -3.3], [0, 1.4, -4.267], 'monitor');
-  window.setTimeout(() => openOS('home'), 850);
-}
 function openInteractable(id) {
-  if (id === 'about') { openShowcasePC(); return; }
+  if (id === 'about') { enterMonitorMode(); return; }
   AudioKit.select();
   openPanel(id);
 }
@@ -3617,7 +3608,7 @@ const FOCUS = {
 
 /* ════════════ 13 · Panels & HUD ════════════ */
 const HOVER_LABELS = {
-  about:  'THE MONITOR · CLICK FOR THE SHOWCASE',
+  about:  'THE MONITOR · CLICK FOR THE DESKTOP',
   cortex: 'CORTEX',
   aero:   'AERO-DELTA',
   api:    'TODO CRUD API',
@@ -3692,70 +3683,6 @@ if (inspectCardClose) inspectCardClose.addEventListener('click', () => closePane
 panelClose.addEventListener('click', () => closePanel(false));
 panelBack.addEventListener('click', () => closePanel(false));
 panelBackdrop.addEventListener('click', () => closePanel(false));
-
-/* ════════════ 13b · Full-screen showcase OS (inner-site style) ═══════════ */
-const osFullscreen = document.getElementById('osFullscreen');
-const osNavLinks   = document.getElementById('osNavLinks');
-const osClose      = document.getElementById('osClose');
-const osExit       = document.getElementById('osExit');
-const osDeskPc     = document.getElementById('osDeskPc');
-const osPages      = osFullscreen ? [...osFullscreen.querySelectorAll('.os-page')] : [];
-let osOpen = false;
-let osHideTimer = null;
-function osShowPage(page) {
-  if (!osFullscreen) return;
-  osPages.forEach((p) => { p.hidden = p.dataset.page !== page; });
-  if (osNavLinks) {
-    [...osNavLinks.children].forEach((btn) => {
-      const active = btn.dataset.page === page;
-      btn.classList.toggle('is-active', active);
-      if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
-    });
-  }
-  const wrap = document.getElementById('osPageWrap');
-  if (wrap) wrap.scrollTop = 0;
-}
-function openOS(page) {
-  if (!osFullscreen) return;
-  window.clearTimeout(osHideTimer);
-  if (page) osShowPage(page);
-  osFullscreen.hidden = false;
-  /* reflow so the transition takes */
-  void osFullscreen.offsetWidth;
-  osFullscreen.classList.add('open');
-  document.body.classList.add('os-open');
-  osOpen = true;
-  if (osClose) { try { osClose.focus({ preventScroll: true }); } catch { /* noop */ } }
-}
-function closeOS(flyBack = true) {
-  if (!osFullscreen || !osOpen) return;
-  osFullscreen.classList.remove('open');
-  document.body.classList.remove('os-open');
-  osOpen = false;
-  window.clearTimeout(osHideTimer);
-  osHideTimer = window.setTimeout(() => { osFullscreen.hidden = true; }, 600);
-  if (flyBack) flyHome(0.9);
-}
-if (osNavLinks) osNavLinks.addEventListener('click', (e) => {
-  const btn = e.target.closest('.os-nav-link');
-  if (!btn) return;
-  AudioKit.select();
-  osShowPage(btn.dataset.page);
-});
-if (osFullscreen) [...osFullscreen.querySelectorAll('[data-goto]')].forEach((btn) => {
-  btn.addEventListener('click', () => { AudioKit.select(); osShowPage(btn.dataset.goto); });
-});
-if (osClose) osClose.addEventListener('click', () => { AudioKit.back(); closeOS(); });
-if (osExit)  osExit.addEventListener('click', () => { AudioKit.back(); closeOS(); });
-if (osFullscreen) osFullscreen.addEventListener('pointerdown', () => {
-  if (osOpen) playSfx('mouseClick', 0.3, null);
-}, { passive: true });
-
-if (osDeskPc) osDeskPc.addEventListener('click', () => {
-  AudioKit.select();
-  closeOS(false);
-  enterMonitorMode();
-});
 
 /* ════════════ 14 · Enter flow & HUD behaviour ════════════ */
 let roomEntered = false;

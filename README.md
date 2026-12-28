@@ -11,23 +11,14 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 | Path | Purpose |
 | --- | --- |
 | `index.html` | The experience. Three.js, no build step |
-| `experience.js` / `experience.css` | Scene, interaction, panel UI, full-screen OS pages/styles |
+| `experience.js` / `experience.css` | Scene, interaction, panel UI |
 | `vendor/three.module.js` | Vendored Three.js (r188), no CDN dependency |
 | `assets/aero-delta-logo.png` | The AERO-DELTA team's mission logo, cut out on transparency |
 | `assets/aero-delta-logo.jpeg` | Source file for the logo (kept) |
 | `assets/bliss.jpg` | Bliss-style hill wallpaper for the monitor's Windows XP desktop |
-| `assets/ui-click.wav` | UI mouse click — gain-baked edit of click_002 from [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds) (CC0), faint but audible |
 | `assets/sfx/` | **Your sound-effect drop-in folder.** See `assets/sfx/README.md` for the file names to supply; every sound falls back to a bundled stand-in until then |
 | `assets/henry-sfx/` | MIT-licensed samples from [henryjeff/portfolio-website](https://github.com/henryjeff/portfolio-website) (boot chime, mouse clicks). License text in that folder — keep it there |
 
-## Boot → OS flow
-
-BIOS POST → **start** card → the 3D workshop. Walk up to the monitor and
-click it — the camera pulls in and the **full-screen showcase OS** wakes
-up on the glass (HOME / ABOUT / EXPERIENCE / PROJECTS / CONTACT, left
-navbar). `Esc` or the **✕** steps back into the room. The nav's **DESK PC**
-entry drops you into the old-school CRT desktop instead (Minesweeper,
-System Properties, Credits, TTT).
 
 ## Controls
 
@@ -59,8 +50,7 @@ System Properties, Credits, TTT).
 - **The boot**: a ZYBIOS power-on self test prints while the 3D room builds,
   then a black-and-white showcase card waits for a real click — `start` — and
   the room slowly fades in with the startup chime. `Esc` skips the POST,
-  `Enter` starts the showcase. Click **the monitor** to wake the OS; `Esc`
-  (or the ✕) returns to the room
+  `Enter` starts the showcase
 - Sound is synthesized in the browser (rainy NYC night ambience — muffled
   rain, sub hum, distant thunder and a far horn; footsteps; UI tones) plus
   MIT samples from [henryjeff/portfolio-website](https://github.com/henryjeff/portfolio-website)
@@ -99,7 +89,7 @@ Inspired by the first-person 3D portfolio genre popularized by
 [henryheffernan.com](https://henryheffernan.com/). All geometry and textures
 are generated procedurally in code; the boot screen and the start card are an
 original tribute written for this site. **Sound samples** (boot chime, mouse
-down/up, key clacks, office ambience) are copied from his MIT-licensed
+down/up) are copied from his MIT-licensed
 [portfolio-website](https://github.com/henryjeff/portfolio-website) with the
 license text kept in `assets/henry-sfx/LICENSE.md`. The 2D OS repo
 (portfolio-inner-site) carries no license, so nothing from it is bundled —
