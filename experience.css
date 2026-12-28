@@ -163,7 +163,8 @@ body.mouse-locked .crosshair{opacity:1}
 @media (max-width:720px){.inspect-sheet{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:46vh;transform:translateY(calc(100% + 28px)) rotate(0)}.inspect-sheet.open{transform:translateY(0)}}
 
 /* inspect-open: blur the WebGL canvas behind the floating project */
-.inspect-backdrop{position:fixed;inset:0;z-index:5;pointer-events:none;background:rgba(5,7,9,.34);backdrop-filter:blur(6px) saturate(.78) brightness(.72);-webkit-backdrop-filter:blur(6px) saturate(.78) brightness(.72);-webkit-mask-image:radial-gradient(ellipse 31% 36% at 50% 44%,transparent 52%,#000 92%);mask-image:radial-gradient(ellipse 31% 36% at 50% 44%,transparent 52%,#000 92%);opacity:0;transition:opacity .45s ease}
+.inspect-backdrop{position:fixed;inset:0;z-index:5;pointer-events:none;background:rgba(5,7,9,.34);backdrop-filter:blur(6px) saturate(.78) brightness(.72);-webkit-backdrop-filter:blur(6px) saturate(.78) brightness(.72);-webkit-mask-image:radial-gradient(ellipse 30% 36% at 39% 50%,transparent 52%,#000 92%);mask-image:radial-gradient(ellipse 30% 36% at 39% 50%,transparent 52%,#000 92%);opacity:0;transition:opacity .45s ease}
+@media (max-width:720px){.inspect-backdrop{-webkit-mask-image:radial-gradient(ellipse 34% 30% at 50% 34%,transparent 52%,#000 92%);mask-image:radial-gradient(ellipse 34% 30% at 50% 34%,transparent 52%,#000 92%)}}
 .inspect-backdrop.visible{opacity:1}
 
 /* ── Responsive ─────────────────────────────────────────── */

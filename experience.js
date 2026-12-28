@@ -3407,7 +3407,6 @@ function inspectStart(id) {
   if (!obj) return;
   /* a previous inspect is still unwinding — snap the object home first */
   if (inspectState) {
-    camera.clearViewOffset();
     const st = inspectState;
     st.toParent.add(st.obj);
     st.obj.position.copy(st.toLocalPos);
@@ -3418,12 +3417,6 @@ function inspectStart(id) {
   }
   const fromPos = obj.getWorldPosition(new THREE.Vector3());
   const fromQuat = obj.getWorldQuaternion(new THREE.Quaternion());
-  /* the datasheet pins the right edge — shift the projection so the
-     project lands centered in the free area, not behind the sheet */
-  if (window.innerWidth > 720) {
-    const shift = Math.round((Math.min(330, window.innerWidth * 0.92) + 16) / 2) + 6;
-    camera.setViewOffset(window.innerWidth, window.innerHeight, shift, 0, window.innerWidth, window.innerHeight);
-  }
   const toParent = obj.parent;
   const toLocalPos = obj.position.clone();
   const toLocalQuat = obj.quaternion.clone();
@@ -3493,14 +3486,21 @@ function hideCard() {
   window.setTimeout(() => { inspectCard.hidden = true; }, 420);
 }
 const INSPECT_UP = new THREE.Vector3(0, 1, 0);
-const INSPECT_MIN_Y = { hand: 1.34, sap1: 1.56 };
+/* the datasheet pins the right edge (bottom sheet on small screens) —
+   aim the floating project at the centre of the free area instead of
+   the viewport centre, so it is never clipped or parked behind the sheet */
+function inspectNdc() {
+  const w = window.innerWidth;
+  if (w <= 720) return { x: 0, y: 0.3 };
+  const sheet = Math.min(330, w * 0.92) + 16;
+  return { x: -sheet / w, y: 0 };
+}
 function liveInspectPose(dist, id) {
-  const camPos = camera.position;
-  const fwd = new THREE.Vector3();
-  camera.getWorldDirection(fwd);
-  const baseTarget = camPos.clone().addScaledVector(fwd, dist);
-  baseTarget.y = THREE.MathUtils.clamp(camPos.y - 0.5, INSPECT_MIN_Y[id] || 0.85, 1.82);
-  const m = new THREE.Matrix4().lookAt(baseTarget, camPos, INSPECT_UP);
+  const ndc = inspectNdc();
+  const p = new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(camera);
+  const dir = p.sub(camera.position).normalize();
+  const baseTarget = camera.position.clone().addScaledVector(dir, dist);
+  const m = new THREE.Matrix4().lookAt(baseTarget, camera.position, INSPECT_UP);
   const quat = new THREE.Quaternion().setFromRotationMatrix(m);
   return { baseTarget, quat };
 }
@@ -3528,7 +3528,6 @@ function inspectTick(dt, elapsed) {
         st.obj.quaternion.copy(st.toLocalQuat);
         st.obj.scale.set(1, 1, 1);
         scene.remove(st.anchor);
-        camera.clearViewOffset();
         inspectState = null;
       }
     }
