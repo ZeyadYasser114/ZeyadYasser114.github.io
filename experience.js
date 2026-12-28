@@ -276,6 +276,17 @@ const AudioKit = (() => {
       .catch(() => { /* stay on the synth fallback */ });
   };
   const synthClick = () => { noise(0.018, { freq: 2600, freqEnd: 1400, type: 'bandpass', Q: 3.4, gain: 0.028 }); tone(1400, 0.022, 'square', 0.011); };
+  /* hover tick — your drop-in (assets/sfx/hover.wav) wins; synth blip is the fallback */
+  let hoverBuf = null, hoverTried = false;
+  const loadHover = () => {
+    if (hoverTried || typeof fetch !== 'function') return;
+    hoverTried = true;
+    fetch('assets/sfx/hover.wav')
+      .then((r) => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then((b) => { const c = ensure(); if (c) return new Promise((res, rej) => c.decodeAudioData(b, res, rej)); })
+      .then((buf) => { if (buf) hoverBuf = buf; })
+      .catch(() => { /* stay on the synth fallback */ });
+  };
   const tone = (freq, dur, type, gain, sweepTo, delay = 0) => {
     const c = ensure(); if (!c) return;
     const t = c.currentTime + delay;
@@ -354,10 +365,23 @@ const AudioKit = (() => {
   };
   let stepFlip = false;
   return {
-    unlock() { const c = ensure(); if (c) { loadRain(); loadClick(); } },
+    unlock() { const c = ensure(); if (c) { loadRain(); loadClick(); loadHover(); } },
     isMuted: () => muted,
     toggle() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.66, ctx.currentTime, 0.04); return muted; },
-    hover:   () => tone(2900, 0.018, 'sine', 0.006),
+    hover:   () => {
+      const c = ensure();
+      if (c && hoverBuf) {
+        const src = c.createBufferSource();
+        src.buffer = hoverBuf;
+        const g = c.createGain();
+        g.gain.value = 0.4;
+        src.connect(g); g.connect(master);
+        src.start();
+        return;
+      }
+      loadHover();
+      tone(2900, 0.018, 'sine', 0.006);
+    },
     select:  () => { tone(659, 0.16, 'triangle', 0.038); tone(988, 0.22, 'sine', 0.026, undefined, 0.012); },
     open:    () => { tone(392, 0.32, 'sine', 0.04, 587); noise(0.34, { freq: 240, freqEnd: 1300, gain: 0.032 }); },
     close:   () => { tone(587, 0.26, 'sine', 0.034, 392); noise(0.28, { freq: 1200, freqEnd: 260, gain: 0.028 }); },
