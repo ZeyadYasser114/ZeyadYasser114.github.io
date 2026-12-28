@@ -110,6 +110,7 @@ body.mouse-locked .crosshair{opacity:1}
 .start-btn:hover:not(:disabled) .start-btn-arrow{transform:translateX(6px)}
 .start-fallback{margin-top:38px;max-width:440px;border:1px solid #3a2c22;background:#17110b;padding:18px 20px;border-radius:2px;color:#d8c7b2;font-size:13px;line-height:1.7}
 .start-fallback a{color:var(--amber);text-decoration:underline;text-underline-offset:3px}
+.start-error{margin-top:12px;font-family:var(--mono);font-size:8px;letter-spacing:.6px;color:#b8907a;opacity:.85;word-break:break-word}
 .start-foot{margin-top:56px;display:flex;align-items:center;gap:18px;font-family:var(--mono);font-size:9px;letter-spacing:1.6px;color:var(--dim)}
 .start-foot a{color:var(--muted);border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
 .start-foot a:hover{color:var(--mint-bright);border-color:var(--mint)}
