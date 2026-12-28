@@ -92,7 +92,7 @@ body.mouse-locked .crosshair{opacity:1}
 .stick-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--mint);opacity:.9;box-shadow:0 2px 12px rgba(0,0,0,.45)}
 
 /* ── Start overlay · ZYBIOS power-on self test ─────────────── */
-.start-overlay{position:fixed;inset:0;z-index:10;overflow:hidden;background:#000;transition:opacity .7s ease,visibility .7s}
+.start-overlay{position:fixed;inset:0;z-index:10;overflow:hidden;background:#000;transition:opacity 2.1s ease,visibility 2.1s}
 .start-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
 .bios-crt{position:absolute;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
 .bios-screen{position:absolute;inset:0;padding:5.2vh 4vw;color:#d7d7d0;font-family:"Lucida Console","Courier New",var(--mono);font-size:clamp(11px,1.6vmin,14px);line-height:1.72;text-shadow:0 0 6px rgba(255,255,255,.14);transition:opacity .45s}
