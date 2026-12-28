@@ -1,10 +1,9 @@
 /* ─────────────────────────────────────────────────────────────
    ZEYAD YASSER — THE WORKSHOP · experience.js
-   Walk inside. Drag to look, WASD to move, click what glows.
+   Pointer-lock look. WASD to move. Click what glows.
    ───────────────────────────────────────────────────────────── */
 import * as THREE from './vendor/three.module.js';
 
-/* roundRect fallback for older canvas implementations */
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
@@ -22,6 +21,7 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
 const canvas        = document.getElementById('scene');
 const tooltip       = document.getElementById('tooltip');
 const hint          = document.getElementById('hudHint');
+const lockHint      = document.getElementById('lockHint');
 const startOverlay  = document.getElementById('startOverlay');
 const enterBtn      = document.getElementById('enterBtn');
 const enterLabel    = document.getElementById('enterLabel');
@@ -42,18 +42,19 @@ const stickKnob     = document.getElementById('stickKnob');
 
 const GH = 'https://github.com/ZeyadYasser114';
 const PROJECTS = [
-  { name: 'CORTEX',        stage: 'IN DEV',  color: '#ffc27a', blurb: 'Neuro-imaging ML — brain tumor classification', href: GH + '/CORTEX' },
-  { name: 'AERO-DELTA',    stage: 'LIVE',    color: '#7ce0a3', blurb: 'Lunar south pole landing-site navigator',       href: 'https://rushing-cygnus-ijt5wua-omar-alshafai.vercel.app/' },
-  { name: 'TODO CRUD API', stage: 'SHIPPED', color: '#8ec5ff', blurb: 'REST backend fundamentals',                      href: GH + '/Flyrank-ToDo-CRUD-API' },
+  { name: 'CORTEX',        stage: 'IN DEV',  color: '#ffc27a', blurb: 'neuro-imaging ML, brain tumors' },
+  { name: 'AERO-DELTA',    stage: 'LIVE',    color: '#7ce0a3', blurb: 'lunar south pole site picking' },
+  { name: 'TODO CRUD API', stage: 'SHIPPED', color: '#8ec5ff', blurb: 'REST fundamentals, no clever tricks' },
+  { name: 'ARDUINO HAND',  stage: 'PROTO',   color: '#f2a0bd', blurb: 'five servos, hot glue, Uno' },
+  { name: 'SAP-1',         stage: 'MODEL',   color: '#d8c390', blurb: 'simple as possible computer' },
 ];
 const PANELS = {
   about: {
-    kicker: '01 — ABOUT ME',
+    kicker: 'ABOUT',
     title: 'The person behind the screen',
-    body: `<p><strong>I'm Zeyad</strong> — a software and embedded systems engineering student at Zewail City University of Science and Technology, building across software, hardware, and the systems in between.</p>
-           <p>I'm drawn to the places where software meets other disciplines — physics, electronics, medicine, and space. Not because they're the same thing, but because each one asks a different kind of question.</p>
-           <p>I also make creative work through <strong>Meraki Studios</strong>. I like the process of figuring things out, building a first version, and making it better.</p>
-           <p>Selected work: <strong>CORTEX</strong> (neuro-imaging ML, in development) · <strong>AERO-DELTA</strong> (lunar south pole navigator, live for NASA Space Apps) · <strong>ToDo CRUD API</strong> (REST backend).</p>`,
+    body: `<p>Zeyad. Software and embedded systems student at Zewail City University of Science and Technology.</p>
+           <p>I like the seam between code and hardware. Medicine, space, electronics, the stuff where a wrong answer touches the physical world.</p>
+           <p>Meraki Studios is where the creative work goes. On the bench right now: CORTEX, an Arduino hand, and a SAP-1 that counts.</p>`,
     tags: ['Python','C++','Java','Embedded C','JavaScript','SQL','x86 Assembly','HTML / CSS','Git','Docker'],
     links: [
       { label:'GitHub — @ZeyadYasser114', href: GH + '?tab=repositories', primary:true },
@@ -64,42 +65,40 @@ const PANELS = {
     label: 'about me',
   },
   cortex: {
-    kicker: '02 — MEDICAL AI · RESEARCH',
+    kicker: 'MEDICAL AI',
     title: 'CORTEX',
-    body: `<p>A neuro-imaging project exploring how <strong>computer vision and machine learning</strong> can support brain tumor image classification — software in service of a clinical-shaped question.</p>
-           <p>Built around the intersection of computer vision research and medical imaging. An exercise in treating code as a research instrument.</p>
-           <p class="note">RESEARCH PROTOTYPE — NOT FOR CLINICAL USE.</p>`,
-    tags: ['Medical Software','Machine Learning','Computer Vision','Research'],
+    body: `<p>A neuro-imaging project. Computer vision and machine learning applied to brain tumor image classification.</p>
+           <p class="note">Research prototype. Not for clinical use.</p>`,
+    tags: ['Medical software','Machine learning','Computer vision','Research'],
     links: [{ label:'Source on GitHub', href: GH + '/CORTEX', primary:true }],
-    label: 'CORTEX — medical AI',
+    label: 'CORTEX · medical AI',
   },
   aero: {
-    kicker: '03 — NASA SPACE APPS · TEAM PROJECT',
+    kicker: 'NASA SPACE APPS',
     title: 'AERO-DELTA',
-    body: `<p>A <strong>lunar south pole landing-site navigator</strong> built for the NASA Space Apps Challenge. It compares candidate sites around 89.4°S using <strong>solar illumination</strong> and <strong>Earth communication windows</strong>.</p>
-           <p>My contribution: the physics, the logic, and the implementation — as part of the AERO-DELTA team.</p>`,
-    tags: ['Space Exploration','Physics','NASA Space Apps','Team Project'],
+    body: `<p>A landing-site picker for the lunar south pole, built for the NASA Space Apps Challenge. It ranks candidate sites near 89.4° S by sunlight and by how well they can talk to Earth.</p>
+           <p>My part: the physics, the logic, the implementation.</p>`,
+    tags: ['Space','Physics','NASA Space Apps','Team project'],
     links: [
       { label:'Open live project', href:'https://rushing-cygnus-ijt5wua-omar-alshafai.vercel.app/', primary:true },
       { label:'Source code', href:'https://github.com/Omar-Alshafai2/Aero-Delta' },
     ],
-    label: 'AERO-DELTA — NASA Space Apps',
+    label: 'AERO-DELTA · NASA Space Apps',
   },
   api: {
-    kicker: '04 — BACKEND FUNDAMENTALS',
+    kicker: 'BACKEND',
     title: 'ToDo CRUD API',
-    body: `<p>A task-management backend built around the fundamentals: <strong>create, read, update, delete</strong>. Routes, data handling, and clear request / response semantics for the common cases.</p>
-           <p>Small on purpose — a clean reference for how a REST API should behave, even when it grows.</p>`,
+    body: `<p>A task API built on the basics. Create, read, update, delete. Clear routes, honest status codes, nothing clever.</p>`,
     tags: ['JavaScript','REST API','Backend','CRUD'],
     links: [{ label:'Source on GitHub', href: GH + '/Flyrank-ToDo-CRUD-API', primary:true }],
-    label: 'ToDo CRUD API — backend',
+    label: 'ToDo CRUD API · backend',
   },
   nasa: {
-    kicker: '05 — NASA SPACE APPS CHALLENGE',
+    kicker: 'NASA SPACE APPS CHALLENGE',
     title: 'The 48-hour fuse',
-    body: `<p><strong>NASA Space Apps</strong> is NASA's global hackathon — teams get a real problem statement, open NASA data, and a weekend to ship something real. No slides, no vaporware: a working thing by Sunday.</p>
-           <p>That's the context <strong>AERO-DELTA</strong> lives in — our answer to the challenge: ranking lunar south pole landing sites by sunlight and line-of-sight to Earth, so a crew could actually survive there.</p>`,
-    tags: ['NASA Space Apps','Hackathon','Team Project','Space Apps 2025'],
+    body: `<p>NASA Space Apps is NASA's global hackathon. A weekend, real data, teams shipping working things instead of slides.</p>
+           <p>AERO-DELTA was our answer: a navigator for lunar south pole landing sites, built against NASA's brief and open data.</p>`,
+    tags: ['NASA Space Apps','Hackathon','Team project'],
     links: [
       { label:'NASA Space Apps', href:'https://www.nasa.gov/spaceapps/', primary:true },
       { label:'AERO-DELTA live', href:'https://rushing-cygnus-ijt5wua-omar-alshafai.vercel.app/' },
@@ -107,11 +106,30 @@ const PANELS = {
     ],
     label: 'NASA Space Apps poster',
   },
+  hand: {
+    kicker: 'HARDWARE',
+    title: 'The five-servo hand',
+    body: `<p>A makeshift robotic hand built around an Arduino Uno. Five servos, one per finger, on a frame that is mostly cardboard and hot glue.</p>
+           <p>It opens, closes, and pinches. The goal was simple: make code move something physical without spending much.</p>`,
+    tags: ['Arduino Uno','Servos','C++','Hot glue'],
+    links: [{ label:'More on GitHub', href: GH + '?tab=repositories', primary:true }],
+    label: 'the Arduino hand',
+  },
+  sap1: {
+    kicker: 'COMPUTER ARCHITECTURE',
+    title: 'SAP-1, on the bench',
+    body: `<p>A bench model of the simple as possible computer from Malvino and Brown's <em>Digital Computer Electronics</em>.</p>
+           <p>Program counter, address register, RAM, instruction register, accumulator, ALU, output register, sixteen bytes of memory, and a control unit that walks each instruction one step at a time. The two hex displays show what the output register holds.</p>
+           <p>Building the datapath makes the architecture stick better than any lecture I have sat through.</p>`,
+    tags: ['SAP-1','Digital logic','Computer architecture'],
+    links: [{ label:'More on GitHub', href: GH + '?tab=repositories', primary:true }],
+    label: 'the SAP-1 model',
+  },
   letter: {
-    kicker: '06 — SAY HELLO',
+    kicker: 'CONTACT',
     title: 'Have something in mind?',
-    body: `<p>If you want to talk engineering, a project, or an idea worth exploring — <strong>my inbox is open</strong>. I read everything, and I reply to most things.</p>
-           <p>Best way to reach me is email. GitHub is where the receipts live.</p>`,
+    body: `<p>Want to talk engineering, a project, or an idea worth exploring? My inbox is open.</p>
+           <p>Best way in is email. GitHub is where the code lives.</p>`,
     tags: [],
     links: [
       { label:'Send me an email', href:'mailto:zeyad2007.4y@gmail.com', primary:true },
@@ -120,28 +138,44 @@ const PANELS = {
     label: 'write me a letter',
   },
   shelf: {
-    kicker: '07 — ON THE SHELF',
+    kicker: 'THE SHELF',
     title: 'What keeps me curious',
-    body: `<p><strong>Embedded systems</strong> — where code touches copper.<br>
-           <strong>Space</strong> — lunar surface ops, mission design, navigation.<br>
-           <strong>Medicine</strong> — ML for imaging, with honest limits.<br>
-           <strong>Craft</strong> — Meraki Studios, design, and shipping.</p>
-           <p>Currently: studying, building, iterating. First drafts welcome — they're how everything starts.</p>`,
+    body: `<p><strong>Embedded systems</strong>: code meeting copper.<br>
+           <strong>Space</strong>: navigation and mission design.<br>
+           <strong>Medicine</strong>: imaging ML, with honest limits.<br>
+           <strong>Craft</strong>: Meraki Studios, small things shipped often.</p>`,
     tags: ['Zewail City','Meraki Studios','Builder'],
     links: [{ label:'GitHub', href: GH + '?tab=repositories', primary:true }],
     label: 'on the shelf',
   },
 };
 
-/* ════════════ 2 · Audio — synthesized room tone & SFX ════════════ */
+/* ════════════ 2 · Audio — synthesized, with a quiet room around it ════════════ */
 const AudioKit = (() => {
-  let ctx = null, master = null, muted = false, ambStarted = false, noiseBuffer = null;
+  let ctx = null, master = null, reverb = null, wet = null, comp = null;
+  let muted = false, ambStarted = false, noiseBuffer = null;
+
   const ensure = () => {
     if (!ctx) {
       try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
       master = ctx.createGain();
       master.gain.value = 0.9;
-      master.connect(ctx.destination);
+      comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 14; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.24;
+      master.connect(comp);
+      comp.connect(ctx.destination);
+      /* generated impulse response: exponential noise decay, two channels */
+      const rate = ctx.sampleRate, len = Math.floor(rate * 1.9);
+      const ir = ctx.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+        }
+      }
+      reverb = ctx.createConvolver(); reverb.buffer = ir;
+      wet = ctx.createGain(); wet.gain.value = 0.22;
+      master.connect(reverb); reverb.connect(wet); wet.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
@@ -176,46 +210,59 @@ const AudioKit = (() => {
     if (freqEnd) f.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(gain, t + 0.012);
+    g.gain.linearRampToValueAtTime(gain, t + 0.014);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f); f.connect(g); g.connect(master);
     src.start(t); src.stop(t + dur + 0.03);
   };
   const startAmbience = () => {
     const c = ensure(); if (!c || ambStarted) return; ambStarted = true;
+    /* room tone: brown noise, lowpassed, slow swell */
     const src = c.createBufferSource(); src.buffer = getNoise(); src.loop = true;
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240;
     const g = c.createGain(); g.gain.value = 0.05;
-    /* slow swell so the room breathes */
-    const lfo = c.createOscillator(); lfo.frequency.value = 0.09;
-    const lfoGain = c.createGain(); lfoGain.gain.value = 0.018;
+    const lfo = c.createOscillator(); lfo.frequency.value = 0.085;
+    const lfoGain = c.createGain(); lfoGain.gain.value = 0.016;
     lfo.connect(lfoGain); lfoGain.connect(g.gain);
     src.connect(lp); lp.connect(g); g.connect(master);
     src.start(); lfo.start();
-    /* a distant car passes every ~22 seconds */
-    const passBy = () => {
-      noise(3.6, { freq: 340, freqEnd: 150, type: 'lowpass', gain: 0.028 });
-      window.setTimeout(passBy, 17000 + Math.random() * 9000);
+    /* the monitor breathes out the occasional keystroke */
+    const clack = () => {
+      const n = 2 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < n; i++) {
+        const t = 0.06 + i * (0.05 + Math.random() * 0.075);
+        noise(0.016, { freq: 1500 + Math.random() * 900, type: 'bandpass', Q: 2.2, gain: 0.011, delay: t });
+      }
+      window.setTimeout(clack, 4200 + Math.random() * 7200);
     };
-    window.setTimeout(passBy, 6000);
+    window.setTimeout(clack, 2200);
+    /* a car passes outside every so often */
+    const passBy = () => {
+      noise(3.8, { freq: 330, freqEnd: 145, type: 'lowpass', gain: 0.024 });
+      window.setTimeout(passBy, 19000 + Math.random() * 11000);
+    };
+    window.setTimeout(passBy, 7000);
   };
   let stepFlip = false;
   return {
     unlock() { const c = ensure(); if (c) startAmbience(); },
     isMuted: () => muted,
-    toggle() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03); return muted; },
-    hover:   () => tone(2500, 0.022, 'square', 0.009),
-    select:  () => { tone(660, 0.09, 'triangle', 0.045, 430); noise(0.05, { freq: 1700, gain: 0.02 }); },
-    open:    () => { tone(430, 0.2, 'sine', 0.05, 800); noise(0.32, { freq: 260, freqEnd: 1500, gain: 0.045 }); },
-    close:   () => { tone(760, 0.17, 'sine', 0.04, 420); noise(0.26, { freq: 1300, freqEnd: 280, gain: 0.035 }); },
-    back:    () => tone(540, 0.08, 'triangle', 0.03, 640),
-    enter:   () => { tone(523, 0.14, 'sine', 0.05); tone(784, 0.16, 'sine', 0.05, undefined, 0.09); tone(1046, 0.26, 'sine', 0.045, undefined, 0.18); noise(0.6, { freq: 180, freqEnd: 900, type: 'lowpass', gain: 0.03, delay: 0.05 }); },
+    toggle() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.04); return muted; },
+    hover:   () => tone(2900, 0.018, 'sine', 0.006),
+    select:  () => { tone(659, 0.16, 'triangle', 0.038); tone(988, 0.22, 'sine', 0.026, undefined, 0.012); },
+    open:    () => { tone(392, 0.32, 'sine', 0.04, 587); noise(0.34, { freq: 240, freqEnd: 1300, gain: 0.032 }); },
+    close:   () => { tone(587, 0.26, 'sine', 0.034, 392); noise(0.28, { freq: 1200, freqEnd: 260, gain: 0.028 }); },
+    back:    () => tone(523, 0.09, 'triangle', 0.028, 587),
+    enter:   () => { [261.6, 329.6, 392, 523.25].forEach((f, i) => tone(f, 0.5, 'sine', 0.034, undefined, i * 0.075)); noise(0.7, { freq: 170, freqEnd: 850, type: 'lowpass', gain: 0.025, delay: 0.06 }); },
+    lock:    () => { noise(0.028, { freq: 1500, type: 'bandpass', Q: 2.4, gain: 0.02 }); tone(178, 0.09, 'sine', 0.03); },
+    unlockMouse: () => { noise(0.024, { freq: 900, type: 'bandpass', Q: 2.2, gain: 0.016 }); tone(132, 0.07, 'sine', 0.024); },
     footstep() {
       stepFlip = !stepFlip;
-      noise(0.085, { freq: stepFlip ? 640 : 470, type: 'bandpass', Q: 1.4, gain: 0.075 });
-      tone(stepFlip ? 95 : 78, 0.07, 'sine', 0.03);
+      const jitter = 1 + (Math.random() - 0.5) * 0.16;
+      noise(0.075, { freq: (stepFlip ? 610 : 450) * jitter, type: 'bandpass', Q: 1.5, gain: 0.062 });
+      tone((stepFlip ? 95 : 74) * jitter, 0.055, 'sine', 0.022);
+      noise(0.014, { freq: 2300 * jitter, type: 'highpass', gain: 0.006 });
     },
-    sprint() { noise(0.07, { freq: stepFlip ? 700 : 520, type: 'bandpass', Q: 1.2, gain: 0.085 }); },
   };
 })();
 
@@ -231,7 +278,7 @@ try {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 
@@ -247,7 +294,6 @@ const playerPos = HOME_POS.clone();
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ── lights ── */
 scene.add(new THREE.HemisphereLight(0xbcd3de, 0x201813, 0.85));
 
 const moon = new THREE.DirectionalLight(0xcfe0ff, 1.7);
@@ -326,10 +372,10 @@ const cylBetween = (a, b, r, mat, parent = scene) => {
 const ROOM = { W: 11, H: 4.4, D: 9.6 };
 const floorTex = makeTex(512, 512, (ctx) => {
   ctx.fillStyle = '#43301f'; ctx.fillRect(0, 0, 512, 512);
-  const rows = 8;
-  for (let r = 0; r < rows; r++) {
+  const shades = ['#4a3524', '#3f2d1f', '#463322', '#402e20'];
+  for (let r = 0; r < 8; r++) {
     const y = r * 64;
-    ctx.fillStyle = ['#4a3524', '#3f2d1f', '#463322', '#402e20'][r % 4];
+    ctx.fillStyle = shades[r % 4];
     ctx.fillRect(0, y, 512, 62);
     ctx.fillStyle = '#211610'; ctx.fillRect(0, y + 62, 512, 2);
     for (let i = 0; i < 26; i++) {
@@ -387,7 +433,7 @@ rug.position.set(0, 0.006, -1.5);
 rug.receiveShadow = true;
 scene.add(rug);
 
-/* ════════════ 6 · Window (right wall) with moonlit view ════════════ */
+/* ════════════ 6 · Window (right wall) ════════════ */
 const WIN = { x: ROOM.W / 2 - 0.04, y: 2.45, z: -1.35, w: 2.05, h: 2.5 };
 const moonTex = makeTex(512, 640, (ctx, w, h) => {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -439,7 +485,6 @@ box(0.09, 0.75, 1.14, deskMat, -2.25, 0.375, -4.2);
 box(0.09, 0.75, 1.14, deskMat,  2.25, 0.375, -4.2);
 box(4.5, 0.42, 0.05, std({ color: 0x272019, roughness: 0.8 }), 0, 0.45, -4.74);
 
-/* ── monitor — live multi-page terminal (interactable: about) ── */
 const monGroup = new THREE.Group();
 monGroup.position.set(0, 0, -4.3);
 scene.add(monGroup);
@@ -458,12 +503,10 @@ const SCREEN_PAGES = ['ABOUT', 'WORK', 'NOW', 'CONTACT'];
 let screenPage = 0, cursorOn = true;
 
 function drawTopBar(active) {
-  const W = 1024;
-  sctx.fillStyle = '#0c1a12'; sctx.fillRect(0, 0, W, 48);
+  sctx.fillStyle = '#0c1a12'; sctx.fillRect(0, 0, 1024, 48);
   sctx.fillStyle = '#58c98f'; sctx.font = '500 18px "DM Mono", monospace';
   sctx.textAlign = 'left'; sctx.textBaseline = 'middle';
   sctx.fillText('zeyad@workshop', 24, 25);
-  /* tabs */
   let tx = 250;
   SCREEN_PAGES.forEach((name) => {
     const isActive = name === SCREEN_PAGES[active];
@@ -480,10 +523,9 @@ function drawTopBar(active) {
   sctx.textAlign = 'left'; sctx.textBaseline = 'alphabetic';
 }
 function drawFooter(pageIndex, total) {
-  const W = 1024;
-  sctx.fillStyle = '#0c1a12'; sctx.fillRect(0, 548, W, 52);
+  sctx.fillStyle = '#0c1a12'; sctx.fillRect(0, 548, 1024, 52);
   sctx.fillStyle = '#3f7d58'; sctx.font = '400 15px "DM Mono", monospace';
-  sctx.fillText('CLICK MONITOR — OPEN FULL BIO', 24, 579);
+  sctx.fillText('CLICK MONITOR FOR FULL BIO', 24, 579);
   sctx.textAlign = 'right';
   for (let i = 0; i < total; i++) {
     sctx.fillStyle = i === pageIndex ? '#58c98f' : '#1d3327';
@@ -505,84 +547,77 @@ function drawScreen() {
   const page = SCREEN_PAGES[screenPage];
   if (page === 'ABOUT') {
     sctx.fillStyle = '#ffd489'; sctx.font = '500 16px "DM Mono", monospace';
-    sctx.fillText('$ whoami', 34, 108);
+    sctx.fillText('$ whoami', 34, 104);
     sctx.fillStyle = '#eaf7ee'; sctx.font = '800 56px Manrope, sans-serif';
-    sctx.fillText('ZEYAD YASSER', 32, 168);
+    sctx.fillText('ZEYAD YASSER', 32, 164);
     sctx.fillStyle = '#58c98f'; sctx.font = '500 21px "DM Mono", monospace';
-    sctx.fillText('software × embedded systems', 34, 208);
+    sctx.fillText('software × embedded systems', 34, 204);
     sctx.strokeStyle = '#173125'; sctx.lineWidth = 2;
-    sctx.beginPath(); sctx.moveTo(34, 232); sctx.lineTo(990, 232); sctx.stroke();
-    sctx.font = '400 19px "DM Mono", monospace';
+    sctx.beginPath(); sctx.moveTo(34, 226); sctx.lineTo(990, 226); sctx.stroke();
     const rows = [
-      ['#8fb8a0', 'school   ', 'Zewail City University of Science & Technology'],
-      ['#8fb8a0', 'studying ', 'software & embedded systems engineering'],
-      ['#8fb8a0', 'studio   ', 'Meraki Studios — creative work'],
-      ['#8fb8a0', 'gravity  ', 'physics · medicine · space · hardware'],
+      ['SCHOOL', 'Zewail City University of Science & Technology'],
+      ['STUDYING', 'software & embedded systems engineering'],
+      ['STUDIO', 'Meraki Studios · creative work'],
+      ['FOCUS', 'medicine · space · electronics'],
     ];
-    let y = 268;
-    rows.forEach(([k, key, val]) => {
-      sctx.fillStyle = '#3f7d58'; sctx.fillText(key.trim().toUpperCase().padEnd(10), 34, y);
-      sctx.fillStyle = '#d7f0e0'; sctx.fillText(val, 170, y);
-      y += 44;
+    let y = 262;
+    rows.forEach(([k, v]) => {
+      sctx.fillStyle = '#3f7d58'; sctx.font = '500 16px "DM Mono", monospace'; sctx.fillText(k, 34, y);
+      sctx.fillStyle = '#d7f0e0'; sctx.font = '400 18px "DM Mono", monospace'; sctx.fillText(v, 176, y);
+      y += 43;
     });
   } else if (page === 'WORK') {
     sctx.fillStyle = '#ffd489'; sctx.font = '500 16px "DM Mono", monospace';
-    sctx.fillText('$ ls ./projects --detail', 34, 100);
-    let y = 138;
+    sctx.fillText('$ ls ./projects --detail', 34, 96);
+    let y = 128;
     PROJECTS.forEach((p) => {
-      sctx.fillStyle = '#58c98f'; sctx.font = '500 24px "DM Mono", monospace';
+      sctx.fillStyle = '#58c98f'; sctx.font = '500 20px "DM Mono", monospace';
       sctx.fillText('▸ ' + p.name, 34, y);
-      /* stage pill */
-      const pillW = p.stage.length * 11 + 22;
+      const pillW = p.stage.length * 10 + 20;
       sctx.fillStyle = p.color;
-      sctx.beginPath(); sctx.roundRect(770, y - 19, pillW, 26, 13); sctx.fill();
-      sctx.fillStyle = '#040a08'; sctx.font = '500 15px "DM Mono", monospace';
-      sctx.fillText(p.stage, 781, y - 1);
-      sctx.fillStyle = '#8fb8a0'; sctx.font = '400 17px "DM Mono", monospace';
-      sctx.fillText(p.blurb, 62, y + 25);
+      sctx.beginPath(); sctx.roundRect(812, y - 17, pillW, 22, 11); sctx.fill();
+      sctx.fillStyle = '#040a08'; sctx.font = '500 13px "DM Mono", monospace';
+      sctx.fillText(p.stage, 822, y - 2);
+      sctx.fillStyle = '#8fb8a0'; sctx.font = '400 15px "DM Mono", monospace';
+      sctx.fillText(p.blurb, 58, y + 21);
       sctx.strokeStyle = '#101f16'; sctx.lineWidth = 1.5;
-      sctx.beginPath(); sctx.moveTo(34, y + 40); sctx.lineTo(990, y + 40); sctx.stroke();
-      y += 116;
+      sctx.beginPath(); sctx.moveTo(34, y + 32); sctx.lineTo(990, y + 32); sctx.stroke();
+      y += 76;
     });
   } else if (page === 'NOW') {
     sctx.fillStyle = '#ffd489'; sctx.font = '500 16px "DM Mono", monospace';
-    sctx.fillText('$ cat now.txt', 34, 106);
+    sctx.fillText('$ cat now.txt', 34, 104);
     const lines = [
-      ['building', 'CORTEX — neuro-imaging ML, first version'],
-      ['competing', 'NASA Space Apps — AERO-DELTA, lunar south pole'],
-      ['shipping', 'TODO CRUD API — REST done right'],
-      ['learning', 'embedded systems, deeper every week'],
-      ['status',   'open to interesting problems'],
+      ['BUILDING', 'CORTEX · neuro-imaging ML, first version'],
+      ['COMPETING', 'NASA Space Apps, AERO-DELTA'],
+      ['BENCH', 'five-servo Arduino hand, SAP-1'],
+      ['LEARNING', 'embedded systems, the long way round'],
+      ['STATUS', 'open to interesting problems'],
     ];
-    let y = 160;
+    let y = 158;
     lines.forEach(([k, v]) => {
-      sctx.fillStyle = '#3f7d58'; sctx.font = '500 17px "DM Mono", monospace';
-      sctx.fillText(k.toUpperCase().padEnd(11), 34, y);
-      sctx.fillStyle = '#d7f0e0'; sctx.font = '400 18px "DM Mono", monospace';
-      /* wrap long values */
-      const maxWidth = 800;
-      sctx.fillText(v, 208, y, maxWidth);
-      y += 52;
+      sctx.fillStyle = '#3f7d58'; sctx.font = '500 16px "DM Mono", monospace';
+      sctx.fillText(k, 34, y);
+      sctx.fillStyle = '#d7f0e0'; sctx.font = '400 17px "DM Mono", monospace';
+      sctx.fillText(v, 200, y, 780);
+      y += 50;
     });
-    sctx.fillStyle = '#2c5240'; sctx.font = '400 15px "DM Mono", monospace';
-    sctx.fillText('last updated: today — it changes as I do', 34, 508);
   } else if (page === 'CONTACT') {
     sctx.fillStyle = '#ffd489'; sctx.font = '500 16px "DM Mono", monospace';
-    sctx.fillText('$ ./contact --me', 34, 106);
-    sctx.fillStyle = '#eaf7ee'; sctx.font = '800 34px Manrope, sans-serif';
-    sctx.fillText('zeyad2007.4y@gmail.com', 34, 172);
-    sctx.fillStyle = '#58c98f'; sctx.font = '500 21px "DM Mono", monospace';
-    sctx.fillText('github.com/ZeyadYasser114', 34, 222);
+    sctx.fillText('$ ./contact --me', 34, 104);
+    sctx.fillStyle = '#eaf7ee'; sctx.font = '800 33px Manrope, sans-serif';
+    sctx.fillText('zeyad2007.4y@gmail.com', 34, 170);
+    sctx.fillStyle = '#58c98f'; sctx.font = '500 20px "DM Mono", monospace';
+    sctx.fillText('github.com/ZeyadYasser114', 34, 220);
     sctx.strokeStyle = '#173125'; sctx.lineWidth = 2;
-    sctx.beginPath(); sctx.moveTo(34, 248); sctx.lineTo(990, 248); sctx.stroke();
-    sctx.font = '400 19px "DM Mono", monospace';
-    sctx.fillStyle = '#8fb8a0'; sctx.fillText('best reached by email —', 34, 296);
-    sctx.fillStyle = '#d7f0e0'; sctx.fillText('I read everything, reply to most things.', 34, 330);
-    sctx.fillStyle = '#8fb8a0'; sctx.fillText('or explore the room:', 34, 392);
-    sctx.fillStyle = '#d7f0e0'; sctx.fillText('monitor → bio · frames → work · letter → mail', 34, 426);
+    sctx.beginPath(); sctx.moveTo(34, 244); sctx.lineTo(990, 244); sctx.stroke();
+    sctx.font = '400 18px "DM Mono", monospace';
+    sctx.fillStyle = '#8fb8a0'; sctx.fillText('best by email.', 34, 292);
+    sctx.fillStyle = '#d7f0e0'; sctx.fillText('I read everything, reply to most.', 34, 324);
+    sctx.fillStyle = '#8fb8a0'; sctx.fillText('or look around:', 34, 388);
+    sctx.fillStyle = '#d7f0e0'; sctx.fillText('monitor → bio · frames → work · letter → mail', 34, 420);
   }
 
-  /* prompt line + cursor */
   sctx.fillStyle = '#58c98f'; sctx.font = '500 19px "DM Mono", monospace';
   sctx.fillText('zeyad@workshop:~$', 34, 522);
   if (cursorOn) sctx.fillRect(242, 508, 12, 18);
@@ -596,7 +631,6 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw
 const screenMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 1.35, roughness: 0.35 });
 const screenPlane = plane(1.52, 0.86, screenMat, 0, 1.4, 0.033, monGroup);
 
-/* auto-cycle pages + blink cursor + tick clock */
 let pageClock = 0;
 window.setInterval(() => {
   cursorOn = !cursorOn;
@@ -605,7 +639,7 @@ window.setInterval(() => {
   drawScreen();
 }, 450);
 
-/* ── keyboard / mouse ── */
+/* ── keyboard / mouse / mug / lamp / notebook / pen / plant ── */
 const keyTex = makeTex(512, 160, (ctx, w, h) => {
   ctx.fillStyle = '#12171b'; ctx.fillRect(0, 0, w, h);
   const rows = 4, cols = 15;
@@ -621,7 +655,6 @@ keyboard.rotation.y = -0.035;
 const mouse = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), std({ color: 0x151a1f, roughness: 0.35 }));
 mouse.scale.set(1, 0.55, 1.45); mouse.position.set(0.98, deskTopY + 0.03, -3.6); mouse.castShadow = true; scene.add(mouse);
 
-/* ── mug ── */
 const mugMat = std({ color: 0xd9d0bf, roughness: 0.5 });
 const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.15, 22), mugMat);
 mug.position.set(-1.18, deskTopY + 0.075, -4.25); mug.castShadow = true; scene.add(mug);
@@ -630,7 +663,6 @@ mugCoffee.rotation.x = -Math.PI / 2; mugCoffee.position.set(-1.18, deskTopY + 0.
 const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.011, 8, 18), mugMat);
 mugHandle.position.set(-1.095, deskTopY + 0.08, -4.25); scene.add(mugHandle);
 
-/* ── desk lamp ── */
 const lampMat = std({ color: 0x27312c, roughness: 0.35, metalness: 0.55 });
 const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.035, 22), lampMat);
 lampBase.position.set(2.0, deskTopY + 0.018, -4.3); lampBase.castShadow = true; scene.add(lampBase);
@@ -646,13 +678,11 @@ shade.position.copy(pC); shade.rotation.z = 0.85; shade.rotation.x = -0.28; scen
 const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 2.4 }));
 bulb.position.set(1.73, 1.47, -4.1); scene.add(bulb);
 
-/* ── notebook & pen ── */
 const notebook = box(0.52, 0.028, 0.36, std({ color: 0x31413a, roughness: 0.7 }), 1.08, deskTopY + 0.015, -4.35);
 notebook.rotation.y = -0.22;
 const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.24, 8), std({ color: 0xc7b98a, roughness: 0.35, metalness: 0.6 }));
 pen.rotation.z = Math.PI / 2; pen.rotation.y = 0.5; pen.position.set(1.05, deskTopY + 0.035, -4.28); scene.add(pen);
 
-/* ── plant on the floor ── */
 const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.3, 18), std({ color: 0x473029, roughness: 0.8 }));
 pot.position.set(-3.2, 0.15, -4.25); pot.castShadow = true; scene.add(pot);
 const leafMat = std({ color: 0x2f5240, roughness: 0.75 });
@@ -703,45 +733,38 @@ const cortexTex = makePosterTexture((ctx, w, h) => {
   [[30,0],[14,-26],[14,0],[24,0],[12,-66],[12,0],[46,0],[12,-16],[12,0],[40,0]].forEach(([dx, dy]) => { ex += dx; ctx.lineTo(ex, base + dy); });
   ctx.stroke(); ctx.shadowBlur = 0;
   ctx.fillStyle = '#6fe3ac'; ctx.font = '500 15px "DM Mono", monospace';
-  ctx.fillText('FIG. 01 — RESEARCH PROTOTYPE', 44, 66);
+  ctx.fillText('FIG. 01 · RESEARCH PROTOTYPE', 44, 66);
   ctx.fillStyle = '#e9f5ee'; ctx.font = '800 68px Manrope, sans-serif';
   ctx.fillText('CORTEX', 44, 736);
   ctx.fillStyle = '#8fd3b4'; ctx.font = '500 14px "DM Mono", monospace';
   ctx.fillText('NEURO-IMAGING · MEDICAL AI', 44, 764);
 });
 
-const aeroTex = makePosterTexture((ctx, w, h) => {
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#050a18'); bg.addColorStop(0.6, '#0d1728'); bg.addColorStop(1, '#141f30');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 190; i++) { const a = Math.random(); ctx.fillStyle = `rgba(255,255,255,${0.2 + a * 0.7})`; ctx.fillRect(Math.random() * w, Math.random() * h * 0.55, a > 0.93 ? 2.3 : 1.1, a > 0.93 ? 2.3 : 1.1); }
-  const earth = ctx.createRadialGradient(-120, 700, 80, -120, 700, 560);
-  earth.addColorStop(0, 'rgba(120,170,255,.34)'); earth.addColorStop(1, 'rgba(120,170,255,0)');
-  ctx.fillStyle = earth; ctx.fillRect(0, 0, w, h);
-  const moonG = ctx.createRadialGradient(300, 700, 60, 320, 760, 430);
-  moonG.addColorStop(0, '#d5dcd8'); moonG.addColorStop(0.4, '#8b979b'); moonG.addColorStop(0.78, '#3a454d'); moonG.addColorStop(1, '#171f27');
-  ctx.fillStyle = moonG; ctx.beginPath(); ctx.arc(320, 850, 400, Math.PI, 0); ctx.fill();
-  [[220, 560, 42, 16], [400, 620, 60, 21], [305, 700, 28, 10], [470, 520, 19, 8]].forEach(([x, y, rx, ry]) => {
-    ctx.strokeStyle = 'rgba(20,28,34,.8)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, -0.18, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = 'rgba(20,28,34,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 2, rx, ry, -0.18, 0, Math.PI * 2); ctx.fill();
-  });
-  ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(255,220,150,.85)'; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.ellipse(348, 520, 46, 13, -0.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-  ctx.setLineDash([3, 9]); ctx.strokeStyle = '#e8eef2'; ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.moveTo(60, 96); ctx.quadraticCurveTo(250, 190, 348, 512); ctx.stroke(); ctx.setLineDash([]);
-  ctx.save(); ctx.translate(352, 500); ctx.rotate(Math.PI / 4);
-  ctx.shadowColor = '#ffe9b0'; ctx.shadowBlur = 18; ctx.fillStyle = '#f2ede0'; ctx.fillRect(-9, -9, 18, 18); ctx.restore();
-  ctx.fillStyle = '#ffd489'; ctx.font = '500 15px "DM Mono", monospace';
-  ctx.fillText('89.4° S', 380, 492);
-  ctx.fillStyle = '#8fa7c4'; ctx.font = '500 13px "DM Mono", monospace';
-  ctx.fillText('LUNAR SOUTH POLE', 380, 512);
-  ctx.fillStyle = '#9db6d6'; ctx.font = '500 15px "DM Mono", monospace';
-  ctx.fillText('FIG. 02 — NASA SPACE APPS', 44, 66);
-  ctx.fillStyle = '#eef2f6'; ctx.font = '800 62px Manrope, sans-serif';
-  ctx.fillText('AERO-DELTA', 44, 736);
+/* ── AERO-DELTA — the team's actual logo, composited on black ── */
+const aeroLogo = new Image();
+aeroLogo.src = 'assets/aero-delta-logo.jpeg';
+const drawAeroPoster = (ctx, w, h) => {
+  ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, w, h);
+  const glow = ctx.createRadialGradient(320, 380, 60, 320, 380, 420);
+  glow.addColorStop(0, 'rgba(70,110,200,.22)'); glow.addColorStop(1, 'rgba(70,110,200,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+  if (aeroLogo.complete && aeroLogo.naturalWidth) {
+    const s = 520;
+    ctx.drawImage(aeroLogo, (w - s) / 2, 118, s, s);
+  }
+  ctx.fillStyle = '#8fa7c4'; ctx.font = '500 15px "DM Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('N A S A   S P A C E   A P P S', 320, 58);
+  ctx.fillStyle = '#eef2f6'; ctx.font = '800 34px Manrope, sans-serif';
+  ctx.fillText('AERO-DELTA', 320, 712);
   ctx.fillStyle = '#a9c3dd'; ctx.font = '500 13px "DM Mono", monospace';
-  ctx.fillText('LANDING-SITE NAVIGATOR · SOLAR × COMMS', 44, 766);
+  ctx.fillText('LUNAR SOUTH POLE · 89.4° S', 320, 742);
+  ctx.textAlign = 'left';
+};
+const aeroTex = makePosterTexture(drawAeroPoster);
+aeroLogo.addEventListener('load', () => {
+  drawAeroPoster(aeroTex.image.getContext('2d'), aeroTex.image.width, aeroTex.image.height);
+  aeroTex.needsUpdate = true;
 });
 
 const apiTex = makePosterTexture((ctx, w, h) => {
@@ -752,7 +775,7 @@ const apiTex = makePosterTexture((ctx, w, h) => {
   ctx.beginPath(); ctx.roundRect(56, 130, 528, 400, 12); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#141a24'; ctx.beginPath(); ctx.roundRect(56, 130, 528, 46, 12); ctx.fill(); ctx.fillRect(56, 158, 528, 18);
   [[96, '#ff5f57'], [124, '#febc2e'], [152, '#28c840']].forEach(([x, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, 153, 7.5, 0, Math.PI * 2); ctx.fill(); });
-  ctx.fillStyle = '#5b6b80'; ctx.font = '500 13px "DM Mono", monospace'; ctx.fillText('todo-api — requests', 190, 158);
+  ctx.fillStyle = '#5b6b80'; ctx.font = '500 13px "DM Mono", monospace'; ctx.fillText('todo-api · requests', 190, 158);
   const rows = [
     ['GET', '/api/todos', '200 OK'],
     ['POST', '/api/todos', '201 CREATED'],
@@ -769,59 +792,51 @@ const apiTex = makePosterTexture((ctx, w, h) => {
     y += 62;
   });
   ctx.fillStyle = '#8ea7c4'; ctx.font = '500 15px "DM Mono", monospace';
-  ctx.fillText('FIG. 03 — BACKEND FUNDAMENTALS', 44, 66);
+  ctx.fillText('FIG. 03 · BACKEND', 44, 66);
   ctx.fillStyle = '#e9edf3'; ctx.font = '800 52px Manrope, sans-serif';
   ctx.fillText('TODO CRUD API', 44, 736);
   ctx.fillStyle = '#93a8bd'; ctx.font = '500 13px "DM Mono", monospace';
-  ctx.fillText('REST · REQUEST / RESPONSE · REPEAT', 44, 766);
+  ctx.fillText('REST · REQUEST / RESPONSE', 44, 766);
 });
 
-/* ── NASA Space Apps poster — original retro-travel artwork ── */
 const nasaTex = makePosterTexture((ctx, w, h) => {
   const bg = ctx.createLinearGradient(0, 0, 0, h);
   bg.addColorStop(0, '#160a2e'); bg.addColorStop(0.38, '#38112e'); bg.addColorStop(0.62, '#71203a'); bg.addColorStop(0.78, '#b23a32'); bg.addColorStop(0.9, '#e0703c');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-  /* stars up top */
   for (let i = 0; i < 120; i++) { const a = Math.random(); ctx.fillStyle = `rgba(255,255,255,${0.25 + a * 0.65})`; ctx.fillRect(Math.random() * w, Math.random() * h * 0.4, a > 0.92 ? 2.2 : 1.1, a > 0.92 ? 2.2 : 1.1); }
-  /* retro sun with cut-line slits */
   const sunY = 468, sunR = 132;
   const sunG = ctx.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
   sunG.addColorStop(0, '#ffd98a'); sunG.addColorStop(1, '#ff7e3c');
   ctx.fillStyle = sunG; ctx.beginPath(); ctx.arc(320, sunY, sunR, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#b23a32';
   [[0.5, 10], [0.62, 8], [0.74, 6], [0.86, 5]].forEach(([fy, sh]) => { ctx.fillRect(0, sunY + sunR * fy, w, sh); });
-  /* lunar surface silhouette */
   ctx.fillStyle = '#0a0512';
   ctx.beginPath(); ctx.moveTo(0, 560);
   ctx.quadraticCurveTo(140, 522, 260, 552);
   ctx.quadraticCurveTo(360, 572, 470, 548);
   ctx.quadraticCurveTo(560, 530, w, 556);
   ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-  /* crater bumps */
   [[120, 596, 26], [300, 622, 34], [480, 590, 20], [560, 640, 26]].forEach(([x, y, r]) => { ctx.strokeStyle = '#241028'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, Math.PI, 0); ctx.stroke(); });
-  /* tiny astronaut on the rim */
   ctx.fillStyle = '#f5ede2';
-  ctx.beginPath(); ctx.arc(152, 503, 5.4, 0, Math.PI * 2); ctx.fill();           /* helmet */
-  ctx.fillRect(146.6, 508.4, 10.8, 12);                                        /* torso  */
-  ctx.fillRect(144.4, 520.4, 4.6, 7.4); ctx.fillRect(155, 520.4, 4.6, 7.4);    /* legs   */
-  ctx.fillRect(141.4, 509.8, 4.2, 8); ctx.fillRect(158.4, 509.8, 4.2, 8);      /* arms   */
+  ctx.beginPath(); ctx.arc(152, 503, 5.4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillRect(146.6, 508.4, 10.8, 12);
+  ctx.fillRect(144.4, 520.4, 4.6, 7.4); ctx.fillRect(155, 520.4, 4.6, 7.4);
+  ctx.fillRect(141.4, 509.8, 4.2, 8); ctx.fillRect(158.4, 509.8, 4.2, 8);
   ctx.fillStyle = '#0a0512'; ctx.beginPath(); ctx.arc(152, 502.4, 3, 0, Math.PI * 2); ctx.fill();
-  /* flag */
   ctx.strokeStyle = '#f5ede2'; ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.moveTo(196, 528); ctx.lineTo(196, 496); ctx.stroke();
   ctx.fillStyle = '#ffc27a'; ctx.fillRect(196, 496, 15, 9);
-  /* type block */
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#f7ead8'; ctx.font = '800 96px Manrope, sans-serif';
+  ctx.fillStyle = '#f7ead8'; ctx.font = '800 88px Manrope, sans-serif';
   ctx.fillText('NASA', 320, 92);
-  ctx.font = '500 17px "DM Mono", monospace'; ctx.fillStyle = '#ffcf9a';
-  ctx.fillText('S P A C E   A P P S   C H A L L E N G E', 320, 126);
+  ctx.font = '500 16px "DM Mono", monospace'; ctx.fillStyle = '#ffcf9a';
+  ctx.fillText('S P A C E   A P P S   C H A L L E N G E', 320, 124);
   ctx.strokeStyle = 'rgba(247,234,216,.5)'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.moveTo(200, 146); ctx.lineTo(440, 146); ctx.stroke();
-  ctx.fillStyle = '#f7ead8'; ctx.font = '800 25px Manrope, sans-serif';
-  ctx.fillText('REACH FOR THE SOUTH POLE', 320, 700);
-  ctx.fillStyle = '#d8b7a0'; ctx.font = '500 13px "DM Mono", monospace';
-  ctx.fillText('AERO-DELTA · 89.4° S · SOLAR × COMMS', 320, 726);
+  ctx.beginPath(); ctx.moveTo(200, 142); ctx.lineTo(440, 142); ctx.stroke();
+  ctx.fillStyle = '#f7ead8'; ctx.font = '800 21px Manrope, sans-serif';
+  ctx.fillText('SOUTH POLE, 89.4° S', 320, 712);
+  ctx.fillStyle = '#d8b7a0'; ctx.font = '500 12px "DM Mono", monospace';
+  ctx.fillText('AERO-DELTA', 320, 736);
   ctx.textAlign = 'left';
 });
 
@@ -829,17 +844,14 @@ const nasaTex = makePosterTexture((ctx, w, h) => {
 const patchTex = makeTex(480, 480, (ctx, w, h) => {
   const cx = 240, cy = 240;
   ctx.clearRect(0, 0, w, h);
-  /* outer ring */
   ctx.fillStyle = '#101f36'; ctx.beginPath(); ctx.arc(cx, cy, 224, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#9eb8aa'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, cy, 214, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = '#2a3f5c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 150, 0, Math.PI * 2); ctx.stroke();
-  /* inner sky + moon */
   const ig = ctx.createLinearGradient(0, 70, 0, 380);
   ig.addColorStop(0, '#040a1c'); ig.addColorStop(1, '#1b3050');
   ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(cx, cy, 146, 0, Math.PI * 2); ctx.fill();
   for (let i = 0; i < 60; i++) { const a = Math.random(); ctx.fillStyle = `rgba(255,255,255,${0.3 + a * 0.6})`; ctx.fillRect(cx + (Math.random() - 0.5) * 270, cy + (Math.random() - 0.5) * 270, 1.6, 1.6); }
   ctx.fillStyle = '#c9d4d8'; ctx.beginPath(); ctx.arc(cx, cy + 118, 190, Math.PI, 0); ctx.fill();
-  /* rocket */
   ctx.save(); ctx.translate(cx, cy - 18);
   ctx.fillStyle = '#ece5d3';
   ctx.beginPath(); ctx.moveTo(0, -72); ctx.quadraticCurveTo(16, -40, 16, 8); ctx.lineTo(-16, 8); ctx.quadraticCurveTo(-16, -40, 0, -72); ctx.fill();
@@ -850,7 +862,6 @@ const patchTex = makeTex(480, 480, (ctx, w, h) => {
   ctx.beginPath(); ctx.moveTo(16, 6); ctx.lineTo(30, 34); ctx.lineTo(16, 28); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#ffdc8a'; ctx.beginPath(); ctx.moveTo(-7, 10); ctx.quadraticCurveTo(0, 44, 7, 10); ctx.closePath(); ctx.fill();
   ctx.restore();
-  /* arc text */
   const arcText = (text, radius, a0, a1, flip) => {
     ctx.save(); ctx.font = '600 25px "DM Mono", monospace'; ctx.fillStyle = '#ffd9a0';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -885,7 +896,6 @@ addFrame({ id: 'aero',   tex: aeroTex,   x: -0.88, y: 2.98, z: -4.72, w: 1.08, h
 addFrame({ id: 'api',    tex: apiTex,    x:  0.88, y: 2.98, z: -4.72, w: 1.08, h: 1.36 });
 addFrame({ id: 'nasa',   tex: nasaTex,   x:  2.64, y: 2.98, z: -4.72, w: 1.08, h: 1.36 });
 
-/* decorative prints */
 const merakiTex = makeTex(480, 640, (ctx, w, h) => {
   ctx.fillStyle = '#101310'; ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = '#3d4a41'; ctx.lineWidth = 3; ctx.strokeRect(26, 26, w - 52, h - 52);
@@ -900,7 +910,7 @@ plane(0.78, 1.04, std({ map: merakiTex, roughness: 0.8 }), -4.4, 2.72, -4.78);
 const fieldTex = makeTex(480, 640, (ctx, w, h) => {
   ctx.fillStyle = '#12100e'; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#c8b285'; ctx.font = '500 13px "DM Mono", monospace';
-  ctx.fillText('FIELD NOTES', 54, 74); ctx.fillText('001—026', 54, 96);
+  ctx.fillText('FIELD NOTES', 54, 74); ctx.fillText('001-026', 54, 96);
   ctx.strokeStyle = '#c8b285'; ctx.lineWidth = 1.4; ctx.setLineDash([2, 6]);
   ctx.beginPath(); ctx.moveTo(54, 120); ctx.lineTo(w - 54, 120); ctx.stroke(); ctx.setLineDash([]);
   ctx.font = '400 19px "DM Mono", monospace'; ctx.fillStyle = '#e4d6b4';
@@ -980,15 +990,254 @@ interactables.push({ id: 'letter', meshes: [envelope, envFace], highlight: envGl
 const monGlow = plane(1.66, 1.0, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 1.4, 0.055, monGroup);
 interactables.push({ id: 'about', meshes: [screenBody, screenPlane], highlight: monGlow.material });
 
-const FOCUS = {
-  about:  { pos: [0, 1.56, -2.3],     look: [0, 1.38, -4.3] },
-  cortex: { pos: [-1.75, 2.72, -1.15], look: [-2.64, 2.95, -4.74] },
-  aero:   { pos: [-0.6, 2.7, -1.0],    look: [-0.88, 2.95, -4.74] },
-  api:    { pos: [0.6, 2.7, -1.0],     look: [0.88, 2.95, -4.74] },
-  nasa:   { pos: [1.75, 2.72, -1.15],  look: [2.64, 2.95, -4.74] },
-  letter: { pos: [-0.85, 1.38, -2.15], look: [-1.64, deskTopY, -3.8] },
-  shelf:  { pos: [-2.55, 2.02, 0.65],  look: [-5.3, 2.1, -0.95] },
-};
+/* ════════════ 10b · The workbench — Arduino hand + SAP-1 ════════════ */
+const benchGroup = new THREE.Group();
+benchGroup.position.set(-4.52, 0, 1.85);
+benchGroup.rotation.y = Math.PI / 2;
+scene.add(benchGroup);
+
+const benchTopY = 0.905;
+const woodMat = std({ color: 0x3a2f24, roughness: 0.7 });
+box(2.5, 0.09, 0.95, woodMat, 0, 0.86, 0, benchGroup);
+box(0.08, 0.82, 0.88, woodMat, -1.18, 0.41, 0, benchGroup);
+box(0.08, 0.82, 0.88, woodMat, 1.18, 0.41, 0, benchGroup);
+box(2.3, 0.06, 0.8, std({ color: 0x2c241c, roughness: 0.8 }), 0, 0.32, 0, benchGroup);
+/* pegboard backing on the wall behind the bench */
+const pegTex = makeTex(384, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#221c16'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#100c08';
+  for (let y = 14; y < h; y += 26) for (let x = 14; x < w; x += 26) { ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fill(); }
+});
+const peg = plane(2.35, 1.0, std({ map: pegTex, roughness: 0.9 }), 0, 1.72, -0.46, benchGroup);
+
+/* ── Arduino Uno ── */
+const unoGroup = new THREE.Group();
+unoGroup.position.set(0.12, benchTopY + 0.008, 0.16);
+unoGroup.rotation.y = 0.18;
+benchGroup.add(unoGroup);
+const pcbMat = std({ color: 0x16508c, roughness: 0.45 });
+box(0.34, 0.016, 0.23, pcbMat, 0, 0, 0, unoGroup);
+box(0.05, 0.022, 0.055, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.75 }), -0.145, 0.002, -0.055, unoGroup);   /* USB shell */
+box(0.055, 0.026, 0.075, std({ color: 0x1a1a1a, roughness: 0.5 }), -0.14, 0.002, 0.055, unoGroup);                       /* power jack */
+box(0.29, 0.014, 0.026, std({ color: 0x111111, roughness: 0.6 }), 0.01, 0.012, -0.095, unoGroup);                         /* header row top */
+box(0.29, 0.014, 0.026, std({ color: 0x111111, roughness: 0.6 }), 0.01, 0.012, 0.095, unoGroup);                          /* header row bottom */
+const unoLabelTex = makeTex(256, 96, (ctx, w, h) => {
+  ctx.fillStyle = '#16508c'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#e8ecf2'; ctx.font = '700 34px "DM Mono", monospace';
+  ctx.textAlign = 'center'; ctx.fillText('ARDUINO', w / 2, 42);
+  ctx.fillStyle = '#8fb4d8'; ctx.font = '400 15px "DM Mono", monospace';
+  ctx.fillText('UNO R3', w / 2, 70);
+});
+plane(0.19, 0.072, std({ map: unoLabelTex, roughness: 0.5 }), 0.03, 0.0095, 0.02, unoGroup).rotation.x = -Math.PI / 2;
+/* crystal + chip */
+box(0.055, 0.012, 0.028, std({ color: 0xc7c9cd, roughness: 0.25, metalness: 0.7 }), 0.08, 0.013, -0.03, unoGroup);
+box(0.085, 0.013, 0.028, std({ color: 0x222222, roughness: 0.45 }), 0.075, 0.013, 0.035, unoGroup);
+
+/* ── breadboard ── */
+const bbWhite = std({ color: 0xdcd8cc, roughness: 0.6 });
+const breadboard = box(0.23, 0.025, 0.155, bbWhite, 0.14, benchTopY + 0.013, -0.17, benchGroup);
+const bbTex = makeTex(256, 168, (ctx, w, h) => {
+  ctx.fillStyle = '#dcd8cc'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#b9b4a6';
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 16; c++) { ctx.fillRect(18 + c * 14, 22 + r * 24, 5, 5); }
+  ctx.fillStyle = '#c96a5a'; ctx.fillRect(10, 8, w - 20, 3); ctx.fillStyle = '#4a7ac9'; ctx.fillRect(10, h - 11, w - 20, 3);
+});
+plane(0.22, 0.145, std({ map: bbTex, roughness: 0.6 }), 0.14, benchTopY + 0.0265, -0.17, benchGroup).rotation.x = -Math.PI / 2;
+
+/* ── 9V battery ── */
+box(0.032, 0.05, 0.048, std({ color: 0x1c1c1c, roughness: 0.4 }), 0.32, benchTopY + 0.026, 0.155, benchGroup);
+box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.312, benchTopY + 0.056, 0.16, benchGroup);
+box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.332, benchTopY + 0.056, 0.16, benchGroup);
+
+/* ── the five-finger hand ── */
+const handParts = [];
+const handMat = std({ color: 0xe8e2d4, roughness: 0.55 });
+const jointMat = std({ color: 0x23262b, roughness: 0.4, metalness: 0.3 });
+const servoMat = std({ color: 0x153c63, roughness: 0.45 });
+
+const handRoot = new THREE.Group();
+handRoot.position.set(-0.82, benchTopY + 0.004, 0.0);
+benchGroup.add(handRoot);
+
+/* cardboard base */
+box(0.52, 0.024, 0.72, std({ color: 0x8a6b46, roughness: 0.9 }), 0, 0.012, 0, handRoot);
+/* palm */
+const palm = box(0.3, 0.05, 0.38, handMat, 0, 0.062, -0.06, handRoot);
+box(0.302, 0.018, 0.082, jointMat, 0, 0.055, -0.245, handRoot); /* wrist strap */
+
+function buildFinger(baseX, baseZ, baseYaw, segLens, curls) {
+  const root = new THREE.Group();
+  root.position.set(baseX, 0.088, baseZ);
+  root.rotation.y = baseYaw;
+  handRoot.add(root);
+  /* servo at the knuckle line */
+  const servo = box(0.062, 0.045, 0.056, servoMat, 0, 0.028, -0.045, root);
+  const servoStripe = box(0.063, 0.009, 0.02, std({ color: 0xd8b13a, roughness: 0.5 }), 0, 0.028, -0.045, root);
+  handParts.push(servo, servoStripe);
+  const pivotY = 0.056;
+  let parent = root, y = pivotY, z = 0, rot = 0;
+  segLens.forEach((len, i) => {
+    rot += curls[i];
+    const jointGroup = new THREE.Group();
+    jointGroup.position.set(0, y, z);
+    jointGroup.rotation.x = -rot;
+    parent.add(jointGroup);
+    const seg = box(0.052, 0.038, len, handMat, 0, 0, len / 2, jointGroup);
+    /* knuckle pin */
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.056, 10), jointMat);
+    pin.rotation.z = Math.PI / 2;
+    pin.position.set(0, 0, 0);
+    jointGroup.add(pin);
+    handParts.push(seg, pin);
+    y = 0; z = len;
+    parent = jointGroup;
+  });
+}
+const FINGERS = [
+  { x: -0.1125, z: 0.145, yaw: 0.10, segs: [0.150, 0.122, 0.098], curl: [0.28, 0.45, 0.5] },
+  { x: -0.0375, z: 0.155, yaw: 0.03, segs: [0.165, 0.132, 0.106], curl: [0.3, 0.42, 0.52] },
+  { x:  0.0375, z: 0.160, yaw: -0.02, segs: [0.160, 0.128, 0.104], curl: [0.29, 0.46, 0.5] },
+  { x:  0.1125, z: 0.145, yaw: -0.11, segs: [0.140, 0.112, 0.090], curl: [0.32, 0.5, 0.55] },
+];
+FINGERS.forEach(f => buildFinger(f.x, f.z, f.yaw, f.segs, f.curl));
+/* thumb — two segments, splayed */
+buildFinger(-0.188, -0.03, 0.78, [0.132, 0.108], [0.25, 0.42]);
+
+/* jumper wires from knuckles to the Uno */
+const wireColors = [0xc94b4b, 0xd8933a, 0xe3c565, 0x7a5c3e, 0x3a6ec9];
+const wireStarts = [[-0.1125, 0.16, 0.145], [-0.0375, 0.16, 0.155], [0.0375, 0.16, 0.16], [0.1125, 0.16, 0.145], [-0.19, 0.16, -0.03]];
+wireStarts.forEach(([hx, hy, hz], i) => {
+  const worldH = new THREE.Vector3(-0.82 + hx, benchTopY + hy, hz);
+  const mid = new THREE.Vector3((-0.82 + hx + 0.12) / 2 + 0.06, benchTopY + 0.13, hz / 2 + 0.1);
+  const end = new THREE.Vector3(0.12 - 0.05, benchTopY + 0.035, 0.16 - 0.06 + i * 0.028);
+  const curve = new THREE.CatmullRomCurve3([worldH, mid, end]);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.0052, 5), std({ color: wireColors[i], roughness: 0.6 }));
+  benchGroup.add(tube);
+});
+
+/* hand interactable */
+const handHit = box(0.78, 0.5, 0.92, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -0.82, benchTopY + 0.22, 0, benchGroup);
+const handGlow = plane(0.8, 0.8, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -0.82, benchTopY + 0.3, 0, benchGroup);
+handGlow.rotation.x = -Math.PI / 2;
+interactables.push({ id: 'hand', meshes: [handHit, ...handParts, palm], highlight: handGlow.material });
+
+/* ── SAP-1 model (Malvino & Brown) ── */
+const sapGroup = new THREE.Group();
+sapGroup.position.set(0.72, benchTopY + 0.012, -0.08);
+sapGroup.rotation.y = -0.14;
+sapGroup.rotation.x = -0.16;
+benchGroup.add(sapGroup);
+const sapBoard = box(0.72, 0.02, 0.48, std({ color: 0x0e3b2d, roughness: 0.5 }), 0, 0.062, 0, sapGroup);
+/* acrylic stand */
+box(0.6, 0.055, 0.05, std({ color: 0x9fb6c4, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.45 }), 0, 0.028, 0.19, sapGroup);
+
+const sapTex = makeTex(640, 424, (ctx, w, h) => {
+  ctx.fillStyle = '#0e3b2d'; ctx.fillRect(0, 0, w, h);
+  /* faint copper traces */
+  ctx.strokeStyle = 'rgba(190,150,80,.16)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 26; i++) {
+    const y = 18 + i * 15;
+    ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(w - 8, y + (i % 3) * 6 - 6); ctx.stroke();
+  }
+  ctx.fillStyle = '#e8dfc8'; ctx.font = '700 21px "DM Mono", monospace';
+  ctx.fillText('SAP-1', 20, 34);
+  ctx.fillStyle = '#9fc4af'; ctx.font = '400 11px "DM Mono", monospace';
+  ctx.fillText('SIMPLE AS POSSIBLE', 20, 52);
+  /* block diagram */
+  const blocks = [
+    ['PC',  20, 82, 118, 62], ['MAR', 176, 82, 118, 62],
+    ['RAM', 20, 178, 118, 92], ['IR',  176, 178, 118, 62],
+    ['A',   332, 178, 96, 62], ['B',   332, 258, 96, 52],
+    ['ALU', 462, 178, 150, 62], ['OUT', 462, 258, 150, 52],
+  ];
+  blocks.forEach(([label, x, y, bw, bh]) => {
+    ctx.strokeStyle = '#e8dfc8'; ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, bw, bh);
+    ctx.fillStyle = 'rgba(232,223,200,.08)'; ctx.fillRect(x, y, bw, bh);
+    ctx.fillStyle = '#e8dfc8'; ctx.font = '600 16px "DM Mono", monospace';
+    ctx.textAlign = 'center'; ctx.fillText(label, x + bw / 2, y + bh / 2 + 6); ctx.textAlign = 'left';
+  });
+  /* bus line */
+  ctx.strokeStyle = '#e8c95a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(20, 366); ctx.lineTo(620, 366); ctx.stroke();
+  ctx.fillStyle = '#e8c95a'; ctx.font = '400 10px "DM Mono", monospace';
+  ctx.fillText('W BUS', 566, 356);
+  /* drop lines */
+  ctx.lineWidth = 1.6;
+  [[79, 144, 366], [235, 144, 366], [272, 240, 366], [380, 240, 366], [380, 310, 366], [537, 240, 366], [537, 310, 366]].forEach(([x, y1]) => {
+    ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, 366); ctx.stroke();
+  });
+  ctx.fillStyle = '#9fc4af'; ctx.font = '400 10px "DM Mono", monospace';
+  ctx.fillText('MALVINO · BROWN', 20, 150);
+});
+plane(0.68, 0.45, std({ map: sapTex, roughness: 0.55 }), 0, 0.0745, 0, sapGroup).rotation.x = -Math.PI / 2 - 0.0;
+
+/* hex displays — real 7-segment rendering */
+const SEG = { a: [1,0], b: [2,1], c: [2,3], d: [1,4], e: [0,3], f: [0,1], g: [1,2] };
+const HEX_SEGS = { '0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abfgcd','A':'abcefg','B':'fedgcd','C':'afed','D':'bcdeg','E':'afged','F':'afge' };
+function makeHexTex(ch) {
+  return makeTex(72, 108, (ctx, w, h) => {
+    ctx.fillStyle = '#120404'; ctx.fillRect(0, 0, w, h);
+    const on = HEX_SEGS[ch] || '';
+    const seg = (x, y, ww, hh, active) => {
+      ctx.shadowColor = active ? '#ff4b3a' : 'transparent'; ctx.shadowBlur = active ? 12 : 0;
+      ctx.fillStyle = active ? '#ff5040' : '#2a0b08';
+      ctx.fillRect(x, y, ww, hh);
+      ctx.shadowBlur = 0;
+    };
+    const t = 7, L = 30, T = (x, y, active) => seg(x, y, L, t, active);
+    T(21, 8,  on.includes('a'));        /* a */
+    seg(w - 15, 12, t, L, on.includes('b'));   /* b */
+    seg(w - 15, 62, t, L, on.includes('c'));   /* c */
+    T(21, 92, on.includes('d'));        /* d */
+    seg(8, 62, t, L, on.includes('e'));        /* e */
+    seg(8, 12, t, L, on.includes('f'));        /* f */
+    T(21, 50, on.includes('g'));        /* g */
+  });
+}
+const hexA = box(0.055, 0.014, 0.082, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: makeHexTex('A'), emissiveIntensity: 1.6 }), 0.17, 0.078, 0.14, sapGroup);
+const hex5 = box(0.055, 0.014, 0.082, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: makeHexTex('5'), emissiveIntensity: 1.6 }), 0.245, 0.078, 0.14, sapGroup);
+/* address LEDs: 0101 0011 = 0x53 */
+const ledBits = [0,1,0,1,0,0,1,1];
+ledBits.forEach((bit, i) => {
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
+    new THREE.MeshStandardMaterial({ color: 0x000000, emissive: bit ? 0xff2a1a : 0x1a0505, emissiveIntensity: bit ? 2.6 : 0.4 }));
+  led.position.set(-0.28 + i * 0.055, 0.078, 0.155);
+  sapGroup.add(led);
+});
+/* clock button */
+const clockBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 14), std({ color: 0xd8d2c2, roughness: 0.4 }));
+clockBtn.position.set(-0.09, 0.085, 0.15);
+sapGroup.add(clockBtn);
+
+/* SAP-1 interactable */
+const sapHit = box(0.72, 0.3, 0.48, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0.08, 0, sapGroup);
+const sapGlow = plane(0.78, 0.54, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), 0, 0.13, 0, sapGroup);
+sapGlow.rotation.x = -Math.PI / 2;
+interactables.push({ id: 'sap1', meshes: [sapHit, sapBoard, hexA, hex5], highlight: sapGlow.material });
+
+/* Malvino manual */
+const manual = box(0.34, 0.02, 0.25, std({ color: 0xd9cfb4, roughness: 0.85 }), -0.45, benchTopY + 0.014, -0.22, benchGroup);
+manual.rotation.y = 0.3;
+const manualTex = makeTex(256, 196, (ctx, w, h) => {
+  ctx.fillStyle = '#d9cfb4'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#28303a'; ctx.font = '700 21px Manrope, sans-serif';
+  ctx.fillText('DIGITAL', 26, 56); ctx.fillText('COMPUTER', 26, 82); ctx.fillText('ELECTRONICS', 26, 108);
+  ctx.fillStyle = '#6a6152'; ctx.font = '400 13px "DM Mono", monospace';
+  ctx.fillText('MALVINO · BROWN', 26, 150);
+});
+plane(0.32, 0.23, std({ map: manualTex, roughness: 0.85 }), -0.45, benchTopY + 0.025, -0.22, benchGroup).rotation.x = -Math.PI / 2;
+
+/* bench tag — small label so the bench reads as intentional */
+const tagTex = makeTex(384, 128, (ctx, w, h) => {
+  ctx.fillStyle = '#1a1c1e'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#3d444b'; ctx.lineWidth = 4; ctx.strokeRect(6, 6, w - 12, h - 12);
+  ctx.fillStyle = '#c8b285'; ctx.font = '500 34px "DM Mono", monospace'; ctx.textAlign = 'center';
+  ctx.fillText('BENCH · DO NOT MOVE', w / 2, 56);
+  ctx.fillStyle = '#6a7076'; ctx.font = '400 18px "DM Mono", monospace';
+  ctx.fillText('solder · servos · sixteen bytes', w / 2, 96);
+});
+plane(0.72, 0.24, std({ map: tagTex, roughness: 0.7 }), 0, 1.28, -0.455, benchGroup);
 
 /* ════════════ 11 · Pendant light + dust ════════════ */
 const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.85, 6), std({ color: 0x0e1210 }));
@@ -1010,7 +1259,7 @@ dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
 const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffe8c4, size: 0.02, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
 scene.add(dust);
 
-/* ════════════ 12 · Movement, camera rig & interaction ════════════ */
+/* ════════════ 12 · Movement, pointer lock & camera rig ════════════ */
 const rig = {
   mode: 'home',               /* home (free roam) | tween | focus */
   yaw: 0, pitch: 0.04,
@@ -1022,9 +1271,10 @@ const rig = {
 };
 const WALK = 1.9, SPRINT = 3.2;
 const colliders = [
-  { minX: -2.5, maxX: 2.5, minZ: -4.9, maxZ: -3.52 },     /* desk + monitor */
+  { minX: -2.5, maxX: 2.5, minZ: -4.9, maxZ: -3.52 },     /* desk */
   { minX: -5.6, maxX: -4.96, minZ: -2.35, maxZ: 0.55 },   /* shelf */
   { minX: -3.58, maxX: -2.82, minZ: -4.62, maxZ: -3.88 }, /* plant */
+  { minX: -5.6, maxX: -4.0, minZ: 0.58, maxZ: 3.15 },     /* workbench */
 ];
 const PLAYER_R = 0.3;
 function collide(p) {
@@ -1041,7 +1291,6 @@ function collide(p) {
         p.x = cx + (dx / d) * PLAYER_R;
         p.z = cz + (dz / d) * PLAYER_R;
       } else {
-        /* centre inside the box — push out along the shallowest axis */
         const pushW = Math.min(p.x - c.minX + PLAYER_R, c.maxX - p.x + PLAYER_R);
         const pushD = Math.min(p.z - c.minZ + PLAYER_R, c.maxZ - p.z + PLAYER_R);
         if (pushW < pushD) p.x = (p.x - c.minX < c.maxX - p.x) ? c.minX - PLAYER_R : c.maxX + PLAYER_R;
@@ -1055,16 +1304,48 @@ function collide(p) {
 const keysDown = new Set();
 const KEY_CODES = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
 const panelIsOpen = () => !panel.hidden && panel.classList.contains('visible');
+const overlayOpen = () => !startOverlay.classList.contains('hidden');
+const lockState = () => document.pointerLockElement === canvas;
+
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'ControlLeft' && lockState()) { document.exitPointerLock(); return; }
   if (e.key === 'Escape') { closePanel(true); return; }
   if (KEY_CODES.has(e.code)) {
-    if (panelIsOpen() || startOverlay.classList.contains('hidden') === false) return;
+    if (panelIsOpen() || overlayOpen()) return;
     keysDown.add(e.code);
     if (e.code.startsWith('Arrow')) e.preventDefault();
   }
 });
 window.addEventListener('keyup', (e) => { keysDown.delete(e.code); });
 window.addEventListener('blur', () => keysDown.clear());
+
+/* ── pointer lock ── */
+const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+function refreshLockHint() {
+  if (!lockHint) return;
+  if (isCoarse) { lockHint.innerHTML = '<span class="keychip">DRAG</span> MOVE &amp; LOOK'; return; }
+  lockHint.innerHTML = lockState()
+    ? '<span class="keychip">LCTRL</span> RELEASE MOUSE'
+    : '<span class="keychip">CLICK</span> CAPTURE MOUSE';
+}
+canvas.addEventListener('click', () => {
+  if (lockState() || isCoarse) return;
+  if (panelIsOpen() || overlayOpen()) return;
+  try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch { /* embed may block */ }
+});
+document.addEventListener('pointerlockchange', () => {
+  keysDown.clear();
+  document.body.classList.toggle('mouse-locked', lockState());
+  refreshLockHint();
+  if (lockState()) AudioKit.lock(); else AudioKit.unlockMouse();
+});
+document.addEventListener('pointerlockerror', () => { /* drag-look remains as fallback */ });
+document.addEventListener('mousemove', (e) => {
+  if (!lockState()) return;
+  if (rig.mode !== 'home') return;
+  rig.targetYaw -= e.movementX * 0.0021;              /* unclamped — full 360 */
+  rig.targetPitch = THREE.MathUtils.clamp(rig.targetPitch - e.movementY * 0.0019, -1.15, 1.15);
+});
 
 /* ── pointer model: mouse/touch-right = look · touch-left = stick ── */
 const LOOK = { id: null, lastX: 0, lastY: 0, moved: 0, downX: 0, downY: 0 };
@@ -1073,6 +1354,7 @@ const isTouchStickZone = (e) => e.pointerType === 'touch' && e.clientX < window.
 
 canvas.addEventListener('pointerdown', (e) => {
   if (panelIsOpen()) return;
+  if (lockState()) return; /* locked: taps handled on pointerup at screen centre */
   if (isTouchStickZone(e) && STICK.id === null) {
     STICK.id = e.pointerId; STICK.baseX = e.clientX; STICK.baseY = e.clientY; STICK.x = 0; STICK.y = 0;
     stickBase.style.display = 'block';
@@ -1089,7 +1371,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   pointerClient.x = e.clientX; pointerClient.y = e.clientY; pointerClient.inside = true;
-  setNdc(e.clientX, e.clientY);
+  if (!lockState()) setNdc(e.clientX, e.clientY);
   if (STICK.id === e.pointerId) {
     const dx = e.clientX - STICK.baseX, dy = e.clientY - STICK.baseY;
     const len = Math.hypot(dx, dy) || 1;
@@ -1104,8 +1386,8 @@ canvas.addEventListener('pointermove', (e) => {
   LOOK.moved += Math.abs(dx) + Math.abs(dy);
   LOOK.lastX = e.clientX; LOOK.lastY = e.clientY;
   if (rig.mode !== 'home') return;
-  rig.targetYaw = THREE.MathUtils.clamp(rig.targetYaw - dx * 0.0021, -1.15, 1.15);
-  rig.targetPitch = THREE.MathUtils.clamp(rig.targetPitch - dy * 0.0019, -0.42, 0.4);
+  rig.targetYaw -= dx * 0.0021;
+  rig.targetPitch = THREE.MathUtils.clamp(rig.targetPitch - dy * 0.0019, -1.15, 1.15);
 });
 function endPointer(e) {
   if (STICK.id === e.pointerId) {
@@ -1119,6 +1401,12 @@ function endPointer(e) {
   try { canvas.releasePointerCapture(e.pointerId); } catch { /* already released */ }
 }
 canvas.addEventListener('pointerup', (e) => {
+  if (lockState() && !panelIsOpen() && rig.mode === 'home') {
+    setNdc(window.innerWidth / 2, window.innerHeight / 2);
+    const id = pickInteractable();
+    if (id) { AudioKit.select(); openPanel(id); }
+    return;
+  }
   const wasTap = LOOK.id === e.pointerId && (LOOK.moved < 7);
   const downX = LOOK.downX, downY = LOOK.downY;
   endPointer(e);
@@ -1138,7 +1426,7 @@ interactables.forEach(it => it.meshes.forEach(m => { m.userData.interactId = it.
 const highlightById = {};
 interactables.forEach(it => { highlightById[it.id] = it.highlight; });
 let hoveredId = null;
-const pointerClient = { x: 0, y: 0, inside: false };
+const pointerClient = { x: 256, y: 256, inside: false };
 
 function setNdc(x, y) {
   ndc.x = (x / window.innerWidth) * 2 - 1;
@@ -1163,194 +1451,213 @@ function flyTo(posArr, lookArr, focusId) {
   };
   rig.mode = 'tween';
   keysDown.clear();
+  if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
 }
 
-/* ════════════ 13 · Panel ════════════ */
-let lastFocus = null;
+const FOCUS = {
+  about:  { pos: [0, 1.56, -2.3],      look: [0, 1.38, -4.3] },
+  cortex: { pos: [-1.75, 2.72, -1.15], look: [-2.64, 2.95, -4.74] },
+  aero:   { pos: [-0.6, 2.7, -1.0],    look: [-0.88, 2.95, -4.74] },
+  api:    { pos: [0.6, 2.7, -1.0],     look: [0.88, 2.95, -4.74] },
+  nasa:   { pos: [1.75, 2.72, -1.15],  look: [2.64, 2.95, -4.74] },
+  letter: { pos: [-0.85, 1.38, -2.15], look: [-1.64, deskTopY, -3.8] },
+  shelf:  { pos: [-2.55, 2.02, 0.65],  look: [-5.3, 2.1, -0.95] },
+  hand:   { pos: [-3.3, 1.34, 2.75],   look: [-4.55, 0.98, 2.55] },
+  sap1:   { pos: [-3.30, 1.38, 0.82],  look: [-4.58, 0.96, 1.13] },
+};
+
+/* ════════════ 13 · Panels & HUD ════════════ */
+const HOVER_LABELS = {
+  about:  'THE MONITOR — CLICK TO READ',
+  cortex: 'CORTEX',
+  aero:   'AERO-DELTA',
+  api:    'TODO CRUD API',
+  nasa:   'THE 48-HOUR FUSE',
+  letter: 'THE ENVELOPE — SAY HELLO',
+  shelf:  'THE SHELF',
+  hand:   'THE HAND — CLICK TO OPEN',
+  sap1:   'SAP-1 — CLICK TO OPEN',
+};
+const visited = new Set();
+
+function fillPanel(id) {
+  const p = PANELS[id];
+  if (!p) return;
+  panelKicker.textContent = p.kicker;
+  panelTitle.textContent = p.title;
+  panelBody.innerHTML = p.body;
+  panelTags.innerHTML = (p.tags || []).map(t => `<span>${t}</span>`).join('');
+  panelLinks.innerHTML = (p.links || []).map(l =>
+    `<a class="btn ${l.primary ? 'btn-primary' : 'btn-ghost'}" href="${l.href}" target="_blank" rel="noopener noreferrer">${l.label} <span aria-hidden="true">↗</span></a>`).join('');
+}
+function setBackdrop(open) {
+  panelBackdrop.hidden = false;
+  requestAnimationFrame(() => panelBackdrop.classList.toggle('visible', open));
+  if (!open) window.setTimeout(() => { panelBackdrop.hidden = true; }, 380);
+}
 function openPanel(id) {
-  const data = PANELS[id]; if (!data) return;
-  panelKicker.textContent = data.kicker;
-  panelTitle.textContent = data.title;
-  panelBody.innerHTML = data.body;
-  panelTags.innerHTML = data.tags.map(t => `<span>${t}</span>`).join('');
-  panelTags.style.display = data.tags.length ? 'flex' : 'none';
-  panelLinks.innerHTML = data.links.map(l =>
-    `<a class="btn ${l.primary ? 'btn-primary' : 'btn-ghost'}" href="${l.href}" ${l.href.startsWith('mailto:') ? '' : 'target="_blank" rel="noopener noreferrer"'}>${l.label} <span aria-hidden="true">↗</span></a>`
-  ).join('');
-  lastFocus = document.activeElement;
-  panel.hidden = false; panelBackdrop.hidden = false;
-  requestAnimationFrame(() => { panel.classList.add('visible'); panelBackdrop.classList.add('visible'); });
-  const fx = FOCUS[id];
-  flyTo(fx.pos, fx.look, id);
-  hint.classList.add('gone');
+  if (!PANELS[id]) return;
   AudioKit.open();
-  panelClose.focus();
+  fillPanel(id);
+  visited.add(id);
+  panel.hidden = false;
+  panel.scrollTop = 0;
+  requestAnimationFrame(() => { panel.classList.add('visible'); });
+  setBackdrop(true);
+  document.body.classList.add('panel-open');
+  const f = FOCUS[id];
+  if (f) flyTo(f.pos, f.look, id);
+  /* move focus into the panel for keyboard users */
+  window.setTimeout(() => { panelClose.focus({ preventScroll: true }); }, 120);
 }
-function closePanel(returnHome = true) {
-  if (panel.hidden) return;
+function closePanel(silent) {
+  if (!panelIsOpen() && rig.mode === 'home') return;
+  if (!silent) AudioKit.close();
   panel.classList.remove('visible');
-  panelBackdrop.classList.remove('visible');
-  AudioKit.close();
-  window.setTimeout(() => { panel.hidden = true; panelBackdrop.hidden = true; }, REDUCED ? 0 : 420);
-  if (returnHome) flyTo(HOME_POS.toArray(), [0, 1.35, -4.3], null);
-  if (lastFocus && lastFocus.focus) lastFocus.focus();
+  setBackdrop(false);
+  document.body.classList.remove('panel-open');
+  window.setTimeout(() => { panel.hidden = true; }, 520);
+  const fx = playerPos.x, fz = playerPos.z;
+  const lookDir = new THREE.Vector3(Math.sin(0), Math.tan(0.04), -1).normalize().multiplyScalar(6);
+  flyTo([fx, EYE, fz], [fx + lookDir.x, EYE + lookDir.y, fz + lookDir.z], null);
 }
-panelClose.addEventListener('click', () => closePanel(true));
-panelBack.addEventListener('click', () => closePanel(true));
-panelBackdrop.addEventListener('click', () => closePanel(true));
+panelClose.addEventListener('click', () => closePanel(false));
+panelBack.addEventListener('click', () => closePanel(false));
+panelBackdrop.addEventListener('click', () => closePanel(false));
 
-/* ════════════ 14 · HUD & start overlay ════════════ */
+/* ════════════ 14 · Enter flow & HUD behaviour ════════════ */
+let roomEntered = false;
+function enterRoom() {
+  if (roomEntered) return;
+  roomEntered = true;
+  AudioKit.enter();
+  AudioKit.unlock();
+  startOverlay.classList.add('hidden');
+  document.body.classList.add('room-entered');
+  refreshLockHint();
+  window.setTimeout(() => { if (hint) hint.classList.add('gone'); }, 9000);
+}
+enterBtn.addEventListener('click', enterRoom);
+
 soundToggle.addEventListener('click', () => {
   const muted = AudioKit.toggle();
   soundToggle.setAttribute('aria-pressed', String(!muted));
-  soundLabel.textContent = muted ? 'SOUND OFF' : 'SOUND ON';
-  if (!muted) AudioKit.select();
+  if (soundLabel) soundLabel.textContent = muted ? 'SOUND OFF' : 'SOUND ON';
 });
 
-enterBtn.addEventListener('click', () => {
-  AudioKit.unlock();   /* starts the room tone + car passes */
-  AudioKit.enter();
-  startOverlay.classList.add('hidden');
-  document.body.classList.add('room-entered');
-  if ('vibrate' in navigator) navigator.vibrate(18);
-});
+/* hover highlight + tooltip */
+function updateHover() {
+  if (panelIsOpen() || rig.mode !== 'home' || !pointerClient.inside) { setHover(null); return; }
+  if (lockState()) setNdc(window.innerWidth / 2, window.innerHeight / 2);
+  else setNdc(pointerClient.x, pointerClient.y);
+  setHover(pickInteractable());
+}
+function setHover(id) {
+  if (id === hoveredId) { if (id) positionTooltip(); return; }
+  hoveredId = id;
+  canvas.classList.toggle('hovering', !!id);
+  if (!id) { tooltip.classList.remove('show'); return; }
+  tooltip.textContent = HOVER_LABELS[id] || id.toUpperCase();
+  tooltip.classList.add('show');
+  AudioKit.hover();
+  positionTooltip();
+}
+function positionTooltip() {
+  if (lockState()) {
+    tooltip.style.left = (window.innerWidth / 2 + 18) + 'px';
+    tooltip.style.top = (window.innerHeight / 2 + 18) + 'px';
+  } else {
+    tooltip.style.left = (pointerClient.x + 16) + 'px';
+    tooltip.style.top = (pointerClient.y + 18) + 'px';
+  }
+}
 
 /* ════════════ 15 · Main loop ════════════ */
-const homeEuler = new THREE.Euler(0, 0, 0, 'YXZ');
-let lastFrame = performance.now();
+let lastFrame = 0;
+let stepAccum = 0;
 let elapsed = 0;
-let bobPhase = 0, stepAcc = 0, moveBlend = 0;
-const wishDir = new THREE.Vector3();
 
-function animate() {
+function animate(now) {
   requestAnimationFrame(animate);
-  const now = performance.now();
-  const dt = Math.min((now - lastFrame) / 1000, 0.05);
-  lastFrame = now;
+  if (!lastFrame) lastFrame = now || 0;
+  const dt = Math.min(((now || 0) - lastFrame) / 1000 || 0.016, 0.05);
+  lastFrame = now || 0;
   elapsed += dt;
-  const t = elapsed;
 
-  /* ── camera / movement ── */
+  /* camera rig */
   if (rig.mode === 'tween' && rig.tween) {
-    const tw = rig.tween;
-    tw.t += dt / tw.dur;
-    const k = easeInOutCubic(Math.min(tw.t, 1));
-    camera.position.lerpVectors(tw.fromPos, tw.toPos, k);
-    camera.quaternion.slerpQuaternions(tw.fromQuat, tw.toQuat, k);
-    if (tw.t >= 1) {
-      if (tw.focusId) {
+    rig.tween.t += dt / rig.tween.dur;
+    const k = easeInOutCubic(Math.min(rig.tween.t, 1));
+    camera.position.lerpVectors(rig.tween.fromPos, rig.tween.toPos, k);
+    camera.quaternion.slerpQuaternions(rig.tween.fromQuat, rig.tween.toQuat, k);
+    if (rig.tween.t >= 1) {
+      if (rig.tween.focusId) {
         rig.mode = 'focus';
-        rig.focusPos.copy(tw.toPos);
-        rig.focusQuat.copy(tw.toQuat);
-        rig.focusId = tw.focusId;
       } else {
         rig.mode = 'home';
-        rig.focusId = null;
-        playerPos.copy(HOME_POS);
-        rig.targetYaw = 0; rig.targetPitch = 0.04; rig.yaw = 0; rig.pitch = 0.04;
+        rig.yaw = rig.targetYaw = 0;
+        rig.pitch = rig.targetPitch = 0.04;
       }
       rig.tween = null;
     }
   } else if (rig.mode === 'home') {
-    rig.yaw += (rig.targetYaw - rig.yaw) * 0.08;
-    rig.pitch += (rig.targetPitch - rig.pitch) * 0.08;
-    homeEuler.set(rig.pitch, rig.yaw, 0);
-    camera.quaternion.setFromEuler(homeEuler);
+    /* smooth the look target, then rotate the whole view */
+    rig.yaw = THREE.MathUtils.damp(rig.yaw, rig.targetYaw, 14, dt);
+    rig.pitch = THREE.MathUtils.damp(rig.pitch, rig.targetPitch, 14, dt);
+    camera.position.set(playerPos.x, playerPos.y, playerPos.z);
+    camera.quaternion.setFromEuler(new THREE.Euler(rig.pitch, rig.yaw, 0, 'YXZ'));
 
-    /* input vector (keyboard + stick) */
-    let fwd = (keysDown.has('KeyW') || keysDown.has('ArrowUp') ? 1 : 0) - (keysDown.has('KeyS') || keysDown.has('ArrowDown') ? 1 : 0);
-    let strafe = (keysDown.has('KeyD') || keysDown.has('ArrowRight') ? 1 : 0) - (keysDown.has('KeyA') || keysDown.has('ArrowLeft') ? 1 : 0);
-    fwd += -STICK.y; strafe += STICK.x;
-    const mag = Math.hypot(fwd, strafe);
-    const moving = mag > 0.05 && !panelIsOpen();
-    const sprinting = keysDown.has('ShiftLeft') || keysDown.has('ShiftRight');
-    let movedDist = 0;
-    if (moving) {
+    /* move on the ground plane, rotated by yaw */
+    let mx = 0, mz = 0;
+    if (keysDown.has('KeyW') || keysDown.has('ArrowUp')) mz += 1;
+    if (keysDown.has('KeyS') || keysDown.has('ArrowDown')) mz -= 1;
+    if (keysDown.has('KeyA') || keysDown.has('ArrowLeft')) mx -= 1;
+    if (keysDown.has('KeyD') || keysDown.has('ArrowRight')) mx += 1;
+    if (STICK.id !== null) { mx += STICK.x; mz -= STICK.y; }
+    const len = Math.hypot(mx, mz);
+    if (len > 0.01) {
+      const sprint = keysDown.has('ShiftLeft') || keysDown.has('ShiftRight');
+      const speed = (sprint ? SPRINT : WALK) * Math.min(len, 1);
       const sin = Math.sin(rig.yaw), cos = Math.cos(rig.yaw);
-      wishDir.set(fwd * -sin + strafe * cos, 0, fwd * -cos + strafe * -sin);
-      if (wishDir.lengthSq() > 0.0001) wishDir.normalize();
-      const speed = (sprinting ? SPRINT : WALK) * Math.min(1, mag);
-      const before = playerPos.clone();
-      playerPos.addScaledVector(wishDir, speed * dt);
+      const nx = playerPos.x + ((mx * cos - mz * sin) / (len || 1)) * speed * dt;
+      const nz = playerPos.z + ((-mx * sin - mz * cos) / (len || 1)) * speed * dt;
+      playerPos.set(nx, EYE, nz);
       collide(playerPos);
-      movedDist = playerPos.distanceTo(before);
+      camera.position.set(playerPos.x, playerPos.y, playerPos.z);
+      /* head bob */
+      camera.position.y = EYE + Math.sin(elapsed * 9.5) * (sprint ? 0.035 : 0.022);
+      stepAccum += speed * dt;
+      if (stepAccum > 1.6) { stepAccum = 0; AudioKit.footstep(); }
     }
-    moveBlend += ((moving ? 1 : 0) - moveBlend) * 0.09;
-    if (movedDist > 0) {
-      bobPhase += movedDist;
-      stepAcc += movedDist;
-      const stride = sprinting ? 2.35 : 1.72;
-      if (stepAcc >= stride) { AudioKit.footstep(); stepAcc = 0; }
-    }
-    const bob = REDUCED ? 0 : Math.sin(bobPhase * 5.35) * 0.024 * moveBlend + Math.sin(t * 0.75) * 0.008;
-    camera.position.set(playerPos.x, EYE + bob, playerPos.z);
-  } else if (rig.mode === 'focus') {
-    if (!REDUCED) {
-      camera.position.set(
-        rig.focusPos.x + Math.sin(t * 0.6) * 0.014,
-        rig.focusPos.y + Math.cos(t * 0.8) * 0.012,
-        rig.focusPos.z
-      );
-    } else camera.position.copy(rig.focusPos);
-    camera.quaternion.copy(rig.focusQuat);
   }
 
-  /* ── hover picking ── */
-  if (rig.mode === 'home' && !panelIsOpen() && pointerClient.inside && STICK.id === null) {
-    const id = pickInteractable();
-    if (id !== hoveredId) {
-      hoveredId = id;
-      if (id) {
-        AudioKit.hover();
-        canvas.classList.add('hovering');
-        tooltip.textContent = PANELS[id].label;
-        tooltip.classList.add('show');
-      } else {
-        canvas.classList.remove('hovering');
-        tooltip.classList.remove('show');
-      }
-    }
-    if (hoveredId) {
-      tooltip.style.left = (pointerClient.x + 16) + 'px';
-      tooltip.style.top = (pointerClient.y - 34) + 'px';
-    }
-  } else if (hoveredId) {
-    hoveredId = null;
-    canvas.classList.remove('hovering');
-    tooltip.classList.remove('show');
-  }
-
-  /* ── highlight glow lerp ── */
+  /* hover glow fade */
   for (const it of interactables) {
-    const m = highlightById[it.id];
-    const target = hoveredId === it.id ? 0.22 : 0.0;
-    m.opacity += (target - m.opacity) * 0.18;
+    const target = it.id === hoveredId ? 0.5 : 0;
+    it.highlight.opacity += (target - it.highlight.opacity) * Math.min(1, dt * 10);
   }
+  updateHover();
 
-  /* ── ambience ── */
-  if (!REDUCED) {
-    const pos = dust.geometry.attributes.position;
-    for (let i = 0; i < DUST; i++) {
-      let y = pos.getY(i) - 0.0016;
-      if (y < 0.15) y = 3.95;
-      pos.setY(i, y);
-    }
-    pos.needsUpdate = true;
-    monitorLight.intensity = 5.5 + Math.sin(t * 6.7) * 0.35 + Math.sin(t * 17.3) * 0.18;
-    pendantLight.intensity = 15 + Math.sin(t * 1.1) * 0.6;
-  }
+  /* ambient life */
+  dust.rotation.y = elapsed * 0.006;
+  lampLight.intensity = 24 + Math.sin(elapsed * 1.7) * 1.6 + Math.sin(elapsed * 6.3) * 0.7;
+  pendantLight.intensity = 14 + Math.sin(elapsed * 1.1 + 2) * 1.1;
 
   renderer.render(scene, camera);
 }
-animate();
 
-/* ════════════ 16 · Resize & ready ════════════ */
-window.addEventListener('resize', () => {
+/* ════════════ 16 · Resize & ready flag ════════════ */
+function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-});
+}
+window.addEventListener('resize', onResize);
+animate();
 
-window.__roomReady = true;
-enterBtn.disabled = false;
-enterLabel.textContent = 'STEP INSIDE';
+/* signal readiness to the overlay (two frames in) */
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  window.__roomReady = true;
+  enterBtn.disabled = false;
+  enterLabel.textContent = 'STEP INSIDE';
+}));

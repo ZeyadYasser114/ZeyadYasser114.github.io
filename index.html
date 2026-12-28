@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#07090c">
-  <meta name="description" content="Zeyad Yasser — an interactive 3D portfolio. Step inside the workshop: selected projects across medical AI, space exploration, and backend engineering.">
+  <meta name="description" content="Zeyad Yasser: an interactive 3D portfolio. Step inside the workshop and the work with it. Medical AI, lunar navigation, backend fundamentals.">
   <meta property="og:title" content="Zeyad Yasser — Step Inside">
   <meta property="og:description" content="An interactive 3D portfolio: software, embedded systems, space, medicine, and the craft of building things.">
   <meta property="og:type" content="website">
@@ -29,7 +29,7 @@
   <title>Zeyad Yasser — Step Inside</title>
 </head>
 <body>
-  <canvas id="scene" aria-label="Interactive 3D room portfolio of Zeyad Yasser. Drag to look around, click glowing objects to explore."></canvas>
+  <canvas id="scene" aria-label="Interactive 3D room portfolio of Zeyad Yasser. WASD to walk, the mouse looks around, click glowing objects to explore. Left Control frees the mouse."></canvas>
 
   <!-- ── HUD ─────────────────────────────────────────── -->
   <header class="hud hud-top" aria-label="Site">
@@ -46,9 +46,12 @@
 
   <div class="hud hud-bottom" aria-hidden="true">
     <span class="hud-loc">ZEWAIL CITY UNIVERSITY · EGYPT</span>
-    <span class="hud-hint" id="hudHint">WASD / ARROWS TO MOVE <i>—</i> DRAG TO LOOK <i>·</i> CLICK WHAT GLOWS</span>
+    <span class="hud-hint" id="hudHint">WASD MOVE <i>·</i> MOUSE LOOK <i>·</i> CLICK WHAT GLOWS</span>
     <span class="hud-coord">EST. MMXXVI</span>
   </div>
+
+  <!-- ── Permanent pointer-lock corner note ── -->
+  <div class="lock-hint" id="lockHint" role="status"><span class="keychip">CLICK</span> CAPTURE MOUSE</div>
 
   <div class="crosshair" id="crosshairDot" aria-hidden="true"></div>
   <div class="stick-base" id="stickBase" aria-hidden="true"><div class="stick-knob" id="stickKnob"></div></div>
@@ -72,9 +75,9 @@
   <div class="start-overlay" id="startOverlay">
     <div class="start-glow" aria-hidden="true"></div>
     <div class="start-inner">
-      <p class="start-eyebrow"><span class="start-dot"></span>ZEYAD YASSER <i>—</i> INTERACTIVE PORTFOLIO 2026</p>
+      <p class="start-eyebrow"><span class="start-dot"></span>ZEYAD YASSER <i>·</i> INTERACTIVE PORTFOLIO 2026</p>
       <h1 class="start-title">STEP INSIDE<br>THE <em>WORKSHOP.</em></h1>
-      <p class="start-copy">A room full of the things I build — medical AI, lunar navigation, backend fundamentals, and the curiosity that drives all of it. Click around. Open things. Stay a while.</p>
+      <p class="start-copy">A room holding the things I build: a medical-imaging prototype, a lunar south pole pitch, a REST API without the clever tricks, a five-servo hand, one homemade computer. Walk in. Open things. Stay a while.</p>
 
       <button class="start-btn" id="enterBtn" type="button" disabled>
         <span class="start-btn-label" id="enterLabel">BUILDING THE ROOM…</span>
@@ -87,9 +90,9 @@
       </div>
 
       <div class="start-foot">
-        <span>INTERACTIVE 3D · WASD TO MOVE · SOUND ON RECOMMENDED</span>
+        <span>WASD TO MOVE · MOUSE LOOKS · <b>LCTRL</b> FREES THE MOUSE</span>
         <span class="start-foot-sep">/</span>
-        <a href="classic.html">CAN'T DO 3D? CLASSIC VERSION →</a>
+        <a href="classic.html">NO 3D? CLASSIC VERSION →</a>
       </div>
     </div>
     <div class="start-corner start-corner-tl" aria-hidden="true">ZY—2026</div>
