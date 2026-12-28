@@ -3394,7 +3394,6 @@ function enterMonitorMode() {
   monitorActive = true;
   keysDown.clear();
   if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
-  playSfx('mouseClick', 0.3, () => {});
   AudioKit.pcOn();
   document.body.classList.add('monitor-open');
   screenMode = 'desktop';
