@@ -81,6 +81,10 @@ body.room-entered .crosshair{opacity:.9}
 .panel-back{margin-top:auto;align-self:flex-start;background:none;border:0;font-family:var(--mono);font-size:10px;letter-spacing:1.6px;color:var(--muted);cursor:pointer;padding:18px 0 0;transition:color .2s}
 .panel-back:hover{color:var(--mint-bright)}
 
+/* ── Touch joystick ─────────────────────────────────────── */
+.stick-base{position:fixed;z-index:6;width:112px;height:112px;border-radius:50%;border:1.5px solid rgba(158,184,170,.45);background:rgba(14,18,22,.35);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:none;pointer-events:none}
+.stick-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--mint);opacity:.9;box-shadow:0 2px 12px rgba(0,0,0,.45)}
+
 /* ── Start overlay ──────────────────────────────────────── */
 .start-overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;background:radial-gradient(120% 90% at 50% 110%,#101a16 0%,#07090c 55%);transition:opacity .8s ease,visibility .8s;overflow:hidden}
 .start-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
