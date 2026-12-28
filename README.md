@@ -14,20 +14,25 @@ Arduino hand and the SAP-1.
 | `experience.js` / `experience.css` | Scene, interaction, panel UI |
 | `vendor/three.module.js` | Vendored Three.js (r188), no CDN dependency |
 | `classic.html` | The original scroll-based site, kept as a fallback and linked in the HUD |
-| `assets/aero-delta-logo.jpeg` | The AERO-DELTA team's mission logo, printed as a poster |
+| `assets/aero-delta-logo.png` | The AERO-DELTA team's mission logo, cut out on transparency |
+| `assets/aero-delta-logo.jpeg` | Source file for the logo (kept) |
 
 ## Controls
 
-- **WASD / arrows** to walk, **Shift** to sprint. The desk, shelf, plant, and
-  workbench block you; the rest of the room is open floor
-- **Mouse** looks around. Clicking the scene locks the pointer to the window;
-  while locked, the cursor is the dot in the middle of the screen
+- **WASD / arrows** to walk, **Shift** to sprint. The desk, shelf, plant,
+  workbench and credenza block you; the rest of the room is open floor
+- **Mouse** looks around. Clicking the scene locks the pointer; while locked,
+  the cursor is the dot in the middle of the screen
 - **LCTRL** releases the pointer. Click the room to capture it again
+- **Click the monitor**: the desktop opens (workshop-os). Apps:
+  About me (bio and experience), Projects, Contact. `Esc` backs out one step,
+  `LCTRL` or the × button leaves entirely
+- **Click the gripper or the SAP-1**: you fly in close, a panel with the
+  write-up opens, and you can drag to spin the project. `Esc` closes the
+  panel and flies you back to the exact spot you were standing
 - **Touch**: left half of the screen is a move stick, right half is look
-- **Click what glows**: the monitor (live ABOUT / WORK / NOW / CONTACT
-  terminal), the CORTEX, AERO-DELTA, ToDo API and NASA posters, the SAP-1,
-  the Arduino hand, the envelope, the bookshelf
-- **Esc** / backdrop / the × button closes a panel and flies you back to the room
+- **Click what glows**: posters (CORTEX, AERO-DELTA, ToDo API, NASA Space
+  Apps), the envelope, the bookshelf, the monitor
 - Sound is synthesized in the browser (room tone, footsteps, UI). Mutable from the HUD
 
 Reduced-motion and keyboard access are supported. `classic.html` works with

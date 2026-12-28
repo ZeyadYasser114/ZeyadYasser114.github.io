@@ -29,7 +29,7 @@
   <title>Zeyad Yasser — Step Inside</title>
 </head>
 <body>
-  <canvas id="scene" aria-label="Interactive 3D room portfolio of Zeyad Yasser. WASD to walk, the mouse looks around, click glowing objects to explore. Left Control frees the mouse."></canvas>
+  <canvas id="scene" aria-label="Interactive 3D room portfolio of Zeyad Yasser. WASD to walk, the mouse looks around, click glowing objects to explore. The monitor runs a desktop with apps. Left Control frees the mouse."></canvas>
 
   <!-- ── HUD ─────────────────────────────────────────── -->
   <header class="hud hud-top" aria-label="Site">
@@ -54,6 +54,7 @@
   <div class="lock-hint" id="lockHint" role="status"><span class="keychip">CLICK</span> CAPTURE MOUSE</div>
 
   <div class="crosshair" id="crosshairDot" aria-hidden="true"></div>
+  <div class="inspect-hint" id="inspectHint" aria-hidden="true">DRAG TO SPIN <i>·</i> ESC TO LEAVE</div>
   <div class="stick-base" id="stickBase" aria-hidden="true"><div class="stick-knob" id="stickKnob"></div></div>
   <div class="tooltip" id="tooltip" aria-hidden="true"></div>
 
@@ -70,6 +71,127 @@
     <div class="panel-links" id="panelLinks"></div>
     <button class="panel-back" id="panelBack" type="button">← BACK TO THE ROOM</button>
   </aside>
+
+  <!-- ── The monitor's desktop ─────────────────────────── -->
+  <div class="pc-shell" id="pcShell" role="dialog" aria-modal="true" aria-label="Zeyad's desktop" hidden>
+    <div class="pc-bezel">
+      <div class="pc-topbar">
+        <span class="pc-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="pc-title">zeyad@workshop ~/desktop</span>
+        <button class="pc-close" id="pcClose" type="button" aria-label="Leave the desktop">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="pc-screen">
+        <div class="pc-scan" aria-hidden="true"></div>
+
+        <!-- app launcher grid -->
+        <div class="pc-grid" id="pcGrid">
+          <p class="pc-welcome">WORKSHOP-OS <span>build 1.0</span></p>
+          <div class="pc-icons">
+            <button class="pc-icon" type="button" data-app="about">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="15" r="8.5" stroke="currentColor" stroke-width="2.2"/><path d="M7.5 42c3.2-9.6 10-14 16.5-14S37.3 32.4 40.5 42" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>ABOUT ME</span>
+            </button>
+            <button class="pc-icon" type="button" data-app="projects">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9h10l4.5 5h16.5A3.5 3.5 0 0 1 43 17.5v17A3.5 3.5 0 0 1 39.5 38h-31A3.5 3.5 0 0 1 5 34.5v-22Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+              <span>PROJECTS</span>
+            </button>
+            <button class="pc-icon" type="button" data-app="contact">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="11" width="38" height="26" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="m8 14 16 12L40 14" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+              <span>CONTACT</span>
+            </button>
+          </div>
+          <p class="pc-tip">click an app · ESC backs out · LCTRL leaves the desktop</p>
+        </div>
+
+        <!-- ABOUT ME -->
+        <section class="pc-app" id="pcAppAbout" aria-label="About Zeyad" hidden>
+          <button class="pc-back" type="button">← DESKTOP</button>
+          <h2 class="pc-h2">ZEYAD YASSER</h2>
+          <p class="pc-sub">Software &amp; embedded systems engineering · Zewail City University of Science and Technology</p>
+          <div class="pc-cols">
+            <div>
+              <h3 class="pc-h3">EXPERIENCE</h3>
+              <ul class="pc-list">
+                <li><strong>CORTEX</strong><span>Research project. Computer vision and machine learning for brain-tumor classification on medical imaging. Research prototype, not for clinical use.</span></li>
+                <li><strong>AERO-DELTA · NASA Space Apps</strong><span>Landing-site selection for the lunar south pole. Open data, 89.4° S, compete against the field in 48 hours. My part: physics, logic, implementation.</span></li>
+                <li><strong>Meraki Studios</strong><span>Creative work. Small things, shipped often.</span></li>
+                <li><strong>ToDo CRUD API</strong><span>Backend fundamentals. Create, read, update, delete. Honest status codes.</span></li>
+                <li><strong>The bench</strong><span>A two-finger Arduino gripper and a SAP-1 breadboard computer, Ben Eater style.</span></li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="pc-h3">RIGHT NOW</h3>
+              <ul class="pc-plain">
+                <li>Building CORTEX's first trainable version</li>
+                <li>Wiring EEPROM microcode into the SAP-1</li>
+                <li>First-year CS + systems courses</li>
+              </ul>
+              <h3 class="pc-h3">INTO</h3>
+              <ul class="pc-plain">
+                <li>Medicine</li>
+                <li>Space</li>
+                <li>Electronics</li>
+              </ul>
+              <h3 class="pc-h3">STUDYING</h3>
+              <p class="pc-note">Zewail City University of Science and Technology. Software and embedded systems. The kind of degree where the lab smells like solder.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="pc-app" id="pcAppProjects" aria-label="Projects" hidden>
+          <button class="pc-back" type="button">← DESKTOP</button>
+          <h2 class="pc-h2">PROJECTS</h2>
+          <div class="pc-proj">
+            <a class="pc-row" href="https://github.com/ZeyadYasser114/CORTEX" target="_blank" rel="noopener noreferrer">
+              <span class="pc-row-main"><strong>CORTEX</strong><em>neuro-imaging ML, brain-tumor classification</em></span>
+              <span class="pc-stage" style="--c:#ffc27a">IN DEV</span>
+            </a>
+            <a class="pc-row" href="https://rushing-cygnus-ijt5wua-omar-alshafai.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <span class="pc-row-main"><strong>AERO-DELTA</strong><em>lunar south pole landing-site selection</em></span>
+              <span class="pc-stage" style="--c:#7ce0a3">LIVE</span>
+            </a>
+            <a class="pc-row" href="https://github.com/ZeyadYasser114/Flyrank-ToDo-CRUD-API" target="_blank" rel="noopener noreferrer">
+              <span class="pc-row-main"><strong>TODO CRUD API</strong><em>REST fundamentals, no clever tricks</em></span>
+              <span class="pc-stage" style="--c:#8ec5ff">SHIPPED</span>
+            </a>
+            <a class="pc-row" href="https://github.com/ZeyadYasser114?tab=repositories" target="_blank" rel="noopener noreferrer">
+              <span class="pc-row-main"><strong>ARDUINO GRIPPER</strong><em>two-finger servo claw, Uno-driven</em></span>
+              <span class="pc-stage" style="--c:#f2a0bd">PROTO</span>
+            </a>
+            <a class="pc-row" href="https://github.com/ZeyadYasser114?tab=repositories" target="_blank" rel="noopener noreferrer">
+              <span class="pc-row-main"><strong>SAP-1</strong><em>Ben Eater breadboard 8-bit computer</em></span>
+              <span class="pc-stage" style="--c:#d8c390">MODEL</span>
+            </a>
+          </div>
+          <p class="pc-foot">everything above is mine to build and mine to break</p>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="pc-app" id="pcAppContact" aria-label="Contact" hidden>
+          <button class="pc-back" type="button">← DESKTOP</button>
+          <h2 class="pc-h2">SAY HELLO</h2>
+          <p class="pc-big">zeyad2007.4y@gmail.com</p>
+          <div class="pc-btnrow">
+            <button class="pc-btn pc-btn-primary" id="pcCopyEmail" type="button">COPY ADDRESS</button>
+            <a class="pc-btn" href="mailto:zeyad2007.4y@gmail.com">OPEN MAIL ↗</a>
+            <a class="pc-btn" href="https://github.com/ZeyadYasser114" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+          </div>
+          <p class="pc-note">Best by email. I read everything and reply to most. Bring a problem worth solving.</p>
+        </section>
+
+        <!-- taskbar -->
+        <div class="pc-taskbar">
+          <button class="pc-start" id="pcStart" type="button"><i></i>workshop-os</button>
+          <span class="pc-path" id="pcPath">~/desktop</span>
+          <span class="pc-clock" id="pcClock">--:--</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
 
   <!-- ── Start overlay ───────────────────────────────── -->
   <div class="start-overlay" id="startOverlay">

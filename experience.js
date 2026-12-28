@@ -45,8 +45,8 @@ const PROJECTS = [
   { name: 'CORTEX',        stage: 'IN DEV',  color: '#ffc27a', blurb: 'neuro-imaging ML, brain tumors' },
   { name: 'AERO-DELTA',    stage: 'LIVE',    color: '#7ce0a3', blurb: 'lunar south pole site picking' },
   { name: 'TODO CRUD API', stage: 'SHIPPED', color: '#8ec5ff', blurb: 'REST fundamentals, no clever tricks' },
-  { name: 'ARDUINO HAND',  stage: 'PROTO',   color: '#f2a0bd', blurb: 'five servos, hot glue, Uno' },
-  { name: 'SAP-1',         stage: 'MODEL',   color: '#d8c390', blurb: 'simple as possible computer' },
+  { name: 'GRIPPER',       stage: 'PROTO',   color: '#f2a0bd', blurb: 'two-finger servo claw' },
+  { name: 'SAP-1',         stage: 'MODEL',   color: '#d8c390', blurb: 'ben eater breadboard build' },
 ];
 const PANELS = {
   about: {
@@ -108,22 +108,23 @@ const PANELS = {
   },
   hand: {
     kicker: 'HARDWARE',
-    title: 'The five-servo hand',
-    body: `<p>A makeshift robotic hand built around an Arduino Uno. Five servos, one per finger, on a frame that is mostly cardboard and hot glue.</p>
-           <p>It opens, closes, and pinches. The goal was simple: make code move something physical without spending much.</p>`,
-    tags: ['Arduino Uno','Servos','C++','Hot glue'],
+    title: 'The two-finger gripper',
+    body: `<p>A simple gripper on one hobby servo. Two printed prongs around a printed wrist, a horn and two linkage rods doing the work, cardboard where plastic was late to arrive.</p>
+           <p>It opens, closes, and grips small things. The Arduino Uno drives the servo; the wiring on the bench is the wiring it shipped with.</p>
+           <p class="note">First revision. Finger pads are still hot glue.</p>`,
+    tags: ['Arduino Uno','Servo','Gripper','Hot glue'],
     links: [{ label:'More on GitHub', href: GH + '?tab=repositories', primary:true }],
-    label: 'the Arduino hand',
+    label: 'the gripper',
   },
   sap1: {
     kicker: 'COMPUTER ARCHITECTURE',
-    title: 'SAP-1, on the bench',
-    body: `<p>A bench model of the simple as possible computer from Malvino and Brown's <em>Digital Computer Electronics</em>.</p>
-           <p>Program counter, address register, RAM, instruction register, accumulator, ALU, output register, sixteen bytes of memory, and a control unit that walks each instruction one step at a time. The two hex displays show what the output register holds.</p>
-           <p>Building the datapath makes the architecture stick better than any lecture I have sat through.</p>`,
-    tags: ['SAP-1','Digital logic','Computer architecture'],
+    title: 'SAP-1, the Ben Eater build',
+    body: `<p>A breadboard build of Ben Eater's eight-bit computer, done the way his videos do it. 74LS161 program counter, 74LS173 registers A and B, a 74LS283 ALU hiding behind EEPROM microcode, all of it on half-size breadboards.</p>
+           <p>The clock steps by hand when I want to watch one instruction land. It holds sixteen bytes. RAM is a 6116, microcode is a 28C16, and every wire in the nest was placed by me, twice.</p>
+           <p class="note">Following Ben Eater's breadboard computer series. The 74LS283 ALU lands next.</p>`,
+    tags: ['SAP-1','74LS logic','Breadboard','Ben Eater'],
     links: [{ label:'More on GitHub', href: GH + '?tab=repositories', primary:true }],
-    label: 'the SAP-1 model',
+    label: 'the Ben Eater SAP-1',
   },
   letter: {
     kicker: 'CONTACT',
@@ -256,6 +257,8 @@ const AudioKit = (() => {
     enter:   () => { [261.6, 329.6, 392, 523.25].forEach((f, i) => tone(f, 0.5, 'sine', 0.034, undefined, i * 0.075)); noise(0.7, { freq: 170, freqEnd: 850, type: 'lowpass', gain: 0.025, delay: 0.06 }); },
     lock:    () => { noise(0.028, { freq: 1500, type: 'bandpass', Q: 2.4, gain: 0.02 }); tone(178, 0.09, 'sine', 0.03); },
     unlockMouse: () => { noise(0.024, { freq: 900, type: 'bandpass', Q: 2.2, gain: 0.016 }); tone(132, 0.07, 'sine', 0.024); },
+    pcOn:   () => { tone(196, 0.24, 'sine', 0.05, 392); tone(523, 0.42, 'sine', 0.028, undefined, 0.16); noise(0.45, { freq: 280, freqEnd: 2600, gain: 0.022, delay: 0.08 }); },
+    pcOff:  () => { tone(392, 0.18, 'sine', 0.042, 185); noise(0.28, { freq: 1600, freqEnd: 240, gain: 0.018 }); },
     footstep() {
       stepFlip = !stepFlip;
       const jitter = 1 + (Math.random() - 0.5) * 0.16;
@@ -590,7 +593,7 @@ function drawScreen() {
     const lines = [
       ['BUILDING', 'CORTEX · neuro-imaging ML, first version'],
       ['COMPETING', 'NASA Space Apps, AERO-DELTA'],
-      ['BENCH', 'five-servo Arduino hand, SAP-1'],
+      ['BENCH', 'gripper · breadboard SAP-1 (Ben Eater)'],
       ['LEARNING', 'embedded systems, the long way round'],
       ['STATUS', 'open to interesting problems'],
     ];
@@ -696,6 +699,119 @@ for (let i = 0; i < 8; i++) {
   scene.add(leaf);
 }
 
+/* ════════════ 7b · More furniture ════════════ */
+
+/* ── task chair at the desk ── */
+const chairGroup = new THREE.Group();
+chairGroup.position.set(0.62, 0, -2.98);
+chairGroup.rotation.y = -0.38;
+scene.add(chairGroup);
+const chairMat = std({ color: 0x20242a, roughness: 0.65 });
+const chairTrim = std({ color: 0x3a3f47, roughness: 0.4, metalness: 0.5 });
+const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.055, 14), chairTrim);
+hub.position.set(0, 0.075, 0); chairGroup.add(hub);
+for (let i = 0; i < 5; i++) {
+  const a = (i / 5) * Math.PI * 2;
+  const spoke = box(0.27, 0.022, 0.036, chairTrim, Math.cos(a) * 0.14, 0.062, Math.sin(a) * 0.14, chairGroup);
+  spoke.rotation.y = -a;
+  const caster = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), chairMat);
+  caster.position.set(Math.cos(a) * 0.27, 0.028, Math.sin(a) * 0.27);
+  chairGroup.add(caster);
+}
+cylBetween(new THREE.Vector3(0, 0.1, 0), new THREE.Vector3(0, 0.42, 0), 0.024, chairTrim, chairGroup);
+box(0.47, 0.06, 0.45, chairMat, 0, 0.45, 0, chairGroup);                       /* seat */
+const chairBack = box(0.45, 0.52, 0.05, chairMat, 0, 0.86, -0.235, chairGroup);
+chairBack.rotation.x = 0.1;
+cylBetween(new THREE.Vector3(0.16, 0.47, -0.225), new THREE.Vector3(0.155, 0.66, -0.235), 0.013, chairTrim, chairGroup);
+cylBetween(new THREE.Vector3(-0.16, 0.47, -0.225), new THREE.Vector3(-0.155, 0.66, -0.235), 0.013, chairTrim, chairGroup);
+[-1, 1].forEach((s) => {                                                     /* armrests */
+  cylBetween(new THREE.Vector3(0.235 * s, 0.47, 0.06), new THREE.Vector3(0.235 * s, 0.66, 0.06), 0.013, chairTrim, chairGroup);
+  box(0.05, 0.02, 0.24, chairMat, 0.235 * s, 0.675, -0.0, chairGroup);
+});
+
+/* ── credenza on the right wall, under the patch ── */
+const credenzaGroup = new THREE.Group();
+credenzaGroup.position.set(5.18, 0, 0.95);
+credenzaGroup.rotation.y = -Math.PI / 2;
+scene.add(credenzaGroup);
+const credMat = std({ color: 0x2a2118, roughness: 0.55 });
+const credFront = std({ color: 0x241c14, roughness: 0.5 });
+box(1.5, 0.46, 0.4, credMat, 0, 0.36, 0, credenzaGroup);
+box(1.56, 0.045, 0.44, std({ color: 0x33291d, roughness: 0.5 }), 0, 0.605, 0, credenzaGroup);  /* top slab */
+[-0.375, 0.375].forEach((x) => {
+  const door = box(0.68, 0.38, 0.02, credFront, x, 0.36, 0.205, credenzaGroup);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 8), std({ color: 0xb39a5a, roughness: 0.3, metalness: 0.8 }));
+  handle.rotation.z = Math.PI / 2;
+  handle.position.set(x + (x < 0 ? 0.26 : -0.26), 0.36, 0.225);
+  credenzaGroup.add(handle);
+});
+[[-0.68, 0.16], [0.68, 0.16], [-0.68, -0.16], [0.68, -0.16]].forEach(([x, z]) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.12, 10), std({ color: 0x17110b, roughness: 0.6 }));
+  leg.position.set(x, 0.06, z);
+  credenzaGroup.add(leg);
+});
+/* books on the credenza */
+const credBooks = [
+  { c: 0x4a2e2e, w: 0.24, h: 0.035, d: 0.17, x: -0.45, y: 0.645, rot: 0.15 },
+  { c: 0x2e3d4a, w: 0.2, h: 0.03, d: 0.15, x: -0.45, y: 0.678, rot: -0.1 },
+  { c: 0x3d4a2e, w: 0.17, h: 0.032, d: 0.13, x: -0.44, y: 0.709, rot: 0.28 },
+];
+credBooks.forEach(({ c, w, h, d, x, y, rot }) => {
+  const b = box(w, h, d, std({ color: c, roughness: 0.75 }), x, y, 0, credenzaGroup);
+  b.rotation.y = rot;
+});
+/* tiny succulent */
+const cpot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.036, 0.07, 12), std({ color: 0xa85f3f, roughness: 0.8 }));
+cpot.position.set(0.42, 0.66, 0); credenzaGroup.add(cpot);
+for (let i = 0; i < 6; i++) {
+  const a = (i / 6) * Math.PI * 2;
+  const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.07, 5), std({ color: 0x3d6b4f, roughness: 0.7 }));
+  leaf.position.set(0.42 + Math.cos(a) * 0.02, 0.725, Math.sin(a) * 0.02);
+  leaf.rotation.set(Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4);
+  credenzaGroup.add(leaf);
+}
+/* vinyl sleeve leaning */
+const vinyl = box(0.315, 0.315, 0.006, std({ color: 0x11151b, roughness: 0.6 }), 0.1, 0.79, -0.09, credenzaGroup);
+vinyl.rotation.set(-0.18, 0.2, 0);
+
+/* collider for the credenza */
+/* (kept inline so movement code stays in one place) */
+
+/* ── floor lamp, front right corner ── */
+const lampFloorGroup = new THREE.Group();
+lampFloorGroup.position.set(4.6, 0, 2.8);
+scene.add(lampFloorGroup);
+const flBase = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.18, 0.035, 18), std({ color: 0x1b1f24, roughness: 0.4, metalness: 0.45 }));
+flBase.position.set(0, 0.018, 0); lampFloorGroup.add(flBase);
+cylBetween(new THREE.Vector3(0, 0.03, 0), new THREE.Vector3(0, 1.46, 0), 0.016, std({ color: 0x242a31, roughness: 0.35, metalness: 0.6 }), lampFloorGroup);
+const flShade = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.2, 20, 1, true), std({ color: 0x242a31, roughness: 0.4, metalness: 0.5, side: THREE.DoubleSide }));
+flShade.position.set(0, 1.52, 0); lampFloorGroup.add(flShade);
+const flBulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 2.2 }));
+flBulb.position.set(0, 1.46, 0); lampFloorGroup.add(flBulb);
+
+/* ── wall clock, right wall, front of the credenza ── */
+const clockTex = makeTex(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#0e1216'; ctx.beginPath(); ctx.arc(128, 128, 126, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e9e4d4'; ctx.beginPath(); ctx.arc(128, 128, 108, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1c1c1e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 1; i <= 12; i++) {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+    ctx.font = '600 22px "DM Mono", monospace';
+    ctx.fillText(String(i), 128 + Math.cos(a) * 82, 128 + Math.sin(a) * 82);
+  }
+  ctx.strokeStyle = '#1c1c1e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  const hourA = (10.15 / 12) * Math.PI * 2 - Math.PI / 2;
+  ctx.beginPath(); ctx.moveTo(128, 128); ctx.lineTo(128 + Math.cos(hourA) * 46, 128 + Math.sin(hourA) * 46); ctx.stroke();
+  const minA = (9 / 60) * Math.PI * 2 - Math.PI / 2;
+  ctx.lineWidth = 3.4;
+  ctx.beginPath(); ctx.moveTo(128, 128); ctx.lineTo(128 + Math.cos(minA) * 74, 128 + Math.sin(minA) * 74); ctx.stroke();
+  ctx.fillStyle = '#b03a2e'; ctx.beginPath(); ctx.arc(128, 128, 5, 0, Math.PI * 2); ctx.fill();
+});
+const clockBody = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.045, 24), std({ color: 0x14181d, roughness: 0.35, metalness: 0.5 }));
+clockBody.position.set(5.42, 2.62, 2.35); clockBody.rotation.z = Math.PI / 2; scene.add(clockBody);
+const clockFace = plane(0.29, 0.29, new THREE.MeshStandardMaterial({ map: clockTex, roughness: 0.6 }), 5.395, 2.62, 2.35);
+clockFace.rotation.y = -Math.PI / 2;
+
 /* ════════════ 8 · Posters & frames ════════════ */
 const interactables = [];
 const makePosterTexture = (draw) => makeTex(640, 800, draw);
@@ -740,25 +856,34 @@ const cortexTex = makePosterTexture((ctx, w, h) => {
   ctx.fillText('NEURO-IMAGING · MEDICAL AI', 44, 764);
 });
 
-/* ── AERO-DELTA — the team's actual logo, composited on black ── */
+/* ── AERO-DELTA — the team's logo, cut out on transparency ── */
 const aeroLogo = new Image();
-aeroLogo.src = 'assets/aero-delta-logo.jpeg';
+aeroLogo.src = 'assets/aero-delta-logo.png';
 const drawAeroPoster = (ctx, w, h) => {
-  ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, w, h);
-  const glow = ctx.createRadialGradient(320, 380, 60, 320, 380, 420);
-  glow.addColorStop(0, 'rgba(70,110,200,.22)'); glow.addColorStop(1, 'rgba(70,110,200,0)');
+  /* near-black field with a thin inner keyline — the mark does the work */
+  ctx.fillStyle = '#04070f'; ctx.fillRect(0, 0, w, h);
+  const glow = ctx.createRadialGradient(320, 340, 40, 320, 340, 480);
+  glow.addColorStop(0, 'rgba(58,88,168,.20)'); glow.addColorStop(1, 'rgba(4,7,15,0)');
   ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(158,184,170,.28)'; ctx.lineWidth = 2;
+  ctx.strokeRect(26, 26, w - 52, h - 52);
+  ctx.strokeStyle = 'rgba(158,184,170,.12)'; ctx.lineWidth = 1;
+  ctx.strokeRect(34, 34, w - 68, h - 68);
   if (aeroLogo.complete && aeroLogo.naturalWidth) {
-    const s = 520;
-    ctx.drawImage(aeroLogo, (w - s) / 2, 118, s, s);
+    const lh = 372, lw = lh * (aeroLogo.naturalWidth / aeroLogo.naturalHeight);
+    ctx.drawImage(aeroLogo, (w - lw) / 2, 112, lw, lh);
   }
-  ctx.fillStyle = '#8fa7c4'; ctx.font = '500 15px "DM Mono", monospace';
+  ctx.fillStyle = '#ffb35c'; ctx.font = '500 19px "DM Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('N A S A   S P A C E   A P P S', 320, 58);
-  ctx.fillStyle = '#eef2f6'; ctx.font = '800 34px Manrope, sans-serif';
-  ctx.fillText('AERO-DELTA', 320, 712);
-  ctx.fillStyle = '#a9c3dd'; ctx.font = '500 13px "DM Mono", monospace';
-  ctx.fillText('LUNAR SOUTH POLE · 89.4° S', 320, 742);
+  ctx.fillText('N A S A   S P A C E   A P P S', 320, 68);
+  ctx.strokeStyle = '#1d2c44'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(120, 545); ctx.lineTo(520, 545); ctx.stroke();
+  ctx.fillStyle = '#eef2f6'; ctx.font = '800 52px Manrope, sans-serif';
+  ctx.fillText('AERO-DELTA', 320, 636);
+  ctx.fillStyle = '#8fa7c4'; ctx.font = '500 14px "DM Mono", monospace';
+  ctx.fillText('LUNAR SOUTH POLE · 89.4° S', 320, 668);
+  ctx.fillStyle = '#5f6f86'; ctx.font = '400 12px "DM Mono", monospace';
+  ctx.fillText('LANDING-SITE SELECTION', 320, 692);
   ctx.textAlign = 'left';
 };
 const aeroTex = makePosterTexture(drawAeroPoster);
@@ -840,45 +965,37 @@ const nasaTex = makePosterTexture((ctx, w, h) => {
   ctx.textAlign = 'left';
 });
 
-/* ── mission patch print (decor) ── */
-const patchTex = makeTex(480, 480, (ctx, w, h) => {
-  const cx = 240, cy = 240;
+/* ── right wall: the team's patch, cut out, with an engraved plate ── */
+const patchTex = makeTex(512, 512, (ctx, w, h) => {
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#101f36'; ctx.beginPath(); ctx.arc(cx, cy, 224, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#9eb8aa'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, cy, 214, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = '#2a3f5c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 150, 0, Math.PI * 2); ctx.stroke();
-  const ig = ctx.createLinearGradient(0, 70, 0, 380);
-  ig.addColorStop(0, '#040a1c'); ig.addColorStop(1, '#1b3050');
-  ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(cx, cy, 146, 0, Math.PI * 2); ctx.fill();
-  for (let i = 0; i < 60; i++) { const a = Math.random(); ctx.fillStyle = `rgba(255,255,255,${0.3 + a * 0.6})`; ctx.fillRect(cx + (Math.random() - 0.5) * 270, cy + (Math.random() - 0.5) * 270, 1.6, 1.6); }
-  ctx.fillStyle = '#c9d4d8'; ctx.beginPath(); ctx.arc(cx, cy + 118, 190, Math.PI, 0); ctx.fill();
-  ctx.save(); ctx.translate(cx, cy - 18);
-  ctx.fillStyle = '#ece5d3';
-  ctx.beginPath(); ctx.moveTo(0, -72); ctx.quadraticCurveTo(16, -40, 16, 8); ctx.lineTo(-16, 8); ctx.quadraticCurveTo(-16, -40, 0, -72); ctx.fill();
-  ctx.fillStyle = '#ffc27a'; ctx.beginPath(); ctx.moveTo(0, -72); ctx.quadraticCurveTo(9, -48, 9, -26); ctx.lineTo(-9, -26); ctx.quadraticCurveTo(-9, -48, 0, -72); ctx.fill();
-  ctx.fillStyle = '#9eb8aa'; ctx.beginPath(); ctx.arc(0, -18, 6.4, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#d8442c';
-  ctx.beginPath(); ctx.moveTo(-16, 6); ctx.lineTo(-30, 34); ctx.lineTo(-16, 28); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(16, 6); ctx.lineTo(30, 34); ctx.lineTo(16, 28); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#ffdc8a'; ctx.beginPath(); ctx.moveTo(-7, 10); ctx.quadraticCurveTo(0, 44, 7, 10); ctx.closePath(); ctx.fill();
-  ctx.restore();
-  const arcText = (text, radius, a0, a1, flip) => {
-    ctx.save(); ctx.font = '600 25px "DM Mono", monospace'; ctx.fillStyle = '#ffd9a0';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const chars = text.split('');
-    chars.forEach((ch, i) => {
-      const a = a0 + (a1 - a0) * (chars.length === 1 ? 0.5 : i / (chars.length - 1));
-      ctx.save(); ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
-      ctx.rotate(flip ? a - Math.PI / 2 : a + Math.PI / 2);
-      ctx.fillText(ch, 0, 0); ctx.restore();
-    });
-    ctx.restore();
-  };
-  arcText('AERO-DELTA', 178, Math.PI * 1.18, Math.PI * 1.82, false);
-  arcText('LUNAR SOUTH POLE', 178, Math.PI * 0.18, Math.PI * 0.82, true);
+  if (aeroLogo.complete && aeroLogo.naturalWidth) {
+    const s = 452;
+    ctx.drawImage(aeroLogo, (w - s) / 2, (h - s) / 2, s, s);
+  }
 });
-const patch = plane(0.95, 0.95, new THREE.MeshStandardMaterial({ map: patchTex, transparent: true, roughness: 0.7 }), 5.44, 2.6, 0.95);
+aeroLogo.addEventListener('load', () => {
+  const c = patchTex.image, ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  const s = 452;
+  ctx.drawImage(aeroLogo, (c.width - s) / 2, (c.height - s) / 2, s, s);
+  patchTex.needsUpdate = true;
+});
+const patch = plane(1.28, 1.28, new THREE.MeshStandardMaterial({ map: patchTex, transparent: true, roughness: 0.65, metalness: 0.05 }), 5.44, 2.72, 0.95);
 patch.rotation.y = -Math.PI / 2;
+
+const plateTex = makeTex(640, 128, (ctx, w, h) => {
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#3a2f1a'); bg.addColorStop(0.5, '#584a2a'); bg.addColorStop(1, '#2a2113');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#77683c'; ctx.lineWidth = 3; ctx.strokeRect(6, 6, w - 12, h - 12);
+  ctx.fillStyle = '#d8c084'; ctx.font = '600 30px "DM Mono", monospace'; ctx.textAlign = 'center';
+  ctx.fillText('AERO-DELTA', w / 2, 52);
+  ctx.fillStyle = '#a89468'; ctx.font = '400 17px "DM Mono", monospace';
+  ctx.fillText('NASA SPACE APPS · LUNAR SOUTH POLE', w / 2, 94);
+  ctx.textAlign = 'left';
+});
+const plate = plane(1.15, 0.23, std({ map: plateTex, roughness: 0.35, metalness: 0.7 }), 5.44, 2.02, 0.95);
+plate.rotation.y = -Math.PI / 2;
 
 function addFrame({ id, tex, x, y, z, w, h }) {
   const g = new THREE.Group();
@@ -991,8 +1108,9 @@ const monGlow = plane(1.66, 1.0, new THREE.MeshBasicMaterial({ color: 0x86e0b3, 
 interactables.push({ id: 'about', meshes: [screenBody, screenPlane], highlight: monGlow.material });
 
 /* ════════════ 10b · The workbench — Arduino hand + SAP-1 ════════════ */
+const BENCH_POS = { x: -4.35, z: 0.55 };   /* more centred along the left wall */
 const benchGroup = new THREE.Group();
-benchGroup.position.set(-4.52, 0, 1.85);
+benchGroup.position.set(BENCH_POS.x, 0, BENCH_POS.z);
 benchGroup.rotation.y = Math.PI / 2;
 scene.add(benchGroup);
 
@@ -1002,13 +1120,14 @@ box(2.5, 0.09, 0.95, woodMat, 0, 0.86, 0, benchGroup);
 box(0.08, 0.82, 0.88, woodMat, -1.18, 0.41, 0, benchGroup);
 box(0.08, 0.82, 0.88, woodMat, 1.18, 0.41, 0, benchGroup);
 box(2.3, 0.06, 0.8, std({ color: 0x2c241c, roughness: 0.8 }), 0, 0.32, 0, benchGroup);
-/* pegboard backing on the wall behind the bench */
+/* pegboard backing mounted on the wall behind the bench */
 const pegTex = makeTex(384, 256, (ctx, w, h) => {
   ctx.fillStyle = '#221c16'; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#100c08';
   for (let y = 14; y < h; y += 26) for (let x = 14; x < w; x += 26) { ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fill(); }
 });
-const peg = plane(2.35, 1.0, std({ map: pegTex, roughness: 0.9 }), 0, 1.72, -0.46, benchGroup);
+const peg = plane(2.7, 1.15, std({ map: pegTex, roughness: 0.9 }), -5.46, 1.82, BENCH_POS.z);
+peg.rotation.y = Math.PI / 2;
 
 /* ── Arduino Uno ── */
 const unoGroup = new THREE.Group();
@@ -1049,172 +1168,219 @@ box(0.032, 0.05, 0.048, std({ color: 0x1c1c1c, roughness: 0.4 }), 0.32, benchTop
 box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.312, benchTopY + 0.056, 0.16, benchGroup);
 box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.332, benchTopY + 0.056, 0.16, benchGroup);
 
-/* ── the five-finger hand ── */
+/* ── the two-finger gripper ── */
 const handParts = [];
-const handMat = std({ color: 0xe8e2d4, roughness: 0.55 });
-const jointMat = std({ color: 0x23262b, roughness: 0.4, metalness: 0.3 });
+const fingerMat = std({ color: 0xe8e2d4, roughness: 0.55 });
+const padMat = std({ color: 0x26262a, roughness: 0.85 });
 const servoMat = std({ color: 0x153c63, roughness: 0.45 });
+const hornMat = std({ color: 0xd8d4c8, roughness: 0.4 });
+const rodMat = std({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.8 });
 
 const handRoot = new THREE.Group();
-handRoot.position.set(-0.82, benchTopY + 0.004, 0.0);
+handRoot.position.set(-0.8, benchTopY + 0.004, 0.04);
 benchGroup.add(handRoot);
 
-/* cardboard base */
-box(0.52, 0.024, 0.72, std({ color: 0x8a6b46, roughness: 0.9 }), 0, 0.012, 0, handRoot);
-/* palm */
-const palm = box(0.3, 0.05, 0.38, handMat, 0, 0.062, -0.06, handRoot);
-box(0.302, 0.018, 0.082, jointMat, 0, 0.055, -0.245, handRoot); /* wrist strap */
+/* cardboard plate + printed wrist bracket */
+const handPlate = box(0.3, 0.02, 0.42, std({ color: 0x8a6b46, roughness: 0.9 }), 0, 0.01, 0, handRoot);
+const bracket = box(0.17, 0.05, 0.16, std({ color: 0x34383e, roughness: 0.5 }), 0, 0.047, -0.1, handRoot);
+/* servo body + horn arm */
+const gripServo = box(0.095, 0.055, 0.066, servoMat, 0, 0.076, -0.1, handRoot);
+box(0.096, 0.012, 0.02, std({ color: 0xd8b13a, roughness: 0.5 }), 0, 0.076, -0.1, handRoot);
+const hornAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.02, 12), hornMat);
+hornAxle.position.set(0, 0.106, -0.1); handRoot.add(hornAxle);
+const hornArm = box(0.118, 0.008, 0.02, hornMat, 0, 0.116, -0.1, handRoot);
+handParts.push(handPlate, bracket, gripServo, hornArm, hornAxle);
 
-function buildFinger(baseX, baseZ, baseYaw, segLens, curls) {
-  const root = new THREE.Group();
-  root.position.set(baseX, 0.088, baseZ);
-  root.rotation.y = baseYaw;
-  handRoot.add(root);
-  /* servo at the knuckle line */
-  const servo = box(0.062, 0.045, 0.056, servoMat, 0, 0.028, -0.045, root);
-  const servoStripe = box(0.063, 0.009, 0.02, std({ color: 0xd8b13a, roughness: 0.5 }), 0, 0.028, -0.045, root);
-  handParts.push(servo, servoStripe);
-  const pivotY = 0.056;
-  let parent = root, y = pivotY, z = 0, rot = 0;
-  segLens.forEach((len, i) => {
-    rot += curls[i];
-    const jointGroup = new THREE.Group();
-    jointGroup.position.set(0, y, z);
-    jointGroup.rotation.x = -rot;
-    parent.add(jointGroup);
-    const seg = box(0.052, 0.038, len, handMat, 0, 0, len / 2, jointGroup);
-    /* knuckle pin */
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.056, 10), jointMat);
-    pin.rotation.z = Math.PI / 2;
-    pin.position.set(0, 0, 0);
-    jointGroup.add(pin);
-    handParts.push(seg, pin);
-    y = 0; z = len;
-    parent = jointGroup;
-  });
-}
-const FINGERS = [
-  { x: -0.1125, z: 0.145, yaw: 0.10, segs: [0.150, 0.122, 0.098], curl: [0.28, 0.45, 0.5] },
-  { x: -0.0375, z: 0.155, yaw: 0.03, segs: [0.165, 0.132, 0.106], curl: [0.3, 0.42, 0.52] },
-  { x:  0.0375, z: 0.160, yaw: -0.02, segs: [0.160, 0.128, 0.104], curl: [0.29, 0.46, 0.5] },
-  { x:  0.1125, z: 0.145, yaw: -0.11, segs: [0.140, 0.112, 0.090], curl: [0.32, 0.5, 0.55] },
-];
-FINGERS.forEach(f => buildFinger(f.x, f.z, f.yaw, f.segs, f.curl));
-/* thumb — two segments, splayed */
-buildFinger(-0.188, -0.03, 0.78, [0.132, 0.108], [0.25, 0.42]);
-
-/* jumper wires from knuckles to the Uno */
-const wireColors = [0xc94b4b, 0xd8933a, 0xe3c565, 0x7a5c3e, 0x3a6ec9];
-const wireStarts = [[-0.1125, 0.16, 0.145], [-0.0375, 0.16, 0.155], [0.0375, 0.16, 0.16], [0.1125, 0.16, 0.145], [-0.19, 0.16, -0.03]];
-wireStarts.forEach(([hx, hy, hz], i) => {
-  const worldH = new THREE.Vector3(-0.82 + hx, benchTopY + hy, hz);
-  const mid = new THREE.Vector3((-0.82 + hx + 0.12) / 2 + 0.06, benchTopY + 0.13, hz / 2 + 0.1);
-  const end = new THREE.Vector3(0.12 - 0.05, benchTopY + 0.035, 0.16 - 0.06 + i * 0.028);
-  const curve = new THREE.CatmullRomCurve3([worldH, mid, end]);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.0052, 5), std({ color: wireColors[i], roughness: 0.6 }));
-  benchGroup.add(tube);
+/* pivot posts the prongs ride on */
+const pivotMat = std({ color: 0x23262b, roughness: 0.4, metalness: 0.3 });
+[-0.095, 0.095].forEach((px) => {
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.052, 12), pivotMat);
+  post.position.set(px, 0.056, 0.032);
+  post.castShadow = true;
+  handRoot.add(post);
+  handParts.push(post);
 });
 
-/* hand interactable */
-const handHit = box(0.78, 0.5, 0.92, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -0.82, benchTopY + 0.22, 0, benchGroup);
-const handGlow = plane(0.8, 0.8, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -0.82, benchTopY + 0.3, 0, benchGroup);
+/* two prongs, open at rest */
+function buildProng(side) {
+  const g = new THREE.Group();
+  g.position.set(0.095 * side, 0.082, 0.032);
+  g.rotation.y = -0.3 * side;
+  handRoot.add(g);
+  const seg1 = box(0.046, 0.038, 0.175, fingerMat, 0, 0, 0.0875, g);
+  const tipG = new THREE.Group();
+  tipG.position.set(0, 0, 0.172);
+  tipG.rotation.y = 0.44 * side;
+  g.add(tipG);
+  const seg2 = box(0.044, 0.034, 0.082, fingerMat, 0, 0, 0.039, tipG);
+  const pad = box(0.045, 0.035, 0.028, padMat, 0, 0, 0.072, tipG);
+  handParts.push(seg1, seg2, pad);
+}
+buildProng(-1);
+buildProng(1);
+
+/* steel linkage rods: servo horn out to each prong tail */
+cylBetween(new THREE.Vector3(-0.052, 0.114, -0.1), new THREE.Vector3(-0.088, 0.084, 0.02), 0.0042, rodMat, handRoot);
+cylBetween(new THREE.Vector3(0.052, 0.114, -0.1), new THREE.Vector3(0.088, 0.084, 0.02), 0.0042, rodMat, handRoot);
+
+/* brass plate screws */
+[[-0.118, 0.165], [0.118, 0.165], [-0.118, -0.172], [0.118, -0.172]].forEach(([x, z]) => {
+  const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.006, 10), rodMat);
+  screw.position.set(x, 0.0225, z);
+  handRoot.add(screw);
+  handParts.push(screw);
+});
+
+/* servo lead back to the Uno */
+const leadCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.052, 0.07, -0.135),
+  new THREE.Vector3(0.34, 0.1, -0.16),
+  new THREE.Vector3(0.62, 0.05, -0.05),
+  new THREE.Vector3(0.93, 0.03, 0.02),
+]);
+const lead = new THREE.Mesh(new THREE.TubeGeometry(leadCurve, 22, 0.0058, 5), std({ color: 0xd8933a, roughness: 0.6 }));
+handRoot.add(lead);
+handParts.push(lead);
+
+/* hand interactable — any mesh on the gripper opens the panel */
+const handHit = box(0.46, 0.4, 0.58, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -0.8, benchTopY + 0.18, 0.03, benchGroup);
+const handGlow = plane(0.64, 0.64, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -0.8, benchTopY + 0.24, 0.03, benchGroup);
 handGlow.rotation.x = -Math.PI / 2;
-interactables.push({ id: 'hand', meshes: [handHit, ...handParts, palm], highlight: handGlow.material });
+interactables.push({ id: 'hand', meshes: [handHit, ...handParts], highlight: handGlow.material });
 
-/* ── SAP-1 model (Malvino & Brown) ── */
+/* ── SAP-1, the Ben Eater breadboard build ── */
+/* Reference: Ben Eater's eight-bit breadboard computer series — 74LS logic on
+   half-size breadboards, hand-stepped clock, EEPROM microcode. */
 const sapGroup = new THREE.Group();
-sapGroup.position.set(0.72, benchTopY + 0.012, -0.08);
+sapGroup.position.set(0.72, benchTopY + 0.004, -0.08);
 sapGroup.rotation.y = -0.14;
-sapGroup.rotation.x = -0.16;
 benchGroup.add(sapGroup);
-const sapBoard = box(0.72, 0.02, 0.48, std({ color: 0x0e3b2d, roughness: 0.5 }), 0, 0.062, 0, sapGroup);
-/* acrylic stand */
-box(0.6, 0.055, 0.05, std({ color: 0x9fb6c4, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.45 }), 0, 0.028, 0.19, sapGroup);
+const sapParts = [];
 
-const sapTex = makeTex(640, 424, (ctx, w, h) => {
-  ctx.fillStyle = '#0e3b2d'; ctx.fillRect(0, 0, w, h);
-  /* faint copper traces */
-  ctx.strokeStyle = 'rgba(190,150,80,.16)'; ctx.lineWidth = 2;
-  for (let i = 0; i < 26; i++) {
-    const y = 18 + i * 15;
-    ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(w - 8, y + (i % 3) * 6 - 6); ctx.stroke();
-  }
-  ctx.fillStyle = '#e8dfc8'; ctx.font = '700 21px "DM Mono", monospace';
-  ctx.fillText('SAP-1', 20, 34);
-  ctx.fillStyle = '#9fc4af'; ctx.font = '400 11px "DM Mono", monospace';
-  ctx.fillText('SIMPLE AS POSSIBLE', 20, 52);
-  /* block diagram */
-  const blocks = [
-    ['PC',  20, 82, 118, 62], ['MAR', 176, 82, 118, 62],
-    ['RAM', 20, 178, 118, 92], ['IR',  176, 178, 118, 62],
-    ['A',   332, 178, 96, 62], ['B',   332, 258, 96, 52],
-    ['ALU', 462, 178, 150, 62], ['OUT', 462, 258, 150, 52],
-  ];
-  blocks.forEach(([label, x, y, bw, bh]) => {
-    ctx.strokeStyle = '#e8dfc8'; ctx.lineWidth = 2;
-    ctx.strokeRect(x, y, bw, bh);
-    ctx.fillStyle = 'rgba(232,223,200,.08)'; ctx.fillRect(x, y, bw, bh);
-    ctx.fillStyle = '#e8dfc8'; ctx.font = '600 16px "DM Mono", monospace';
-    ctx.textAlign = 'center'; ctx.fillText(label, x + bw / 2, y + bh / 2 + 6); ctx.textAlign = 'left';
-  });
-  /* bus line */
-  ctx.strokeStyle = '#e8c95a'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(20, 366); ctx.lineTo(620, 366); ctx.stroke();
-  ctx.fillStyle = '#e8c95a'; ctx.font = '400 10px "DM Mono", monospace';
-  ctx.fillText('W BUS', 566, 356);
-  /* drop lines */
-  ctx.lineWidth = 1.6;
-  [[79, 144, 366], [235, 144, 366], [272, 240, 366], [380, 240, 366], [380, 310, 366], [537, 240, 366], [537, 310, 366]].forEach(([x, y1]) => {
-    ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, 366); ctx.stroke();
-  });
-  ctx.fillStyle = '#9fc4af'; ctx.font = '400 10px "DM Mono", monospace';
-  ctx.fillText('MALVINO · BROWN', 20, 150);
+/* wooden base board the breadboards are screwed to */
+const sapBase = box(1.08, 0.028, 0.6, std({ color: 0x4a3a28, roughness: 0.75 }), 0, 0.014, 0, sapGroup);
+sapParts.push(sapBase);
+
+/* breadboard hole-grid texture */
+const stripTex = makeTex(128, 224, (ctx, w, h) => {
+  ctx.fillStyle = '#d9d3c5'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#b9b3a4';
+  for (let y = 10; y < h - 8; y += 14) for (let x = 8; x < w - 8; x += 11) { ctx.fillRect(x, y, 4, 3.4); }
+  ctx.fillStyle = '#c96a5a'; ctx.fillRect(0, 0, w, 5);
+  ctx.fillStyle = '#4a7ac9'; ctx.fillRect(0, h - 5, w, 5);
 });
-plane(0.68, 0.45, std({ map: sapTex, roughness: 0.55 }), 0, 0.0745, 0, sapGroup).rotation.x = -Math.PI / 2 - 0.0;
+const stripMat = std({ map: stripTex, roughness: 0.62 });
+[-0.36, 0, 0.36].forEach((x) => {
+  const strip = box(0.32, 0.035, 0.56, stripMat, x, 0.046, 0, sapGroup);
+  sapParts.push(strip);
+});
 
-/* hex displays — real 7-segment rendering */
-const SEG = { a: [1,0], b: [2,1], c: [2,3], d: [1,4], e: [0,3], f: [0,1], g: [1,2] };
-const HEX_SEGS = { '0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abfgcd','A':'abcefg','B':'fedgcd','C':'afed','D':'bcdeg','E':'afged','F':'afge' };
-function makeHexTex(ch) {
-  return makeTex(72, 108, (ctx, w, h) => {
-    ctx.fillStyle = '#120404'; ctx.fillRect(0, 0, w, h);
-    const on = HEX_SEGS[ch] || '';
-    const seg = (x, y, ww, hh, active) => {
-      ctx.shadowColor = active ? '#ff4b3a' : 'transparent'; ctx.shadowBlur = active ? 12 : 0;
-      ctx.fillStyle = active ? '#ff5040' : '#2a0b08';
-      ctx.fillRect(x, y, ww, hh);
-      ctx.shadowBlur = 0;
-    };
-    const t = 7, L = 30, T = (x, y, active) => seg(x, y, L, t, active);
-    T(21, 8,  on.includes('a'));        /* a */
-    seg(w - 15, 12, t, L, on.includes('b'));   /* b */
-    seg(w - 15, 62, t, L, on.includes('c'));   /* c */
-    T(21, 92, on.includes('d'));        /* d */
-    seg(8, 62, t, L, on.includes('e'));        /* e */
-    seg(8, 12, t, L, on.includes('f'));        /* f */
-    T(21, 50, on.includes('g'));        /* g */
+const chipMat = std({ color: 0x15161a, roughness: 0.42 });
+const chipDot = std({ color: 0x2e2f36, roughness: 0.4 });
+function dipChip(parent, x, y, z, w, d, alongZ) {
+  const chip = box(alongZ ? d : w, 0.02, alongZ ? w : d, chipMat, x, y, z, parent);
+  const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.003, 8), chipDot);
+  dot.position.set(x - (alongZ ? 0 : w / 2 - 0.009), y + 0.012, z - (alongZ ? w / 2 - 0.009 : 0));
+  parent.add(dot);
+  sapParts.push(chip, dot);
+  return chip;
+}
+/* little handwritten tape labels */
+function makeLabel(text) {
+  const t = makeTex(192, 56, (ctx, w, h) => {
+    ctx.fillStyle = '#e8e4d2'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#3c3a30'; ctx.font = '600 27px "DM Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, w / 2, h / 2 + 1);
+  });
+  const m = plane(0.052, 0.015, std({ map: t, roughness: 0.85 }), 0, 0, 0, sapGroup);
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+
+const LED_ON = 2.6, LED_OFF = 0.32;
+function ledRow(parent, x, y, z, bits, colors) {
+  /* bits: array of 0/1 left to right (MSB left) */
+  bits.forEach((on, i) => {
+    const col = colors[i] || 0xff2a1a;
+    const led = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.0075, 0.0075, 0.012, 10),
+      new THREE.MeshStandardMaterial({ color: 0x1a0505, emissive: on ? col : 0x140303, emissiveIntensity: on ? LED_ON : LED_OFF })
+    );
+    led.position.set(x - 0.1225 + i * 0.035, y, z);
+    parent.add(led);
+    sapParts.push(led);
   });
 }
-const hexA = box(0.055, 0.014, 0.082, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: makeHexTex('A'), emissiveIntensity: 1.6 }), 0.17, 0.078, 0.14, sapGroup);
-const hex5 = box(0.055, 0.014, 0.082, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: makeHexTex('5'), emissiveIntensity: 1.6 }), 0.245, 0.078, 0.14, sapGroup);
-/* address LEDs: 0101 0011 = 0x53 */
-const ledBits = [0,1,0,1,0,0,1,1];
-ledBits.forEach((bit, i) => {
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
-    new THREE.MeshStandardMaterial({ color: 0x000000, emissive: bit ? 0xff2a1a : 0x1a0505, emissiveIntensity: bit ? 2.6 : 0.4 }));
-  led.position.set(-0.28 + i * 0.055, 0.078, 0.155);
-  sapGroup.add(led);
-});
-/* clock button */
-const clockBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 14), std({ color: 0xd8d2c2, roughness: 0.4 }));
-clockBtn.position.set(-0.09, 0.085, 0.15);
-sapGroup.add(clockBtn);
 
-/* SAP-1 interactable */
-const sapHit = box(0.72, 0.3, 0.48, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0.08, 0, sapGroup);
-const sapGlow = plane(0.78, 0.54, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), 0, 0.13, 0, sapGroup);
+/* ── strip 1 (left): CLOCK on top, PROGRAM COUNTER below ── */
+dipChip(sapGroup, -0.36, 0.072, -0.155, 0.045, 0.024, false);          /* 555 timer, DIP-8 */
+const clockBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 12), std({ color: 0xb03a2e, roughness: 0.5 }));
+clockBtn.position.set(-0.475, 0.07, -0.085); sapGroup.add(clockBtn);
+const speedPot = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.022, 14), std({ color: 0x2a5ec9, roughness: 0.35 }));
+speedPot.position.set(-0.245, 0.075, -0.085); sapGroup.add(speedPot);
+const speedPotScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 8), std({ color: 0xd8d4c8, roughness: 0.3, metalness: 0.7 }));
+speedPotScrew.position.set(-0.245, 0.087, -0.085); sapGroup.add(speedPotScrew);
+const clkLedMat = new THREE.MeshStandardMaterial({ color: 0x1a0505, emissive: 0xffb35c, emissiveIntensity: 1.2 });
+const clkLed = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.013, 10), clkLedMat);
+clkLed.position.set(-0.36, 0.072, -0.085); sapGroup.add(clkLed);
+sapParts.push(clockBtn, speedPot, speedPotScrew, clkLed);
+const clkLabel = makeLabel('CLK'); clkLabel.position.set(-0.36, 0.0662, -0.225); sapGroup.add(clkLabel);
+
+dipChip(sapGroup, -0.36, 0.072, 0.115, 0.082, 0.03, false);            /* 74LS161, DIP-16 */
+ledRow(sapGroup, -0.36, 0.07, 0.205, [0, 0, 0, 1], [0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a]);
+const pcLabel = makeLabel('PC'); pcLabel.position.set(-0.36, 0.0662, 0.045); sapGroup.add(pcLabel);
+
+/* ── strip 2 (middle): RAM + EEPROM above, REGISTER A below ── */
+dipChip(sapGroup, -0.055, 0.072, -0.14, 0.105, 0.032, false);          /* 6116 RAM */
+dipChip(sapGroup, 0.105, 0.071, -0.14, 0.068, 0.028, false);           /* 28C16 EEPROM microcode */
+const ramLabel = makeLabel('RAM'); ramLabel.position.set(-0.055, 0.0662, -0.028); sapGroup.add(ramLabel);
+const eeLabel = makeLabel('µCODE'); eeLabel.position.set(0.105, 0.0662, -0.028); sapGroup.add(eeLabel);
+
+dipChip(sapGroup, -0.02, 0.072, 0.115, 0.08, 0.03, false);             /* 74LS173, DIP-16 */
+ledRow(sapGroup, -0.02, 0.07, 0.212, [0, 0, 1, 0, 1, 1, 1, 0], [0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a]);
+const aLabel = makeLabel('A'); aLabel.position.set(-0.02, 0.0662, 0.048); sapGroup.add(aLabel);
+
+/* ── strip 3 (right): REGISTER B above, OUTPUT below ── */
+dipChip(sapGroup, 0.36, 0.072, -0.135, 0.08, 0.03, false);             /* 74LS173 */
+ledRow(sapGroup, 0.36, 0.07, -0.245, [0, 1, 0, 1, 0, 0, 1, 1], [0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a, 0xff2a1a]);
+const bLabel = makeLabel('B'); bLabel.position.set(0.36, 0.0662, -0.015); sapGroup.add(bLabel);
+
+dipChip(sapGroup, 0.36, 0.072, 0.13, 0.092, 0.03, false);              /* 74LS273, DIP-20 */
+ledRow(sapGroup, 0.36, 0.07, 0.212, [1, 0, 1, 0, 0, 1, 0, 1], [0x2aff5a, 0x2aff5a, 0x2aff5a, 0x2aff5a, 0x2aff5a, 0x2aff5a, 0x2aff5a, 0x2aff5a]);
+const outLabel = makeLabel('OUT'); outLabel.position.set(0.36, 0.0662, 0.048); sapGroup.add(outLabel);
+
+/* ── rainbow wire nest: deterministic seed so it looks wired, not random ── */
+let wireSeed = 1234567;
+const srand = () => { wireSeed = (wireSeed * 16807) % 2147483647; return wireSeed / 2147483647; };
+const wireColors = [0xd8933a, 0xc94b4b, 0xe3c565, 0x3a6ec9, 0x4ba35e, 0x8a5ec9, 0xd8d4c8];
+const wireEnds = [
+  [-0.36, -0.075], [-0.36, 0.115], [-0.055, -0.14], [0.105, -0.14],
+  [-0.02, 0.115], [0.36, -0.135], [0.36, 0.13], [-0.36, -0.155],
+];
+for (let i = 0; i < 17; i++) {
+  const a = wireEnds[Math.floor(srand() * wireEnds.length)];
+  const b = wireEnds[Math.floor(srand() * wireEnds.length)];
+  if (a === b) continue;
+  const p0 = new THREE.Vector3(a[0] + (srand() - 0.5) * 0.05, 0.075, a[1] + (srand() - 0.5) * 0.03);
+  const p2 = new THREE.Vector3(b[0] + (srand() - 0.5) * 0.05, 0.075, b[1] + (srand() - 0.5) * 0.03);
+  const mid = p0.clone().lerp(p2, 0.5);
+  mid.y = 0.095 + srand() * 0.075;
+  mid.x += (srand() - 0.5) * 0.05;
+  const curve = new THREE.CatmullRomCurve3([p0, mid, p2]);
+  const wire = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 14, 0.0032, 4),
+    std({ color: wireColors[i % wireColors.length], roughness: 0.55 })
+  );
+  sapGroup.add(wire);
+  sapParts.push(wire);
+}
+
+/* SAP-1 interactable — any part of the build opens the panel */
+const sapHit = box(1.14, 0.26, 0.66, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0.13, 0, sapGroup);
+const sapGlow = plane(1.16, 0.68, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), 0, 0.175, 0, sapGroup);
 sapGlow.rotation.x = -Math.PI / 2;
-interactables.push({ id: 'sap1', meshes: [sapHit, sapBoard, hexA, hex5], highlight: sapGlow.material });
+interactables.push({ id: 'sap1', meshes: [sapHit, ...sapParts], highlight: sapGlow.material });
 
 /* Malvino manual */
 const manual = box(0.34, 0.02, 0.25, std({ color: 0xd9cfb4, roughness: 0.85 }), -0.45, benchTopY + 0.014, -0.22, benchGroup);
@@ -1237,7 +1403,55 @@ const tagTex = makeTex(384, 128, (ctx, w, h) => {
   ctx.fillStyle = '#6a7076'; ctx.font = '400 18px "DM Mono", monospace';
   ctx.fillText('solder · servos · sixteen bytes', w / 2, 96);
 });
-plane(0.72, 0.24, std({ map: tagTex, roughness: 0.7 }), 0, 1.28, -0.455, benchGroup);
+const tag = plane(0.72, 0.24, std({ map: tagTex, roughness: 0.7 }), -5.45, 1.13, BENCH_POS.z);
+tag.rotation.y = Math.PI / 2;
+
+/* ── blueprint work cloth under the projects ── */
+const blueprintTex = makeTex(1024, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#12305e'; ctx.fillRect(0, 0, w, h);
+  const grid = (step, alpha) => {
+    ctx.strokeStyle = `rgba(214,232,255,${alpha})`; ctx.lineWidth = 1;
+    for (let x = step; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = step; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  };
+  grid(128, 0.28); grid(32, 0.12);
+  /* creases + cloth edge wear */
+  ctx.strokeStyle = 'rgba(8,18,38,.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(w * 0.45, 12); ctx.lineTo(w * 0.48, h - 12); ctx.stroke();
+  ctx.strokeStyle = 'rgba(214,232,255,.25)'; ctx.lineWidth = 5; ctx.strokeRect(10, 10, w - 20, h - 20);
+  ctx.strokeStyle = '#dbe8ff'; ctx.fillStyle = '#dbe8ff';
+  ctx.lineWidth = 2.4; ctx.textAlign = 'left';
+  /* left sketch: gripper outline */
+  ctx.strokeRect(58, 96, 210, 150);                       /* wrist mount */
+  ctx.strokeRect(88, 130, 78, 84);                        /* servo body */
+  ctx.beginPath(); ctx.moveTo(268, 146); ctx.lineTo(360, 118); ctx.lineTo(372, 148); ctx.lineTo(268, 166); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(268, 172); ctx.lineTo(360, 208); ctx.lineTo(372, 176); ctx.lineTo(268, 152); ctx.closePath(); ctx.stroke();
+  ctx.font = '500 13px "DM Mono", monospace';
+  ctx.fillText('GRIPPER · FRONT VIEW', 58, 84);
+  ctx.font = '400 11px "DM Mono", monospace';
+  ctx.fillText('SG90 · 2-PRONG · 1x SERVO', 58, 272);
+  ctx.fillText('SCALE 1:1', 58, 290);
+  ctx.beginPath(); ctx.moveTo(85, 330); ctx.lineTo(310, 330); ctx.stroke();
+  /* right sketch: SAP-1 block diagram */
+  const mods = [ ['PC', 470, 96, 96, 48], ['RAM', 600, 96, 96, 48], ['IR', 470, 172, 96, 40], ['A', 600, 172, 44, 40], ['B', 656, 172, 44, 40], ['ALU', 470, 240, 226, 48], ['OUT', 470, 316, 226, 40] ];
+  mods.forEach(([t, x, y, mw, mh]) => {
+    ctx.strokeRect(x, y, mw, mh);
+    ctx.fillStyle = '#dbe8ff'; ctx.font = '600 15px "DM Mono", monospace';
+    ctx.textAlign = 'center'; ctx.fillText(t, x + mw / 2, y + mh / 2 + 5); ctx.textAlign = 'left';
+  });
+  ctx.beginPath(); ctx.moveTo(470, 382); ctx.lineTo(726, 382); ctx.stroke();   /* bus */
+  ctx.font = '500 11px "DM Mono", monospace'; ctx.fillText('W BUS · 8-BIT', 470, 398);
+  ctx.font = '500 13px "DM Mono", monospace'; ctx.fillText('SAP-1 · BEN EATER BUILD', 404, 84);
+  /* title block */
+  ctx.strokeStyle = '#dbe8ff'; ctx.lineWidth = 2;
+  ctx.strokeRect(w - 262, h - 74, 232, 44);
+  ctx.font = '600 13px "DM Mono", monospace'; ctx.fillText('BENCH SCHEMATIC', w - 248, h - 48);
+  ctx.font = '400 11px "DM Mono", monospace'; ctx.fillText('REV A · DO NOT FOLD', w - 248, h - 32);
+});
+blueprintTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const blueprint = plane(1.62, 0.8, std({ map: blueprintTex, roughness: 0.92 }), -0.14, benchTopY + 0.0025, 0.02, benchGroup);
+blueprint.rotation.x = -Math.PI / 2;
+blueprint.rotation.z = 0.018;
 
 /* ════════════ 11 · Pendant light + dust ════════════ */
 const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.85, 6), std({ color: 0x0e1210 }));
@@ -1266,15 +1480,17 @@ const rig = {
   targetYaw: 0, targetPitch: 0.04,
   tween: null,
   focusId: null,
-  focusPos: new THREE.Vector3(),
-  focusQuat: new THREE.Quaternion(),
+  inspectId: null,            /* 'hand' | 'sap1' — drag to spin in focus mode */
+  saved: null,                /* pose to fly back to when the panel closes */
+  savedYaw: 0, savedPitch: 0.04,
 };
 const WALK = 1.9, SPRINT = 3.2;
 const colliders = [
   { minX: -2.5, maxX: 2.5, minZ: -4.9, maxZ: -3.52 },     /* desk */
   { minX: -5.6, maxX: -4.96, minZ: -2.35, maxZ: 0.55 },   /* shelf */
   { minX: -3.58, maxX: -2.82, minZ: -4.62, maxZ: -3.88 }, /* plant */
-  { minX: -5.6, maxX: -4.0, minZ: 0.58, maxZ: 3.15 },     /* workbench */
+  { minX: -4.95, maxX: -3.8, minZ: -0.78, maxZ: 1.88 },   /* workbench */
+  { minX: 4.6, maxX: 5.5, minZ: 0.55, maxZ: 1.4 },            /* credenza */
 ];
 const PLAYER_R = 0.3;
 function collide(p) {
@@ -1309,9 +1525,10 @@ const lockState = () => document.pointerLockElement === canvas;
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'ControlLeft' && lockState()) { document.exitPointerLock(); return; }
-  if (e.key === 'Escape') { closePanel(true); return; }
+  if (e.code === 'ControlLeft' && pcIsOpen()) { pcClose(); return; }
+  if (e.key === 'Escape') { if (handlePcEscape()) return; closePanel(true); return; }
   if (KEY_CODES.has(e.code)) {
-    if (panelIsOpen() || overlayOpen()) return;
+    if (panelIsOpen() || overlayOpen() || pcIsOpen()) return;
     keysDown.add(e.code);
     if (e.code.startsWith('Arrow')) e.preventDefault();
   }
@@ -1343,8 +1560,9 @@ document.addEventListener('pointerlockerror', () => { /* drag-look remains as fa
 document.addEventListener('mousemove', (e) => {
   if (!lockState()) return;
   if (rig.mode !== 'home') return;
-  rig.targetYaw -= e.movementX * 0.0021;              /* unclamped — full 360 */
-  rig.targetPitch = THREE.MathUtils.clamp(rig.targetPitch - e.movementY * 0.0019, -1.15, 1.15);
+  const mvX = e.movementX || 0, mvY = e.movementY || 0;
+  rig.targetYaw -= mvX * 0.0021;                    /* unclamped — full 360 */
+  rig.targetPitch = THREE.MathUtils.clamp(rig.targetPitch - mvY * 0.0019, -1.15, 1.15);
 });
 
 /* ── pointer model: mouse/touch-right = look · touch-left = stick ── */
@@ -1353,6 +1571,14 @@ const STICK = { id: null, baseX: 0, baseY: 0, x: 0, y: 0, R: 42 };
 const isTouchStickZone = (e) => e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.45;
 
 canvas.addEventListener('pointerdown', (e) => {
+  if (rig.mode === 'focus' && rig.inspectId) {
+    if (LOOK.id !== null) return;
+    LOOK.id = e.pointerId; LOOK.lastX = e.clientX; LOOK.lastY = e.clientY;
+    LOOK.downX = e.clientX; LOOK.downY = e.clientY; LOOK.moved = 0;
+    canvas.classList.add('dragging');
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* capture unsupported */ }
+    return;
+  }
   if (panelIsOpen()) return;
   if (lockState()) return; /* locked: taps handled on pointerup at screen centre */
   if (isTouchStickZone(e) && STICK.id === null) {
@@ -1385,6 +1611,10 @@ canvas.addEventListener('pointermove', (e) => {
   const dx = e.clientX - LOOK.lastX, dy = e.clientY - LOOK.lastY;
   LOOK.moved += Math.abs(dx) + Math.abs(dy);
   LOOK.lastX = e.clientX; LOOK.lastY = e.clientY;
+  if (rig.mode === 'focus' && rig.inspectId) {
+    spinInspect(rig.inspectId, dx, dy);
+    return;
+  }
   if (rig.mode !== 'home') return;
   rig.targetYaw -= dx * 0.0021;
   rig.targetPitch = THREE.MathUtils.clamp(rig.targetPitch - dy * 0.0019, -1.15, 1.15);
@@ -1404,17 +1634,18 @@ canvas.addEventListener('pointerup', (e) => {
   if (lockState() && !panelIsOpen() && rig.mode === 'home') {
     setNdc(window.innerWidth / 2, window.innerHeight / 2);
     const id = pickInteractable();
-    if (id) { AudioKit.select(); openPanel(id); }
+    if (id) openInteractable(id);
     return;
   }
   const wasTap = LOOK.id === e.pointerId && (LOOK.moved < 7);
   const downX = LOOK.downX, downY = LOOK.downY;
   endPointer(e);
   if (!wasTap) return;
-  if (rig.mode !== 'home' || panelIsOpen()) return;
+  if (panelIsOpen()) return;
+  if (rig.mode !== 'home') return;
   setNdc(downX, downY);
   const id = pickInteractable();
-  if (id) { AudioKit.select(); openPanel(id); }
+  if (id) openInteractable(id);
 });
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('pointerleave', () => { pointerClient.inside = false; LOOK.id = null; canvas.classList.remove('dragging'); });
@@ -1437,21 +1668,49 @@ function pickInteractable() {
   const hits = raycaster.intersectObjects(hitMeshes, false);
   return hits.length ? hits[0].object.userData.interactId : null;
 }
+function openInteractable(id) {
+  if (id === 'about') { AudioKit.select(); openPcMode(); return; }
+  AudioKit.select();
+  openPanel(id);
+}
+/* spin the inspected project around its own vertical axis; slight pitch allowed */
+function spinInspect(id, dx, dy) {
+  const target = id === 'hand' ? handRoot : sapGroup;
+  const lim = id === 'hand' ? 0.45 : 0.35;
+  target.rotation.y += dx * 0.012;
+  target.rotation.x = THREE.MathUtils.clamp((target.rotation.x || 0) - dy * 0.008, id === 'sap1' ? -0.28 : -lim, lim);
+}
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-function flyTo(posArr, lookArr, focusId) {
-  const toPos = new THREE.Vector3(...posArr);
-  const look = new THREE.Vector3(...lookArr);
-  const m = new THREE.Matrix4().lookAt(toPos, look, new THREE.Vector3(0, 1, 0));
-  const toQuat = new THREE.Quaternion().setFromRotationMatrix(m);
+function flyToPose(toPos, toQuat, focusId, dur) {
+  if (rig.mode === 'home') {
+    rig.saved = camera.position.clone();
+    rig.savedQuat = camera.quaternion.clone();
+    const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+    rig.savedYaw = e.y; rig.savedPitch = e.x;
+  }
   rig.tween = {
-    t: 0, dur: REDUCED ? 0.01 : 1.25,
+    t: 0, dur: REDUCED ? 0.01 : (dur ?? 1.25),
     fromPos: camera.position.clone(), fromQuat: camera.quaternion.clone(),
     toPos, toQuat, focusId,
   };
   rig.mode = 'tween';
   keysDown.clear();
   if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
+}
+function flyTo(posArr, lookArr, focusId) {
+  const toPos = new THREE.Vector3(...posArr);
+  const look = new THREE.Vector3(...lookArr);
+  const m = new THREE.Matrix4().lookAt(toPos, look, new THREE.Vector3(0, 1, 0));
+  const toQuat = new THREE.Quaternion().setFromRotationMatrix(m);
+  flyToPose(toPos, toQuat, focusId, 1.25);
+}
+/* return flight — back to wherever the player was standing */
+function flyHome(dur) {
+  const toPos = rig.saved ? rig.saved.clone() : HOME_POS.clone();
+  const toQuat = rig.savedQuat ? rig.savedQuat.clone()
+    : new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04, 0, 0, 'YXZ'));
+  flyToPose(toPos, toQuat, null, dur ?? 0.95);
 }
 
 const FOCUS = {
@@ -1462,21 +1721,21 @@ const FOCUS = {
   nasa:   { pos: [1.75, 2.72, -1.15],  look: [2.64, 2.95, -4.74] },
   letter: { pos: [-0.85, 1.38, -2.15], look: [-1.64, deskTopY, -3.8] },
   shelf:  { pos: [-2.55, 2.02, 0.65],  look: [-5.3, 2.1, -0.95] },
-  hand:   { pos: [-3.3, 1.34, 2.75],   look: [-4.55, 0.98, 2.55] },
-  sap1:   { pos: [-3.30, 1.38, 0.82],  look: [-4.58, 0.96, 1.13] },
+  hand:   { pos: [-3.15, 1.3, 1.38],   look: [-4.33, 0.99, 1.4],  inspect: 'hand' },
+  sap1:   { pos: [-3.12, 1.3, -0.16],  look: [-4.4, 0.95, -0.19], inspect: 'sap1' },
 };
 
 /* ════════════ 13 · Panels & HUD ════════════ */
 const HOVER_LABELS = {
-  about:  'THE MONITOR — CLICK TO READ',
+  about:  'THE MONITOR · CLICK FOR THE DESKTOP',
   cortex: 'CORTEX',
   aero:   'AERO-DELTA',
   api:    'TODO CRUD API',
   nasa:   'THE 48-HOUR FUSE',
-  letter: 'THE ENVELOPE — SAY HELLO',
+  letter: 'THE ENVELOPE · SAY HELLO',
   shelf:  'THE SHELF',
-  hand:   'THE HAND — CLICK TO OPEN',
-  sap1:   'SAP-1 — CLICK TO OPEN',
+  hand:   'THE GRIPPER',
+  sap1:   'SAP-1 · BEN EATER',
 };
 const visited = new Set();
 
@@ -1505,6 +1764,8 @@ function openPanel(id) {
   requestAnimationFrame(() => { panel.classList.add('visible'); });
   setBackdrop(true);
   document.body.classList.add('panel-open');
+  rig.inspectId = (FOCUS[id] && FOCUS[id].inspect) || null;
+  document.body.classList.toggle('inspect-open', !!rig.inspectId);
   const f = FOCUS[id];
   if (f) flyTo(f.pos, f.look, id);
   /* move focus into the panel for keyboard users */
@@ -1516,10 +1777,10 @@ function closePanel(silent) {
   panel.classList.remove('visible');
   setBackdrop(false);
   document.body.classList.remove('panel-open');
+  document.body.classList.remove('inspect-open');
+  rig.inspectId = null;
   window.setTimeout(() => { panel.hidden = true; }, 520);
-  const fx = playerPos.x, fz = playerPos.z;
-  const lookDir = new THREE.Vector3(Math.sin(0), Math.tan(0.04), -1).normalize().multiplyScalar(6);
-  flyTo([fx, EYE, fz], [fx + lookDir.x, EYE + lookDir.y, fz + lookDir.z], null);
+  flyHome(0.95);
 }
 panelClose.addEventListener('click', () => closePanel(false));
 panelBack.addEventListener('click', () => closePanel(false));
@@ -1547,7 +1808,8 @@ soundToggle.addEventListener('click', () => {
 
 /* hover highlight + tooltip */
 function updateHover() {
-  if (panelIsOpen() || rig.mode !== 'home' || !pointerClient.inside) { setHover(null); return; }
+  if (panelIsOpen() || rig.mode !== 'home') { setHover(null); return; }
+  if (!lockState() && !pointerClient.inside) { setHover(null); return; }
   if (lockState()) setNdc(window.innerWidth / 2, window.innerHeight / 2);
   else setNdc(pointerClient.x, pointerClient.y);
   setHover(pickInteractable());
@@ -1595,8 +1857,9 @@ function animate(now) {
         rig.mode = 'focus';
       } else {
         rig.mode = 'home';
-        rig.yaw = rig.targetYaw = 0;
-        rig.pitch = rig.targetPitch = 0.04;
+        rig.yaw = rig.targetYaw = rig.savedYaw || 0;
+        rig.pitch = rig.targetPitch = rig.savedPitch ?? 0.04;
+        playerPos.x = camera.position.x; playerPos.z = camera.position.z;
       }
       rig.tween = null;
     }
@@ -1638,8 +1901,15 @@ function animate(now) {
   }
   updateHover();
 
+  /* auto-turntable for inspected projects */
+  if (rig.mode === 'focus' && rig.inspectId && LOOK.id === null) {
+    const target = rig.inspectId === 'hand' ? handRoot : sapGroup;
+    target.rotation.y += dt * 0.45;
+  }
+
   /* ambient life */
   dust.rotation.y = elapsed * 0.006;
+  clkLedMat.emissiveIntensity = 0.6 + (Math.sin(elapsed * 2.6) > 0 ? 2.1 : 0.35);
   lampLight.intensity = 24 + Math.sin(elapsed * 1.7) * 1.6 + Math.sin(elapsed * 6.3) * 0.7;
   pendantLight.intensity = 14 + Math.sin(elapsed * 1.1 + 2) * 1.1;
 
@@ -1661,3 +1931,95 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   enterBtn.disabled = false;
   enterLabel.textContent = 'STEP INSIDE';
 }));
+
+/* ════════════ 16b · The monitor's desktop (workshop-os) ════════════ */
+const pcShell    = document.getElementById('pcShell');
+const pcCloseBtn = document.getElementById('pcClose');
+const pcGrid     = document.getElementById('pcGrid');
+const pcPath     = document.getElementById('pcPath');
+const pcClock    = document.getElementById('pcClock');
+const pcStartBtn = document.getElementById('pcStart');
+const pcCopyBtn  = document.getElementById('pcCopyEmail');
+const pcApps = {
+  about:    document.getElementById('pcAppAbout'),
+  projects: document.getElementById('pcAppProjects'),
+  contact:  document.getElementById('pcAppContact'),
+};
+const pcIsOpen = () => !pcShell.hidden && pcShell.classList.contains('visible');
+let pcAppId = null;
+
+function pcShowGrid(silent) {
+  pcAppId = null;
+  pcGrid.hidden = false;
+  Object.values(pcApps).forEach(a => { a.hidden = true; });
+  pcPath.textContent = '~/desktop';
+  if (!silent) AudioKit.back();
+}
+function pcOpenApp(id) {
+  const app = pcApps[id];
+  if (!app) return;
+  pcAppId = id;
+  pcGrid.hidden = true;
+  Object.entries(pcApps).forEach(([k, a]) => { a.hidden = k !== id; });
+  pcPath.textContent = '~/desktop/' + id;
+  AudioKit.back();
+}
+/* typewriter-free, no surprises: grid first, ESC backs out one step at a time */
+function openPcMode() {
+  AudioKit.pcOn();
+  document.body.classList.add('pc-open');
+  document.body.classList.remove('inspect-open');
+  rig.inspectId = null;
+  pcShowGrid(true);
+  flyTo(FOCUS.about.pos, FOCUS.about.look, 'about');
+  window.setTimeout(() => {
+    pcShell.hidden = false;
+    requestAnimationFrame(() => pcShell.classList.add('visible'));
+  }, 460);
+}
+function pcClose() {
+  if (!pcIsOpen() && pcShell.hidden) return;
+  AudioKit.pcOff();
+  pcShell.classList.remove('visible');
+  document.body.classList.remove('pc-open');
+  window.setTimeout(() => { pcShell.hidden = true; }, 400);
+  flyHome(0.95);
+}
+pcgInit();
+function pcgInit() {
+  pcGrid.querySelectorAll('.pc-icon').forEach((btn) => {
+    btn.addEventListener('click', () => pcOpenApp(btn.dataset.app));
+  });
+  pcShell.querySelectorAll('.pc-back').forEach((btn) => {
+    btn.addEventListener('click', pcShowGrid);
+  });
+  pcStartBtn.addEventListener('click', pcShowGrid);
+  pcCloseBtn.addEventListener('click', pcClose);
+  pcCopyBtn.addEventListener('click', async () => {
+    const email = 'zeyad2007.4y@gmail.com';
+    let ok = true;
+    try { await navigator.clipboard.writeText(email); } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = email; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch { ok = false; }
+    }
+    pcCopyBtn.textContent = ok ? 'COPIED' : 'FAILED';
+    window.setTimeout(() => { pcCopyBtn.textContent = 'COPY ADDRESS'; }, 1400);
+  });
+  window.setInterval(() => {
+    if (!pcIsOpen()) return;
+    pcClock.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }, 1000);
+}
+pcClock.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+/* Escape / LCTRL leave order: app → grid → room */
+function handlePcEscape() {
+  if (!pcIsOpen()) return false;
+  if (pcAppId) pcShowGrid(); else pcClose();
+  return true;
+}
