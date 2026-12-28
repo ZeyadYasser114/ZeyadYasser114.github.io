@@ -1,1 +1,5 @@
 .zip
+
+# local-only test harness — never shipped, never committed
+/scripts/smoke/
+/node_modules/

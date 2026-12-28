@@ -50,12 +50,14 @@ const PANELS = {
   about: {
     kicker: 'ABOUT',
     title: 'The person behind the screen',
+    /* USER-DICTATED COPY: replace the spec rows below with Zeyad's final About text when it lands */
     body: `<p>Software &amp; embedded systems — machines that make life a little easier to understand, and the rare one that hums back.</p>
            <div class="spec">
              <div class="spec-row"><span>STUDIO</span><b>Meraki Studios · the making-things-with-friends half</b></div>
              <div class="spec-row"><span>BUILDING</span><b>CORTEX — neuro-imaging ML, brain tumors</b></div>
              <div class="spec-row"><span>BENCH</span><b>breadboard SAP-1 (Ben Eater) · robot arm, one servo at a time</b></div>
              <div class="spec-row"><span>INTO</span><b>physics · electronics · space · medicine</b></div>
+             <div class="spec-row"><span>EXPERIENCE</span><b>NASA Space Apps · CORTEX · ToDo CRUD API shipped</b></div>
              <div class="spec-row"><span>MODE</span><b>developer by logic · creator by instinct</b></div>
            </div>`,
     tags: ['Python','C++','Java','C#','SQL','Embedded C','x86 Assembly','JavaScript','HTML / CSS','Git','Animation & design'],
@@ -183,6 +185,28 @@ const PANELS = {
   },
 };
 
+/* ── User SFX drop-in slots (assets/sfx/, see assets/sfx/README.md) ──
+   Every slot plays the visitor-supplied file when it is present, else the
+   local synth/Kenney fallback, so the site is complete before the files land. */
+const SFX_FILES = {
+  mouseClick: 'assets/sfx/mouse-click.wav',
+  pcOn:       'assets/sfx/pc-on.wav',
+  errDing:    'assets/sfx/error-ding.wav',
+  boot:       'assets/sfx/boot-chime.wav',
+  door:       'assets/sfx/door-close.wav',
+  tttWin:     'assets/sfx/tictactoe-win.wav',
+};
+function playSfx(name, volume, fallback) {
+  const url = SFX_FILES[name];
+  try {
+    const a = new Audio(url);
+    a.preload = 'auto';
+    a.volume = typeof volume === 'number' ? Math.min(Math.max(volume, 0), 1) : 0.75;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { if (fallback) fallback(); });
+  } catch (e) { if (fallback) fallback(); }
+}
+
 /* ════════════ 2 · Audio — synthesized, with a quiet room around it ════════════ */
 const AudioKit = (() => {
   /* buffer is primed on module init (see loadClick at first unlock) */
@@ -228,8 +252,9 @@ const AudioKit = (() => {
   const loadClick = () => {
     if (clickTried || typeof fetch !== 'function') return;
     clickTried = true;
-    fetch('assets/ui-click.wav')
-      .then((r) => r.arrayBuffer())
+    fetch(SFX_FILES.mouseClick)
+      .then((r) => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .catch(() => fetch('assets/ui-click.wav').then((r) => r.arrayBuffer()))
       .then((b) => { const c = ensure(); if (c) return new Promise((res, rej) => c.decodeAudioData(b, res, rej)); })
       .then((buf) => { if (buf) clickBuf = buf; })
       .catch(() => { /* stay on the synth fallback */ });
@@ -329,33 +354,13 @@ const AudioKit = (() => {
   };
 })();
 
-/* The original Windows 95 startup sound (Brian Eno's "The Microsoft Sound",
-   mssound.wav, shipped in the Win95 CD and in the all-windows-sounds mirror).
-   Browsers hold audio until a gesture; the CMD boot script auto-calls
-   __enterRoom() when the scene is ready, which calls playBoot(). If the
-   browser refuses (no gesture yet), we retry on the first input. */
-let bootPending = true;
-function playBoot() {
-  if (!bootPending) return;
-  bootPending = false;
-  try {
-    const a = new Audio('assets/win95-startup.wav');
-    a.preload = 'auto';
-    a.volume = 0.55;
-    const p = a.play();
-    if (p && p.catch) p.catch(() => { bootPending = true; });
-  } catch { bootPending = true; }
-}
-window.addEventListener('pointerdown', playBoot, { once: false });
-window.addEventListener('keydown', playBoot, { once: false });
-
 /* ════════════ 3 · Renderer / scene / camera ════════════ */
 let renderer = null;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 } catch (err) {
-  /* the inline CMD boot script notices __roomReady never flips and shows
-     the fallback box with the captured error message */
+  /* the inline BIOS boot script notices __roomReady never flips and shows
+     the fallback card with the captured error message */
   startFallback.hidden = false;
   throw err;
 }
@@ -810,7 +815,8 @@ screenTex.colorSpace = THREE.SRGBColorSpace;
 const PAGES = ['ABOUT', 'WORK', 'CONTACT', 'TTT'];
 const WIN_TITLES = { ABOUT: 'about-me.txt — Notepad', WORK: 'projects.txt — Notepad', CONTACT: 'contact.txt — Notepad', TTT: 'Tic Tac Toe' };
 const SCREEN_W = 1024, SCREEN_H = 600, TB_Y = 566;
-let screenPage = 0, cursorOn = true, screenMode = 'desktop';   /* desktop | notepad | start */
+const MENU_H = 286;
+let screenPage = 0, cursorOn = true, screenMode = 'desktop';   /* desktop | notepad | start | ttt | mines | sysprops */
 
 const blissImg = new Image();
 blissImg.src = 'assets/bliss.jpg';
@@ -931,13 +937,16 @@ function drawTaskbar(W, H) {
   sctx.fillText('start', 36, tbY + 22);
   sctx.shadowBlur = 0; sctx.shadowOffsetY = 0;
   /* task button while an app is open */
-  if (screenMode === 'notepad' || screenMode === 'start' || screenMode === 'ttt') {
+  if (['notepad', 'start', 'ttt', 'mines', 'sysprops'].includes(screenMode)) {
     sctx.fillStyle = (screenMode === 'start') ? '#123a7c' : '#1a5cd0';
     sctx.beginPath(); sctx.roundRect(104, tbY + 5, 210, 24, 3); sctx.fill();
     sctx.strokeStyle = 'rgba(0,0,0,.4)'; sctx.lineWidth = 1;
     sctx.beginPath(); sctx.roundRect(104.5, tbY + 5.5, 209, 23, 3); sctx.stroke();
     sctx.fillStyle = '#fff'; sctx.font = '400 11px Tahoma, sans-serif';
-    const taskLabel = screenMode === 'notepad' ? WIN_TITLES[PAGES[screenPage]] : screenMode === 'ttt' ? 'tic-tac-toe.exe' : '';
+    const taskLabel = screenMode === 'notepad' ? WIN_TITLES[PAGES[screenPage]]
+      : screenMode === 'ttt' ? 'tic-tac-toe.exe'
+      : screenMode === 'mines' ? 'minesweeper.exe'
+      : screenMode === 'sysprops' ? 'sysprops.exe' : '';
     sctx.fillText(taskLabel, 112, tbY + 21);
   }
   /* tray + tiny glyphs + live clock */
@@ -976,15 +985,41 @@ function glyphTtt(cx, cy) {
   sctx.beginPath(); sctx.arc(cx + 7.4, cy + 7.3, 2.1, 0, Math.PI * 2); sctx.stroke();
   sctx.lineCap = 'butt';
 }
-/* desktop layout — four icons, one window at a time */
+/* minesweeper glyph — classic bomb */
+function glyphMine(cx, cy) {
+  drawMineGlyph(cx, cy, 1.55);
+}
+/* system glyph — a little chip with the ZY stamp */
+function glyphChip(cx, cy) {
+  sctx.fillStyle = '#114b2a';
+  sctx.beginPath(); sctx.roundRect(cx - 11, cy - 11, 22, 22, 3); sctx.fill();
+  sctx.strokeStyle = '#082a16'; sctx.lineWidth = 1.5; sctx.stroke();
+  sctx.fillStyle = '#1d7a42';
+  sctx.beginPath(); sctx.roundRect(cx - 6, cy - 6, 12, 12, 2); sctx.fill();
+  sctx.strokeStyle = '#c9c4b0'; sctx.lineWidth = 1.7; sctx.lineCap = 'round';
+  for (let k = -1; k <= 1; k++) {
+    sctx.beginPath();
+    sctx.moveTo(cx - 15, cy + k * 6.5); sctx.lineTo(cx - 11, cy + k * 6.5);
+    sctx.moveTo(cx + 11, cy + k * 6.5); sctx.lineTo(cx + 15, cy + k * 6.5);
+    sctx.moveTo(cx + k * 6.5, cy - 15); sctx.lineTo(cx + k * 6.5, cy - 11);
+    sctx.moveTo(cx + k * 6.5, cy + 11); sctx.lineTo(cx + k * 6.5, cy + 15);
+    sctx.stroke();
+  }
+  sctx.fillStyle = '#ffd94a'; sctx.font = '700 7px Tahoma, sans-serif'; sctx.textAlign = 'center';
+  sctx.fillText('ZY', cx, cy + 2.6);
+  sctx.textAlign = 'left'; sctx.lineCap = 'butt';
+}
+/* desktop layout — one window at a time */
 const ICONS = [
   { page: 'ABOUT',   y: 14,  label: 'About Me',    glyph: glyphBust },
   { page: 'WORK',    y: 88,  label: 'Projects',    glyph: glyphFolder },
   { page: 'CONTACT', y: 162, label: 'Contact',     glyph: glyphEnvelope },
   { page: 'TTT',     y: 236, label: 'Tic Tac Toe', glyph: glyphTtt },
+  { page: 'MINES',   y: 310, label: 'Minesweeper', glyph: glyphMine },
+  { page: 'SYS',     y: 384, label: 'System',      glyph: glyphChip },
 ];
 function drawStartMenu() {
-  const mw = 236, mh = 196, mx = 4, my = TB_Y - mh;
+  const mw = 236, mh = MENU_H, mx = 4, my = TB_Y - mh;
   sctx.fillStyle = '#0831d9';
   sctx.beginPath(); sctx.roundRect(mx, my, mw, mh, 6); sctx.fill();
   /* header band */
@@ -1021,13 +1056,15 @@ function drawStartMenu() {
   sctx.fillText('Turn Off XP', mx + 36, fy + 16);
 }
 function menuItemRect(i) {
-  return { x: 6, y: TB_Y - 196 + 46 + i * 32, w: 232, h: 32 };
+  return { x: 6, y: TB_Y - MENU_H + 46 + i * 32, w: 232, h: 32 };
 }
 const START_ITEMS = [
   { label: 'About Me',    glyph: glyphBust,     page: 'ABOUT' },
   { label: 'Projects',    glyph: glyphFolder,   page: 'WORK' },
   { label: 'Contact',     glyph: glyphEnvelope, page: 'CONTACT' },
   { label: 'Tic Tac Toe', glyph: glyphTtt,      page: 'TTT' },
+  { label: 'Minesweeper', glyph: glyphMine,     page: 'MINES' },
+  { label: 'System',      glyph: glyphChip,     page: 'SYS' },
 ];
 const MENU_FOOTER = { x: 4, y: TB_Y - 26, w: 236, h: 24 };
 
@@ -1081,7 +1118,7 @@ function tttReset() { tttBoard = Array(9).fill(null); tttTurn = 'X'; tttWinner =
 function tttFinish(w) {
   tttWinner = w;
   if (w === 'X') tttScores.you++; else if (w === 'O') tttScores.ai++; else tttScores.draw++;
-  if (w === 'X') AudioKit.open(); else if (w === 'O') AudioKit.back(); else AudioKit.select();
+  if (w === 'X') playSfx('tttWin', 0.55, () => AudioKit.open()); else if (w === 'O') playSfx('errDing', 0.5, () => AudioKit.back()); else AudioKit.select();
 }
 function drawTtt() {
   const L = tttLayout();
@@ -1128,6 +1165,289 @@ function drawTtt() {
   sctx.fillText('New game', L.winX + L.winW / 2, ar.y + 18);
   sctx.textAlign = 'left';
 }
+
+/* ── minesweeper: the classic board, XP chrome ─────────────── */
+const MINE_ROWS = 9, MINE_COLS = 9, MINE_COUNT = 10, MINE_CELL = 26, MINE_GAP = 2;
+const mineNumColors = ['', '#0000cc', '#007b00', '#cc0000', '#000084', '#840000', '#00847b', '#840084', '#111111'];
+let mineField = [], mineShown = [], mineFlagged = [], mineFlags = 0;
+let mineState = 'new', mineStart = 0, mineElapsed = 0, mineOpen = 0, mineHit = -1;   /* new | playing | won | lost */
+function minesInit() {
+  mineField = Array(MINE_ROWS * MINE_COLS).fill(0);
+  mineShown = Array(MINE_ROWS * MINE_COLS).fill(false);
+  mineFlagged = Array(MINE_ROWS * MINE_COLS).fill(false);
+  mineFlags = 0; mineState = 'new'; mineStart = 0; mineElapsed = 0; mineOpen = 0; mineHit = -1;
+}
+minesInit();
+function mineLayout() {
+  const winW = 380, winH = 392;
+  const winX = Math.round((SCREEN_W - winW) / 2 - 62), winY = 40;
+  const gw = MINE_COLS * MINE_CELL + (MINE_COLS - 1) * MINE_GAP;
+  const gh = MINE_ROWS * MINE_CELL + (MINE_ROWS - 1) * MINE_GAP;
+  return { winX, winY, winW, winH, gx: winX + Math.round((winW - gw) / 2), gy: winY + 118, gw, gh };
+}
+function mineNeighbors(i) {
+  const r = Math.floor(i / MINE_COLS), c = i % MINE_COLS, out = [];
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    if (!dr && !dc) continue;
+    const rr = r + dr, cc = c + dc;
+    if (rr >= 0 && cc >= 0 && rr < MINE_ROWS && cc < MINE_COLS) out.push(rr * MINE_COLS + cc);
+  }
+  return out;
+}
+function minePlace(safe) {
+  const near = new Set([safe, ...mineNeighbors(safe)]);
+  const pool = [];
+  for (let i = 0; i < mineField.length; i++) if (!near.has(i)) pool.push(i);
+  for (let m = 0; m < MINE_COUNT && pool.length; m++) {
+    mineField[pool.splice(Math.floor(Math.random() * pool.length), 1)[0]] = -1;
+  }
+  for (let i = 0; i < mineField.length; i++) {
+    if (mineField[i] === -1) continue;
+    mineField[i] = mineNeighbors(i).filter((j) => mineField[j] === -1).length;
+  }
+}
+function mineReveal(i) {
+  const stack = [i];
+  while (stack.length) {
+    const cur = stack.pop();
+    if (mineShown[cur]) continue;
+    mineShown[cur] = true; mineOpen++;
+    if (mineField[cur] === 0) for (const n of mineNeighbors(cur)) if (!mineShown[n]) stack.push(n);
+  }
+}
+function mineClickCell(i, flag) {
+  if (mineState === 'lost' || mineState === 'won') return;
+  if (flag) {
+    if (mineShown[i]) return;
+    if (!mineFlagged[i]) {
+      if (mineFlags >= MINE_COUNT) { playSfx('errDing', 0.45, () => AudioKit.back()); return; }
+      mineFlagged[i] = true; mineFlags++; AudioKit.select();
+    } else { mineFlagged[i] = false; mineFlags--; AudioKit.click(); }
+    drawScreen(); return;
+  }
+  if (mineFlagged[i] || mineShown[i]) return;
+  if (mineState === 'new') { minePlace(i); mineState = 'playing'; mineStart = Date.now(); }
+  if (mineField[i] === -1) {
+    mineShown[i] = true; mineHit = i; mineState = 'lost';
+    mineElapsed = Math.floor((Date.now() - mineStart) / 1000);
+    for (let j = 0; j < mineField.length; j++) if (mineField[j] === -1) mineShown[j] = true;
+    playSfx('errDing', 0.7, () => AudioKit.back());
+    drawScreen(); return;
+  }
+  mineReveal(i);
+  if (mineOpen >= MINE_ROWS * MINE_COLS - MINE_COUNT) {
+    mineState = 'won';
+    mineElapsed = Math.floor((Date.now() - mineStart) / 1000);
+    playSfx('tttWin', 0.55, () => AudioKit.open());
+  } else { AudioKit.click(); }
+  drawScreen();
+}
+function mineCellRect(i) {
+  const L = mineLayout();
+  const r = Math.floor(i / MINE_COLS), c = i % MINE_COLS;
+  return { x: L.gx + c * (MINE_CELL + MINE_GAP), y: L.gy + r * (MINE_CELL + MINE_GAP), w: MINE_CELL, h: MINE_CELL };
+}
+function mineFaceRect() { const L = mineLayout(); return { x: L.winX + L.winW / 2 - 17, y: L.winY + 63, w: 34, h: 34 }; }
+function mineLcd(x, y, w, h, text) {
+  sctx.fillStyle = '#141010';
+  sctx.fillRect(x, y, w, h);
+  sctx.strokeStyle = '#aca899'; sctx.lineWidth = 2;
+  sctx.strokeRect(x, y, w, h);
+  sctx.fillStyle = '#e8472c';
+  sctx.font = '700 19px "Courier New", monospace';
+  sctx.textAlign = 'center';
+  sctx.fillText(text, x + w / 2, y + h - 8);
+  sctx.textAlign = 'left';
+}
+function drawMineGlyph(cx, cy, scale, hot) {
+  sctx.strokeStyle = hot ? '#1c1c1c' : '#1c1c1c';
+  sctx.lineWidth = 1.6 * scale;
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    sctx.beginPath();
+    sctx.moveTo(cx + Math.cos(a) * 3 * scale, cy + Math.sin(a) * 3 * scale);
+    sctx.lineTo(cx + Math.cos(a) * 9.5 * scale, cy + Math.sin(a) * 9.5 * scale);
+    sctx.stroke();
+  }
+  sctx.fillStyle = '#1c1c1c';
+  sctx.beginPath(); sctx.arc(cx, cy, 6.2 * scale, 0, Math.PI * 2); sctx.fill();
+  sctx.fillStyle = '#6f6f6f';
+  sctx.beginPath(); sctx.arc(cx - 2 * scale, cy - 2 * scale, 1.7 * scale, 0, Math.PI * 2); sctx.fill();
+}
+function drawFlagGlyph(cx, cy, scale) {
+  sctx.strokeStyle = '#111'; sctx.lineWidth = 1.4 * scale;
+  sctx.beginPath(); sctx.moveTo(cx, cy - 7 * scale); sctx.lineTo(cx, cy + 6 * scale); sctx.stroke();
+  sctx.fillStyle = '#d43a2a';
+  sctx.beginPath(); sctx.moveTo(cx, cy - 7 * scale); sctx.lineTo(cx + 7.5 * scale, cy - 4 * scale); sctx.lineTo(cx, cy - 1 * scale); sctx.closePath(); sctx.fill();
+  sctx.beginPath(); sctx.moveTo(cx - 5 * scale, cy + 6 * scale); sctx.lineTo(cx + 5 * scale, cy + 6 * scale); sctx.lineWidth = 2 * scale; sctx.stroke();
+}
+function drawFace(cx, cy, mode) {
+  sctx.fillStyle = '#ffd94a';
+  sctx.beginPath(); sctx.arc(cx, cy, 11.5, 0, Math.PI * 2); sctx.fill();
+  sctx.strokeStyle = '#7a5b10'; sctx.lineWidth = 1.6; sctx.stroke();
+  sctx.strokeStyle = '#3a2c05'; sctx.fillStyle = '#3a2c05'; sctx.lineWidth = 1.5; sctx.lineCap = 'round';
+  if (mode === 'lost') {
+    for (const s of [-1, 1]) {
+      sctx.beginPath();
+      sctx.moveTo(cx + s * 6.4 - 2.4, cy - 5.4); sctx.lineTo(cx + s * 6.4 + 2.4, cy - 0.6);
+      sctx.moveTo(cx + s * 6.4 + 2.4, cy - 5.4); sctx.lineTo(cx + s * 6.4 - 2.4, cy - 0.6);
+      sctx.stroke();
+    }
+    sctx.beginPath(); sctx.arc(cx, cy + 9.5, 4.6, Math.PI * 1.12, Math.PI * 1.88); sctx.stroke();
+  } else if (mode === 'won') {
+    sctx.fillStyle = '#1c1c1c';
+    sctx.fillRect(cx - 9, cy - 5.6, 7.2, 4.4); sctx.fillRect(cx + 1.8, cy - 5.6, 7.2, 4.4);
+    sctx.strokeRect(cx - 9, cy - 5.4, 18, 4.4);
+    sctx.beginPath(); sctx.arc(cx, cy + 1.6, 6.2, Math.PI * 0.12, Math.PI * 0.88); sctx.stroke();
+  } else {
+    sctx.beginPath(); sctx.arc(cx - 4.6, cy - 3, 1.35, 0, Math.PI * 2); sctx.fill();
+    sctx.beginPath(); sctx.arc(cx + 4.6, cy - 3, 1.35, 0, Math.PI * 2); sctx.fill();
+    sctx.beginPath(); sctx.arc(cx, cy + 1.8, 6.2, Math.PI * 0.16, Math.PI * 0.84); sctx.stroke();
+  }
+  sctx.lineCap = 'butt';
+}
+function drawMines() {
+  const L = mineLayout();
+  drawXpWindow(sctx, L.winX, L.winY, L.winW, L.winH, 'Minesweeper', ['Game', 'Help']);
+  /* recessed control panel */
+  const ix = L.winX + 16, iy = L.winY + 56, iw = L.winW - 32;
+  sctx.fillStyle = '#ece9d8';
+  sctx.fillRect(ix, iy, iw, 46);
+  sctx.strokeStyle = '#8a8574'; sctx.lineWidth = 2; sctx.strokeRect(ix + 1, iy + 1, iw - 2, 44);
+  const left = Math.max(0, MINE_COUNT - mineFlags);
+  mineLcd(ix + 8, iy + 7, 58, 28, String(left).padStart(3, '0'));
+  /* face button */
+  const fb = mineFaceRect();
+  const fg = sctx.createLinearGradient(0, fb.y, 0, fb.y + fb.h);
+  fg.addColorStop(0, '#fdfcf8'); fg.addColorStop(0.5, '#ece9d8'); fg.addColorStop(1, '#d2cfc0');
+  sctx.fillStyle = fg;
+  sctx.beginPath(); sctx.roundRect(fb.x, fb.y, fb.w, fb.h, 3); sctx.fill();
+  sctx.strokeStyle = '#aca899'; sctx.lineWidth = 1.4; sctx.stroke();
+  drawFace(fb.x + fb.w / 2, fb.y + fb.h / 2 - 1, mineState);
+  const tElapsed = mineState === 'playing' ? Math.min(999, Math.floor((Date.now() - mineStart) / 1000)) : mineElapsed;
+  mineLcd(ix + iw - 66, iy + 7, 58, 28, String(tElapsed).padStart(3, '0'));
+  /* sunken grid tray */
+  sctx.fillStyle = '#c8c4b2';
+  sctx.fillRect(L.gx - 4, L.gy - 4, L.gw + 8, L.gh + 8);
+  sctx.strokeStyle = '#8a8574'; sctx.strokeRect(L.gx - 3.5, L.gy - 3.5, L.gw + 7, L.gh + 7);
+  for (let i = 0; i < MINE_ROWS * MINE_COLS; i++) {
+    const r = Math.floor(i / MINE_COLS), c = i % MINE_COLS;
+    const x = L.gx + c * (MINE_CELL + MINE_GAP), y = L.gy + r * (MINE_CELL + MINE_GAP);
+    const shown = mineShown[i];
+    if (shown) {
+      sctx.fillStyle = (i === mineHit) ? '#e06a5a' : '#d6d2c0';
+      sctx.fillRect(x, y, MINE_CELL, MINE_CELL);
+      sctx.strokeStyle = '#b9b4a4'; sctx.lineWidth = 1; sctx.strokeRect(x + 0.5, y + 0.5, MINE_CELL - 1, MINE_CELL - 1);
+      if (mineField[i] === -1) { drawMineGlyph(x + MINE_CELL / 2, y + MINE_CELL / 2, 1.15, i === mineHit); }
+      else if (mineField[i] > 0) {
+        sctx.fillStyle = mineNumColors[mineField[i]];
+        sctx.font = '700 15px Tahoma, sans-serif';
+        sctx.textAlign = 'center';
+        sctx.fillText(String(mineField[i]), x + MINE_CELL / 2, y + MINE_CELL / 2 + 5.5);
+        sctx.textAlign = 'left';
+      }
+    } else {
+      const g = sctx.createLinearGradient(0, y, 0, y + MINE_CELL);
+      g.addColorStop(0, '#fdfcf8'); g.addColorStop(0.5, '#ece9d8'); g.addColorStop(1, '#cfccc0');
+      sctx.fillStyle = g;
+      sctx.beginPath(); sctx.roundRect(x, y, MINE_CELL, MINE_CELL, 2.5); sctx.fill();
+      sctx.strokeStyle = '#8a8574'; sctx.lineWidth = 1.3;
+      sctx.beginPath(); sctx.roundRect(x + 0.5, y + 0.5, MINE_CELL - 1, MINE_CELL - 1, 2.5); sctx.stroke();
+      sctx.strokeStyle = 'rgba(255,255,255,.85)';
+      sctx.beginPath(); sctx.moveTo(x + 2, y + MINE_CELL - 2); sctx.lineTo(x + 2, y + 2); sctx.lineTo(x + MINE_CELL - 2, y + 2); sctx.stroke();
+      if (mineFlagged[i]) drawFlagGlyph(x + MINE_CELL / 2, y + MINE_CELL / 2, 1.35);
+    }
+  }
+  const status = mineState === 'won' ? 'Cleared. All ten mines accounted for.'
+    : mineState === 'lost' ? 'Boom. That was a mine.'
+    : mineState === 'playing' ? 'Left-click digs · right-click plants a flag'
+    : 'Click anywhere on the field to begin';
+  sctx.fillStyle = '#6d6d54'; sctx.font = '400 11px Tahoma, sans-serif';
+  sctx.textAlign = 'center';
+  sctx.fillText(status, L.winX + L.winW / 2, L.winY + L.winH - 14);
+  sctx.textAlign = 'left';
+}
+window.setInterval(() => { if (screenMode === 'mines' && mineState === 'playing') drawScreen(); }, 1000);
+
+/* ── system properties: the machine's ID card, straight from the POST ── */
+function sysLayout() {
+  const winW = 480, winH = 356;
+  return { winX: Math.round((SCREEN_W - winW) / 2 - 62), winY: 54, winW, winH };
+}
+const SYS_TABS = ['General', 'Computer Name', 'Advanced'];
+function sysOkRect() { const L = sysLayout(); return { x: L.winX + L.winW / 2 - 78, y: L.winY + L.winH - 38, w: 74, h: 23 }; }
+function sysCancelRect() { const L = sysLayout(); return { x: L.winX + L.winW / 2 + 4, y: L.winY + L.winH - 38, w: 74, h: 23 }; }
+function sysCloseRect() { const L = sysLayout(); return { x: L.winX + L.winW - 26, y: L.winY + 5, w: 17, h: 17 }; }
+function drawSysProps() {
+  const L = sysLayout();
+  drawXpWindow(sctx, L.winX, L.winY, L.winW, L.winH, 'System Properties', null);
+  /* tab strip */
+  let tx = L.winX + 10;
+  const ty = L.winY + 34, th = 20;
+  SYS_TABS.forEach((tab, i) => {
+    const tw = tab.length * 6.6 + 22;
+    const active = i === 0;
+    sctx.fillStyle = active ? '#f4f2e8' : '#e4e2d4';
+    sctx.beginPath(); sctx.roundRect(tx, ty, tw, th, [4, 4, 0, 0]); sctx.fill();
+    sctx.strokeStyle = '#aca899'; sctx.lineWidth = 1; sctx.stroke();
+    sctx.fillStyle = '#1e1e14'; sctx.font = '400 10.5px Tahoma, sans-serif';
+    sctx.fillText(tab, tx + 11, ty + 14);
+    tx += tw - 2;
+  });
+  sctx.fillStyle = '#f4f2e8';
+  sctx.fillRect(L.winX + 2, ty + th - 1, L.winW - 4, L.winH - (ty + th) - 36);
+  /* little CRT glyph + ZYBIOS block, echoing the POST screen */
+  const ix = L.winX + 26, y0 = ty + th + 20;
+  sctx.fillStyle = '#003c74'; sctx.font = '700 21px Tahoma, sans-serif';
+  sctx.fillText('ZY Showcase(tm) ZX 113', ix + 92, y0);
+  sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif';
+  sctx.fillText('ZY Showcase Special UC131S', ix + 92, y0 + 18);
+  /* CRT drawn by hand */
+  sctx.fillStyle = '#2a2d31';
+  sctx.beginPath(); sctx.roundRect(ix, y0 - 22, 62, 46, 4); sctx.fill();
+  sctx.fillStyle = '#0d2b12';
+  sctx.beginPath(); sctx.roundRect(ix + 6, y0 - 16, 50, 32, 2); sctx.fill();
+  sctx.fillStyle = '#37d67a'; sctx.font = '700 10px "Courier New", monospace';
+  sctx.fillText('16384K', ix + 12, y0 + 1);
+  sctx.fillText('OK', ix + 16, y0 + 13);
+  sctx.fillStyle = '#2a2d31';
+  sctx.fillRect(ix + 20, y0 + 24, 22, 5);
+  sctx.fillRect(ix + 12, y0 + 29, 38, 3);
+  const div = (y) => { sctx.strokeStyle = '#c8c4b2'; sctx.lineWidth = 1; sctx.beginPath(); sctx.moveTo(ix, y); sctx.lineTo(L.winX + L.winW - 26, y); sctx.stroke(); };
+  div(y0 + 52);
+  sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
+  sctx.fillText('ZYBIOS (C) 2026 Yasser Inc.', ix, y0 + 74);
+  sctx.fillStyle = '#1e1e14'; sctx.font = '400 11px Tahoma, sans-serif';
+  sctx.fillText('Registered to:', ix, y0 + 96);
+  sctx.fillText('Zeyad Yasser', ix + 96, y0 + 96);
+  sctx.fillText('Product ID:', ix, y0 + 114);
+  sctx.fillText('ZY-2026-1228-XP', ix + 96, y0 + 114);
+  div(y0 + 128);
+  sctx.fillText('Physical memory available to Windows:', ix, y0 + 150);
+  sctx.fillText('16,384K OK', ix + 258, y0 + 150);
+  sctx.fillText('Display:', ix, y0 + 168);
+  sctx.fillText('1024 x 600 · 32-bit color', ix + 258, y0 + 168);
+  div(y0 + 182);
+  sctx.fillStyle = '#6d6d54'; sctx.font = '400 10.5px Tahoma, sans-serif';
+  sctx.fillText('This machine ran a full power-on self test before you arrived.', ix, y0 + 202);
+  sctx.font = '400 10px Tahoma, sans-serif';
+  sctx.fillText('Copyright (c) 2026 Yasser Inc. All rights reserved. POST clean: 0 errors, 0 warnings.', ix, y0 + 218);
+  /* OK / Cancel */
+  const btn = (r, label, primary) => {
+    const g = sctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+    g.addColorStop(0, '#fdfcf8'); g.addColorStop(0.5, '#ece9d8'); g.addColorStop(1, '#d2cfc0');
+    sctx.fillStyle = g;
+    sctx.beginPath(); sctx.roundRect(r.x, r.y, r.w, r.h, 3); sctx.fill();
+    sctx.strokeStyle = primary ? '#0054e3' : '#7a7666'; sctx.lineWidth = 1.4; sctx.stroke();
+    sctx.fillStyle = '#1e1e14'; sctx.font = '400 11.5px Tahoma, sans-serif';
+    sctx.textAlign = 'center';
+    sctx.fillText(label, r.x + r.w / 2, r.y + 16);
+    sctx.textAlign = 'left';
+  };
+  btn(sysOkRect(), 'OK', true);
+  btn(sysCancelRect(), 'Cancel', false);
+}
+
 function drawScreen() {
   const W = SCREEN_W, H = SCREEN_H;
   drawWallpaper(W, H);
@@ -1135,7 +1455,9 @@ function drawScreen() {
   /* icons, left column */
   ICONS.forEach(({ y, label, glyph }) => drawDeskIcon(18, y, label, glyph));
 
-  if (screenMode === 'notepad' || screenMode === 'start' || screenMode === 'ttt') {
+  if (screenMode === 'mines') drawMines();
+  else if (screenMode === 'sysprops') drawSysProps();
+  else if (screenMode === 'notepad' || screenMode === 'start' || screenMode === 'ttt') {
     const page = PAGES[screenPage];
     if (screenMode === 'ttt') drawTtt();
     if (screenMode === 'notepad') {
@@ -1145,25 +1467,34 @@ function drawScreen() {
       let y = winY + 76;
 
       if (page === 'ABOUT') {
+        /* ═══════════════════════════════════════════════════
+           ABOUT ME — structure is final, copy is a placeholder.
+           Zeyad dictates the final words; swap the strings in
+           ABOUT_SECTIONS and the draw loop below. One line per
+           section, keep keys short. Same copy lands in the 3D
+           panel (PANELS.about) further up this file.
+           ═══════════════════════════════════════════════════ */
+        const ABOUT_SECTIONS = [
+          ['WHO',        'Zeyad — student engineer · Meraki Studios'],
+          ['WHAT',       'software & embedded systems — machines that make life easier to understand'],
+          ['EXPERIENCE', 'NASA Space Apps · CORTEX (neuro-imaging ML) · ToDo CRUD API shipped'],
+          ['BUILDING',   'CORTEX — neuro-imaging ML, brain tumors'],
+          ['BENCH',      'breadboard SAP-1 · robot arm, one servo at a time'],
+          ['INTO',       'physics · electronics · space · medicine'],
+          ['HOW',        'developer by logic · creator by instinct'],
+          ['STATUS',     'open to interesting problems — write me'],
+        ];
         sctx.fillStyle = '#003c74'; sctx.font = '700 28px Tahoma, sans-serif';
         sctx.fillText('ZEYAD YASSER', tx, y);
         sctx.fillStyle = '#1f7a1f'; sctx.font = '400 12.5px Tahoma, sans-serif';
         sctx.fillText('software & embedded systems — machines that make life easier to understand', tx, y + 21);
         sctx.strokeStyle = '#c8c8c0'; sctx.lineWidth = 1.5;
         sctx.beginPath(); sctx.moveTo(tx, y + 36); sctx.lineTo(winX + winW - 22, y + 36); sctx.stroke();
-        const rows = [
-          ['WHO',      'Zeyad — student engineer · Meraki Studios'],
-          ['BUILDING', 'CORTEX — neuro-imaging ML, brain tumors'],
-          ['BENCH',    'breadboard SAP-1 · robot arm, one servo at a time'],
-          ['INTO',     'physics · electronics · space · medicine'],
-          ['HOW',      'developer by logic · creator by instinct'],
-          ['STATUS',   'open to interesting problems — write me'],
-        ];
-        let ry = y + 66;
-        rows.forEach(([k, v]) => {
-          sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif'; sctx.fillText(k, tx, ry);
-          sctx.fillStyle = '#1e1e14'; sctx.font = '400 13px Tahoma, sans-serif'; sctx.fillText(v, tx + 96, ry);
-          ry += 34;
+        let ry = y + 62;
+        ABOUT_SECTIONS.forEach(([k, v]) => {
+          sctx.fillStyle = '#003c74'; sctx.font = '700 10.5px Tahoma, sans-serif'; sctx.fillText(k, tx, ry);
+          sctx.fillStyle = '#1e1e14'; sctx.font = '400 12.5px Tahoma, sans-serif'; sctx.fillText(v, tx + 102, ry);
+          ry += 27;
         });
       } else if (page === 'WORK') {
         sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
@@ -2797,6 +3128,7 @@ canvas.addEventListener('pointerup', (e) => {
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('pointerleave', () => { pointerClient.inside = false; LOOK.id = null; canvas.classList.remove('dragging'); });
 
+canvas.addEventListener('contextmenu', (e) => { if (monitorActive) e.preventDefault(); });
 canvas.addEventListener('pointermove', (e) => {
   if (!monitorActive) return;
   const p = screenPoint(e);
@@ -2840,6 +3172,17 @@ function monitorHitTest(px, py) {
     }
     return null;
   }
+  if (screenMode === 'mines') {
+    if (inRect({ x: mineLayout().winX + mineLayout().winW - 26, y: mineLayout().winY + 5, w: 17, h: 17 })) return 'close';
+    if (inRect(mineFaceRect())) return 'mines:face';
+    for (let i = 0; i < MINE_ROWS * MINE_COLS; i++) if (inRect(mineCellRect(i))) return 'mines:cell:' + i;
+    return null;
+  }
+  if (screenMode === 'sysprops') {
+    if (inRect(sysCloseRect())) return 'close';
+    if (inRect(sysOkRect()) || inRect(sysCancelRect())) return 'sys:ok';
+    return null;
+  }
   if (screenMode === 'start') {
     for (let i = 0; i < START_ITEMS.length; i++) if (inRect(menuItemRect(i))) return 'app:' + START_ITEMS[i].page;
     if (inRect(MENU_FOOTER)) return 'turnoff';
@@ -2857,6 +3200,8 @@ function screenPoint(e) {
 }
 function openNotepad(page) {
   if (page === 'TTT') { screenMode = 'ttt'; AudioKit.open(); drawScreen(); return; }
+  if (page === 'MINES') { screenMode = 'mines'; AudioKit.open(); drawScreen(); return; }
+  if (page === 'SYS') { screenMode = 'sysprops'; AudioKit.open(); drawScreen(); return; }
   screenPage = PAGES.indexOf(page);
   screenMode = 'notepad';
   AudioKit.open();
@@ -2873,6 +3218,13 @@ function monitorClick(e) {
   if (act === 'turnoff') { exitMonitorMode(); return; }
   if (act.startsWith('app:')) { openNotepad(act.slice(4)); return; }
   if (act.startsWith('icon:')) { openNotepad(act.slice(5)); return; }
+  if (act.startsWith('mines:')) {
+    if (act === 'mines:face') { minesInit(); AudioKit.select(); drawScreen(); return; }
+    const m = /^mines:cell:(\d+)$/.exec(act);
+    if (m) mineClickCell(+m[1], e.button === 2);
+    return;
+  }
+  if (act === 'sys:ok') { screenMode = 'desktop'; AudioKit.back(); drawScreen(); return; }
   if (act.startsWith('ttt:')) {
     const key = act.slice(4);
     if (key === 'again') { AudioKit.select(); tttReset(); return; }
@@ -2908,6 +3260,7 @@ function exitMonitorMode() {
   if (!monitorActive) return;
   monitorActive = false;
   AudioKit.pcOff();
+  playSfx('door', 0.4, () => AudioKit.close());
   document.body.classList.remove('monitor-open');
   screenMode = 'desktop';
   drawScreen();
@@ -3204,14 +3557,15 @@ let roomEntered = false;
 function enterRoom() {
   if (roomEntered) return;
   roomEntered = true;
-  playBoot();
+  playSfx('pcOn', 0.7, () => AudioKit.pcOn());
+  playSfx('boot', 0.62, () => AudioKit.enter());
   AudioKit.unlock();
   startOverlay.classList.add('hidden');
   document.body.classList.add('room-entered');
   refreshLockHint();
   window.setTimeout(() => { if (hint) hint.classList.add('gone'); }, 9000);
 }
-/* the inline CMD boot script calls this once the room is ready */
+/* the inline BIOS boot script calls this when the room is ready */
 window.__enterRoom = enterRoom;
 
 soundToggle.addEventListener('click', () => {
@@ -3336,7 +3690,7 @@ function onResize() {
 window.addEventListener('resize', onResize);
 animate();
 
-/* signal readiness to the CMD boot overlay (two frames in) */
+/* signal readiness to the BIOS boot overlay (two frames in) */
 requestAnimationFrame(() => requestAnimationFrame(() => {
   window.__roomReady = true;
 }));
