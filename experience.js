@@ -23,8 +23,6 @@ const tooltip       = document.getElementById('tooltip');
 const hint          = document.getElementById('hudHint');
 const lockHint      = document.getElementById('lockHint');
 const startOverlay  = document.getElementById('startOverlay');
-const enterBtn      = document.getElementById('enterBtn');
-const enterLabel    = document.getElementById('enterLabel');
 const startFallback = document.getElementById('startFallback');
 const panel         = document.getElementById('panel');
 const panelBackdrop = document.getElementById('panelBackdrop');
@@ -255,36 +253,6 @@ const AudioKit = (() => {
     close:   () => { tone(587, 0.26, 'sine', 0.034, 392); noise(0.28, { freq: 1200, freqEnd: 260, gain: 0.028 }); },
     back:    () => tone(523, 0.09, 'triangle', 0.028, 587),
     enter:   () => { [261.6, 329.6, 392, 523.25].forEach((f, i) => tone(f, 0.5, 'sine', 0.034, undefined, i * 0.075)); noise(0.7, { freq: 170, freqEnd: 850, type: 'lowpass', gain: 0.025, delay: 0.06 }); },
-    /* a nod to the Windows 95 startup chime — two opening notes, a swelling C-major pad, a high shimmer */
-    boot() {
-      const c = ensure(); if (!c) return;
-      const t0 = c.currentTime + 0.06;
-      tone(392.0, 0.32, 'triangle', 0.085, undefined, 0.0);   /* G4 */
-      tone(523.25, 0.46, 'triangle', 0.085, undefined, 0.17);  /* C5 */
-      const pad = (freq, delay, dur, gain) => {
-        [-6, 5].forEach(det => {
-          const o = c.createOscillator(); o.type = 'sawtooth';
-          o.frequency.value = freq; o.detune.value = det;
-          const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.8;
-          lp.frequency.setValueAtTime(420, t0 + delay);
-          lp.frequency.exponentialRampToValueAtTime(2100, t0 + delay + 0.5);
-          lp.frequency.exponentialRampToValueAtTime(640, t0 + delay + dur);
-          const g = c.createGain();
-          g.gain.setValueAtTime(0.0001, t0 + delay);
-          g.gain.linearRampToValueAtTime(gain, t0 + delay + 0.38);
-          g.gain.setValueAtTime(gain, t0 + delay + dur - 0.7);
-          g.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur);
-          o.connect(lp); lp.connect(g); g.connect(master);
-          o.start(t0 + delay); o.stop(t0 + delay + dur + 0.05);
-        });
-      };
-      pad(261.63, 0.34, 2.9, 0.026);   /* C4 */
-      pad(329.63, 0.34, 2.9, 0.026);   /* E4 */
-      pad(392.0, 0.34, 2.9, 0.024);    /* G4 */
-      pad(523.25, 0.44, 2.75, 0.018);  /* C5 */
-      tone(1046.5, 1.5, 'sine', 0.012, undefined, 0.52);
-      noise(0.6, { freq: 5200, type: 'highpass', gain: 0.005, delay: 0.42 });
-    },
     lock:    () => { noise(0.028, { freq: 1500, type: 'bandpass', Q: 2.4, gain: 0.02 }); tone(178, 0.09, 'sine', 0.03); },
     unlockMouse: () => { noise(0.024, { freq: 900, type: 'bandpass', Q: 2.2, gain: 0.016 }); tone(132, 0.07, 'sine', 0.024); },
     pcOn:   () => { tone(196, 0.24, 'sine', 0.05, 392); tone(523, 0.42, 'sine', 0.028, undefined, 0.16); noise(0.45, { freq: 280, freqEnd: 2600, gain: 0.022, delay: 0.08 }); },
@@ -299,21 +267,33 @@ const AudioKit = (() => {
   };
 })();
 
-/* Windows 95 startup sound as the page opens. Browsers hold audio until the
-   first gesture, so try immediately and fall back to the first interaction. */
+/* The original Windows 95 startup sound (Brian Eno's "The Microsoft Sound",
+   mssound.wav, shipped in the Win95 CD and in the all-windows-sounds mirror).
+   Browsers hold audio until a gesture; the CMD boot script auto-calls
+   __enterRoom() when the scene is ready, which calls playBoot(). If the
+   browser refuses (no gesture yet), we retry on the first input. */
 let bootPending = true;
-function playBoot() { if (!bootPending) return; bootPending = false; AudioKit.boot(); }
-if (document.readyState === 'complete') playBoot();
-window.addEventListener('load', playBoot);
-window.addEventListener('pointerdown', playBoot, { once: true });
-window.addEventListener('keydown', playBoot, { once: true });
+function playBoot() {
+  if (!bootPending) return;
+  bootPending = false;
+  try {
+    const a = new Audio('assets/win95-startup.wav');
+    a.preload = 'auto';
+    a.volume = 0.9;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { bootPending = true; });
+  } catch { bootPending = true; }
+}
+window.addEventListener('pointerdown', playBoot, { once: false });
+window.addEventListener('keydown', playBoot, { once: false });
 
 /* ════════════ 3 · Renderer / scene / camera ════════════ */
 let renderer = null;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 } catch (err) {
-  enterBtn.style.display = 'none';
+  /* the inline CMD boot script notices __roomReady never flips and shows
+     the fallback box with the captured error message */
   startFallback.hidden = false;
   throw err;
 }
@@ -358,18 +338,18 @@ const lampLight = new THREE.PointLight(0xffc98f, 13, 6.5, 2);
 const fillLight = new THREE.DirectionalLight(0xffe2c0, 0.32);
 fillLight.position.set(-3, 4.2, 5.5);
 scene.add(fillLight);
-lampLight.position.set(1.76, 1.62, -4.05);
+lampLight.position.set(4.51, 1.62, -4.05);
 lampLight.castShadow = true;
 lampLight.shadow.mapSize.set(512, 512);
 lampLight.shadow.bias = -0.002;
 scene.add(lampLight);
 
 const monitorLight = new THREE.PointLight(0x8fe0b6, 5.5, 4, 2);
-monitorLight.position.set(0, 1.5, -3.85);
+monitorLight.position.set(2.75, 1.5, -3.85);
 scene.add(monitorLight);
 
 const neonLight = new THREE.PointLight(0xffc27a, 7, 5.5, 2);
-neonLight.position.set(-4.75, 3.2, -0.9);
+neonLight.position.set(-3.0, 3.2, -3.55);
 scene.add(neonLight);
 
 /* ════════════ 4 · Canvas-texture factory ════════════ */
@@ -474,7 +454,7 @@ const rugTex = makeTex(512, 512, (ctx) => {
 });
 const rug = new THREE.Mesh(new THREE.CircleGeometry(1.45, 48), std({ map: rugTex, roughness: 1 }));
 rug.rotation.x = -Math.PI / 2;
-rug.position.set(0, 0.006, -1.5);
+rug.position.set(2.6, 0.006, -1.6);
 rug.receiveShadow = true;
 scene.add(rug);
 
@@ -689,14 +669,17 @@ deskTex.wrapS = deskTex.wrapT = THREE.RepeatWrapping;
 deskTex.repeat.set(2, 1);
 const deskMat = std({ map: deskTex, roughness: 0.6, color: 0xb8a88e });
 const deskTopY = 0.845;
-box(4.8, 0.09, 1.2, deskMat, 0, 0.8, -4.2);
-box(0.09, 0.75, 1.14, deskMat, -2.25, 0.375, -4.2);
-box(0.09, 0.75, 1.14, deskMat,  2.25, 0.375, -4.2);
-box(4.5, 0.42, 0.05, std({ color: 0x272019, roughness: 0.8 }), 0, 0.45, -4.74);
+const deskGroup = new THREE.Group();
+deskGroup.position.set(2.75, 0, 0);   /* the desk zone moved right to give the back wall to the bench */
+scene.add(deskGroup);
+box(4.8, 0.09, 1.2, deskMat, 0, 0.8, -4.2, deskGroup);
+box(0.09, 0.75, 1.14, deskMat, -2.25, 0.375, -4.2, deskGroup);
+box(0.09, 0.75, 1.14, deskMat, 2.25, 0.375, -4.2, deskGroup);
+box(4.5, 0.42, 0.05, std({ color: 0x272019, roughness: 0.8 }), 0, 0.45, -4.74, deskGroup);
 
 const monGroup = new THREE.Group();
 monGroup.position.set(0, 0, -4.3);
-scene.add(monGroup);
+deskGroup.add(monGroup);
 const monPlastic = std({ color: 0x181d21, roughness: 0.4, metalness: 0.25 });
 box(0.56, 0.03, 0.3, monPlastic, 0, deskTopY + 0.015, 0, monGroup);
 box(0.1, 0.3, 0.06, monPlastic, 0, deskTopY + 0.16, -0.05, monGroup);
@@ -947,7 +930,7 @@ const matTex = makeTex(512, 320, (ctx, w, h) => {
   for (let i = 0; i < 90; i++) { const y = Math.random() * h; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
   ctx.strokeStyle = '#2e2a24'; ctx.lineWidth = 3; ctx.strokeRect(8, 8, w - 16, h - 16);
 });
-const deskMat2 = plane(1.62, 0.72, std({ map: matTex, roughness: 0.85 }), 0.08, deskTopY + 0.002, -3.86);
+const deskMat2 = plane(1.62, 0.72, std({ map: matTex, roughness: 0.85 }), 0.08, deskTopY + 0.002, -3.86, deskGroup);
 deskMat2.rotation.x = -Math.PI / 2;
 
 const keyTex = makeTex(512, 160, (ctx, w, h) => {
@@ -962,65 +945,65 @@ const keyTex = makeTex(512, 160, (ctx, w, h) => {
     ctx.beginPath(); ctx.roundRect(x, y, r === 3 && c > 3 && c < 11 ? kw + 60 : kw, kh * 0.45, 4); ctx.fill();
   }
 });
-const keyboard = box(1.04, 0.033, 0.35, std({ map: keyTex, roughness: 0.6 }), -0.18, deskTopY + 0.018, -3.88);
+const keyboard = box(1.04, 0.033, 0.35, std({ map: keyTex, roughness: 0.6 }), -0.18, deskTopY + 0.018, -3.88, deskGroup);
 keyboard.rotation.y = -0.028;
 const mouse = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 14), std({ color: 0x171614, roughness: 0.4 }));
-mouse.scale.set(1, 0.55, 1.45); mouse.position.set(0.66, deskTopY + 0.027, -3.86); mouse.castShadow = true; scene.add(mouse);
+mouse.scale.set(1, 0.55, 1.45); mouse.position.set(0.66, deskTopY + 0.027, -3.86); mouse.castShadow = true; deskGroup.add(mouse);
 /* keyboard + mouse leads, swept to the back edge */
 const lead1 = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
   new THREE.Vector3(-0.64, deskTopY + 0.01, -4.0),
   new THREE.Vector3(-0.5, deskTopY + 0.008, -4.35),
   new THREE.Vector3(-0.28, deskTopY + 0.008, -4.66),
 ]), 16, 0.006, 6), std({ color: 0x111111, roughness: 0.6 }));
-scene.add(lead1);
+deskGroup.add(lead1);
 const lead2 = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
   new THREE.Vector3(0.66, deskTopY + 0.012, -3.92),
   new THREE.Vector3(0.78, deskTopY + 0.008, -4.3),
   new THREE.Vector3(0.6, deskTopY + 0.008, -4.66),
 ]), 16, 0.005, 6), std({ color: 0x0d0d0d, roughness: 0.6 }));
-scene.add(lead2);
+deskGroup.add(lead2);
 /* monitor cable: drops behind the stand and out the back */
 const monCable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
   new THREE.Vector3(0.1, 1.18, -4.36),
   new THREE.Vector3(0.24, deskTopY + 0.02, -4.55),
   new THREE.Vector3(0.42, deskTopY + 0.008, -4.78),
 ]), 18, 0.009, 6), std({ color: 0x0f1214, roughness: 0.55 }));
-scene.add(monCable);
+deskGroup.add(monCable);
 /* small desk organizer tray, right of the monitor */
-const tray = box(0.3, 0.035, 0.2, std({ color: 0x33302b, roughness: 0.7 }), -1.78, deskTopY + 0.018, -4.05);
-box(0.26, 0.028, 0.02, std({ color: 0x2a2723, roughness: 0.7 }), -1.78, deskTopY + 0.045, -4.14);
-box(0.26, 0.028, 0.02, std({ color: 0x2a2723, roughness: 0.7 }), -1.78, deskTopY + 0.045, -3.97);
+const tray = box(0.3, 0.035, 0.2, std({ color: 0x33302b, roughness: 0.7 }), -1.78, deskTopY + 0.018, -4.05, deskGroup);
+box(0.26, 0.028, 0.02, std({ color: 0x2a2723, roughness: 0.7 }), -1.78, deskTopY + 0.045, -4.14, deskGroup);
+box(0.26, 0.028, 0.02, std({ color: 0x2a2723, roughness: 0.7 }), -1.78, deskTopY + 0.045, -3.97, deskGroup);
 
 const mugMat = std({ color: 0xd9d0bf, roughness: 0.5 });
 const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.15, 22), mugMat);
-mug.position.set(-1.18, deskTopY + 0.075, -4.25); mug.castShadow = true; scene.add(mug);
+mug.position.set(-1.18, deskTopY + 0.075, -4.25); mug.castShadow = true; deskGroup.add(mug);
 const mugCoffee = new THREE.Mesh(new THREE.CircleGeometry(0.062, 22), std({ color: 0x1a100a, roughness: 0.3 }));
-mugCoffee.rotation.x = -Math.PI / 2; mugCoffee.position.set(-1.18, deskTopY + 0.151, -4.25); scene.add(mugCoffee);
+mugCoffee.rotation.x = -Math.PI / 2; mugCoffee.position.set(-1.18, deskTopY + 0.151, -4.25); deskGroup.add(mugCoffee);
 const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.011, 8, 18), mugMat);
-mugHandle.position.set(-1.095, deskTopY + 0.08, -4.25); scene.add(mugHandle);
+mugHandle.position.set(-1.095, deskTopY + 0.08, -4.25); deskGroup.add(mugHandle);
 
 const lampMat = std({ color: 0x27312c, roughness: 0.35, metalness: 0.55 });
 const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.035, 22), lampMat);
-lampBase.position.set(2.0, deskTopY + 0.018, -4.3); lampBase.castShadow = true; scene.add(lampBase);
+lampBase.position.set(2.0, deskTopY + 0.018, -4.3); lampBase.castShadow = true; deskGroup.add(lampBase);
 const pA = new THREE.Vector3(2.0, deskTopY + 0.035, -4.3);
 const pB = new THREE.Vector3(2.13, 1.32, -4.3);
 const pC = new THREE.Vector3(1.78, 1.55, -4.12);
-cylBetween(pA, pB, 0.021, lampMat);
-cylBetween(pB, pC, 0.018, lampMat);
+cylBetween(pA, pB, 0.021, lampMat, deskGroup);
+cylBetween(pB, pC, 0.018, lampMat, deskGroup);
 const joint = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), lampMat);
-joint.position.copy(pB); scene.add(joint);
+joint.position.copy(pB); deskGroup.add(joint);
 const shade = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.2, 24, 1, true), std({ color: 0x27312c, roughness: 0.3, metalness: 0.6, side: THREE.DoubleSide }));
-shade.position.copy(pC); shade.rotation.z = 0.85; shade.rotation.x = -0.28; scene.add(shade);
+shade.position.copy(pC); shade.rotation.z = 0.85; shade.rotation.x = -0.28; deskGroup.add(shade);
 const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 2.4 }));
-bulb.position.set(1.73, 1.47, -4.1); scene.add(bulb);
+bulb.position.set(1.73, 1.47, -4.1); deskGroup.add(bulb);
 
-const notebook = box(0.52, 0.028, 0.36, std({ color: 0x31413a, roughness: 0.7 }), 1.08, deskTopY + 0.015, -4.35);
+const notebook = box(0.52, 0.028, 0.36, std({ color: 0x31413a, roughness: 0.7 }), 1.08, deskTopY + 0.015, -4.35, deskGroup);
 notebook.rotation.y = -0.22;
 const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.24, 8), std({ color: 0xc7b98a, roughness: 0.35, metalness: 0.6 }));
-pen.rotation.z = Math.PI / 2; pen.rotation.y = 0.5; pen.position.set(1.05, deskTopY + 0.035, -4.28); scene.add(pen);
+pen.rotation.z = Math.PI / 2; pen.rotation.y = 0.5; pen.position.set(1.05, deskTopY + 0.035, -4.28); deskGroup.add(pen);
 
 const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.3, 18), std({ color: 0x473029, roughness: 0.8 }));
-pot.position.set(-3.2, 0.15, -4.25); pot.castShadow = true; scene.add(pot);
+pot.position.set(-3.2, 0.15, -4.25); pot.castShadow = true; deskGroup.add(pot);
 const leafMat = std({ color: 0x2f5240, roughness: 0.75 });
 for (let i = 0; i < 8; i++) {
   const h = 0.55 + Math.random() * 0.5;
@@ -1029,7 +1012,7 @@ for (let i = 0; i < 8; i++) {
   leaf.position.set(-3.2 + Math.cos(ang) * 0.07, 0.28 + h / 2, -4.25 + Math.sin(ang) * 0.07);
   leaf.rotation.set(Math.sin(ang) * 0.34, 0, Math.cos(ang) * 0.34);
   leaf.castShadow = true;
-  scene.add(leaf);
+  deskGroup.add(leaf);
 }
 
 /* ════════════ 7b · More furniture ════════════ */
@@ -1038,7 +1021,7 @@ for (let i = 0; i < 8; i++) {
 const chairGroup = new THREE.Group();
 chairGroup.position.set(0.48, 0, -2.72);
 chairGroup.rotation.y = -0.18;
-scene.add(chairGroup);
+deskGroup.add(chairGroup);
 const chairMat = std({ color: 0x20242a, roughness: 0.65 });
 const chairTrim = std({ color: 0x3a3f47, roughness: 0.4, metalness: 0.5 });
 const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.055, 14), chairTrim);
@@ -1419,7 +1402,7 @@ neon.rotation.y = Math.PI / 2;
 
 /* ════════════ 10 · Letter envelope (interactable: contact) ════════════ */
 const envGroup = new THREE.Group();
-envGroup.position.set(-1.62, deskTopY + 0.012, -3.78);
+envGroup.position.set(1.13, deskTopY + 0.012, -3.78);
 envGroup.rotation.y = 0.42;
 scene.add(envGroup);
 const envelope = box(0.46, 0.022, 0.31, std({ color: 0xe6dcc6, roughness: 0.85 }), 0, 0, 0, envGroup);
@@ -1441,18 +1424,18 @@ const monGlow = plane(1.66, 1.0, new THREE.MeshBasicMaterial({ color: 0x86e0b3, 
 interactables.push({ id: 'about', meshes: [screenBody, screenPlane], highlight: monGlow.material });
 
 /* ════════════ 10b · The workbench — Arduino hand + SAP-1 ════════════ */
-const BENCH_POS = { x: -4.35, z: 0.55 };   /* more centred along the left wall */
+const BENCH_POS = { x: -3.02, z: -4.14 };  /* the far back wall, facing the entrance */
 const benchGroup = new THREE.Group();
 benchGroup.position.set(BENCH_POS.x, 0, BENCH_POS.z);
-benchGroup.rotation.y = Math.PI / 2;
+benchGroup.rotation.y = 0;   /* faces into the room, entrance-first */
 scene.add(benchGroup);
 
 const benchTopY = 0.905;
 const woodMat = std({ color: 0x3a2f24, roughness: 0.7 });
-box(3.3, 0.1, 1.12, woodMat, 0, 0.85, 0, benchGroup);
-box(0.09, 0.8, 1.04, woodMat, -1.55, 0.4, 0, benchGroup);
-box(0.09, 0.8, 1.04, woodMat, 1.55, 0.4, 0, benchGroup);
-box(3.1, 0.07, 0.95, std({ color: 0x2c241c, roughness: 0.8 }), 0, 0.3, 0, benchGroup);
+box(3.95, 0.12, 1.14, woodMat, 0, 0.84, 0, benchGroup);
+box(0.1, 0.8, 1.06, woodMat, -1.9, 0.39, 0, benchGroup);
+box(0.1, 0.8, 1.06, woodMat, 1.9, 0.39, 0, benchGroup);
+box(3.75, 0.07, 0.98, std({ color: 0x2c241c, roughness: 0.8 }), 0, 0.3, 0, benchGroup);
 /* pegboard backing mounted on the wall behind the bench */
 const pegTex = makeTex(1024, 448, (ctx, w, h) => {
   ctx.fillStyle = '#201a14'; ctx.fillRect(0, 0, w, h);
@@ -1493,26 +1476,25 @@ const pegTex = makeTex(1024, 448, (ctx, w, h) => {
   ctx.beginPath(); ctx.arc(900, 330, 44, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#201a14'; ctx.beginPath(); ctx.arc(900, 330, 22, 0, Math.PI * 2); ctx.fill();
 });
-const peg = plane(3.1, 1.38, std({ map: pegTex, roughness: 0.92 }), -5.46, 1.86, BENCH_POS.z);
-peg.rotation.y = Math.PI / 2;
+const peg = plane(3.62, 1.02, std({ map: pegTex, roughness: 0.92 }), BENCH_POS.x, 1.74, -4.74);
 
 /* ── Arduino Uno ── */
 /* electronics tray — open box the Uno and breadboard live in */
 const trayMat = std({ color: 0x2f3338, roughness: 0.55 });
-box(0.52, 0.02, 0.42, trayMat, 0.42, benchTopY + 0.01, -0.05, benchGroup);
-box(0.52, 0.045, 0.02, trayMat, 0.42, benchTopY + 0.032, -0.255, benchGroup);
-box(0.52, 0.045, 0.02, trayMat, 0.42, benchTopY + 0.032, 0.155, benchGroup);
-box(0.02, 0.045, 0.42, trayMat, 0.17, benchTopY + 0.032, -0.05, benchGroup);
-box(0.02, 0.045, 0.42, trayMat, 0.67, benchTopY + 0.032, -0.05, benchGroup);
+box(0.52, 0.02, 0.42, trayMat, 0.56, benchTopY + 0.01, -0.05, benchGroup);
+box(0.52, 0.045, 0.02, trayMat, 0.56, benchTopY + 0.032, -0.255, benchGroup);
+box(0.52, 0.045, 0.02, trayMat, 0.56, benchTopY + 0.032, 0.155, benchGroup);
+box(0.02, 0.045, 0.42, trayMat, 0.31, benchTopY + 0.032, -0.05, benchGroup);
+box(0.02, 0.045, 0.42, trayMat, 0.81, benchTopY + 0.032, -0.05, benchGroup);
 const trayLabel = makeTex(384, 64, (ctx, w, h) => {
   ctx.fillStyle = '#2f3338'; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#aeb6bf'; ctx.font = '500 26px "DM Mono", monospace'; ctx.textAlign = 'center';
   ctx.fillText('ARDUINO · UNO', w / 2, 40);
 });
-plane(0.3, 0.05, std({ map: trayLabel, roughness: 0.6 }), 0.42, benchTopY + 0.056, 0.158, benchGroup).rotation.x = -Math.PI / 2;
+plane(0.3, 0.05, std({ map: trayLabel, roughness: 0.6 }), 0.56, benchTopY + 0.056, 0.158, benchGroup).rotation.x = -Math.PI / 2;
 
 const unoGroup = new THREE.Group();
-unoGroup.position.set(0.42, benchTopY + 0.02, -0.115);
+unoGroup.position.set(0.56, benchTopY + 0.02, -0.115);
 unoGroup.rotation.y = 0.18;
 benchGroup.add(unoGroup);
 const pcbMat = std({ color: 0x16508c, roughness: 0.45 });
@@ -1535,19 +1517,19 @@ box(0.085, 0.013, 0.028, std({ color: 0x222222, roughness: 0.45 }), 0.075, 0.013
 
 /* ── breadboard ── */
 const bbWhite = std({ color: 0xdcd8cc, roughness: 0.6 });
-const breadboard = box(0.23, 0.025, 0.155, bbWhite, 0.42, benchTopY + 0.0325, 0.055, benchGroup);
+const breadboard = box(0.23, 0.025, 0.155, bbWhite, 0.56, benchTopY + 0.0325, 0.055, benchGroup);
 const bbTex = makeTex(256, 168, (ctx, w, h) => {
   ctx.fillStyle = '#dcd8cc'; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#b9b4a6';
   for (let r = 0; r < 6; r++) for (let c = 0; c < 16; c++) { ctx.fillRect(18 + c * 14, 22 + r * 24, 5, 5); }
   ctx.fillStyle = '#c96a5a'; ctx.fillRect(10, 8, w - 20, 3); ctx.fillStyle = '#4a7ac9'; ctx.fillRect(10, h - 11, w - 20, 3);
 });
-plane(0.22, 0.145, std({ map: bbTex, roughness: 0.6 }), 0.42, benchTopY + 0.0465, 0.055, benchGroup).rotation.x = -Math.PI / 2;
+plane(0.22, 0.145, std({ map: bbTex, roughness: 0.6 }), 0.56, benchTopY + 0.0465, 0.055, benchGroup).rotation.x = -Math.PI / 2;
 
 /* ── 9V battery ── */
-box(0.032, 0.05, 0.048, std({ color: 0x1c1c1c, roughness: 0.4 }), 0.78, benchTopY + 0.026, 0.06, benchGroup);
-box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.772, benchTopY + 0.056, 0.065, benchGroup);
-box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.792, benchTopY + 0.056, 0.065, benchGroup);
+box(0.032, 0.05, 0.048, std({ color: 0x1c1c1c, roughness: 0.4 }), 0.98, benchTopY + 0.026, 0.06, benchGroup);
+box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.972, benchTopY + 0.056, 0.065, benchGroup);
+box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.992, benchTopY + 0.056, 0.065, benchGroup);
 
 /* ── the two-finger gripper ── */
 const handParts = [];
@@ -1558,7 +1540,7 @@ const hornMat = std({ color: 0xd8d4c8, roughness: 0.4 });
 const rodMat = std({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.8 });
 
 const handRoot = new THREE.Group();
-handRoot.position.set(-0.26, benchTopY + 0.004, 0.02);
+handRoot.position.set(-0.42, benchTopY + 0.004, 0.02);
 benchGroup.add(handRoot);
 
 /* cardboard plate + printed wrist bracket */
@@ -1624,8 +1606,8 @@ handRoot.add(lead);
 handParts.push(lead);
 
 /* hand interactable — any mesh on the gripper opens the panel */
-const handHit = box(0.46, 0.4, 0.58, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -0.26, benchTopY + 0.18, 0.03, benchGroup);
-const handGlow = plane(0.64, 0.64, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -0.26, benchTopY + 0.24, 0.03, benchGroup);
+const handHit = box(0.46, 0.4, 0.58, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -0.42, benchTopY + 0.18, 0.03, benchGroup);
+const handGlow = plane(0.64, 0.64, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -0.42, benchTopY + 0.24, 0.03, benchGroup);
 handGlow.rotation.x = -Math.PI / 2;
 interactables.push({ id: 'hand', meshes: [handHit, ...handParts], highlight: handGlow.material });
 
@@ -1633,7 +1615,7 @@ interactables.push({ id: 'hand', meshes: [handHit, ...handParts], highlight: han
 /* Reference: Ben Eater's eight-bit breadboard computer series — 74LS logic on
    half-size breadboards, hand-stepped clock, EEPROM microcode. */
 const sapGroup = new THREE.Group();
-sapGroup.position.set(-1.02, benchTopY + 0.004, -0.05);
+sapGroup.position.set(-1.35, benchTopY + 0.004, -0.05);
 sapGroup.rotation.y = -0.14;
 benchGroup.add(sapGroup);
 const sapParts = [];
@@ -1784,8 +1766,7 @@ const tagTex = makeTex(384, 128, (ctx, w, h) => {
   ctx.fillStyle = '#6a7076'; ctx.font = '400 18px "DM Mono", monospace';
   ctx.fillText('solder · servos · sixteen bytes', w / 2, 96);
 });
-const tag = plane(0.72, 0.24, std({ map: tagTex, roughness: 0.7 }), -5.45, 1.13, BENCH_POS.z);
-tag.rotation.y = Math.PI / 2;
+const tag = plane(0.72, 0.24, std({ map: tagTex, roughness: 0.7 }), BENCH_POS.x, 1.13, -4.73);
 
 /* ── blueprint work cloth under the projects ── */
 const blueprintTex = makeTex(1024, 512, (ctx, w, h) => {
@@ -1830,14 +1811,14 @@ const blueprintTex = makeTex(1024, 512, (ctx, w, h) => {
   ctx.font = '400 11px "DM Mono", monospace'; ctx.fillText('REV A · DO NOT FOLD', w - 248, h - 32);
 });
 blueprintTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-const blueprint = plane(2.5, 0.86, std({ map: blueprintTex, roughness: 0.92 }), -0.64, benchTopY + 0.0025, 0.02, benchGroup);
+const blueprint = plane(2.9, 0.88, std({ map: blueprintTex, roughness: 0.92 }), -0.58, benchTopY + 0.0025, 0.02, benchGroup);
 blueprint.rotation.x = -Math.PI / 2;
 blueprint.rotation.z = 0.018;
 
 
 /* ── parts organizer: 2 x 3 colour bins + labels ── */
 const orgGroup = new THREE.Group();
-orgGroup.position.set(1.12, benchTopY + 0.002, 0.14);
+orgGroup.position.set(1.33, benchTopY + 0.002, 0.14);
 orgGroup.rotation.y = -0.06;
 benchGroup.add(orgGroup);
 box(0.62, 0.025, 0.42, std({ color: 0x26262b, roughness: 0.55 }), 0, 0.012, 0, orgGroup);
@@ -1867,7 +1848,7 @@ binCols.forEach((c, i) => {
 
 /* ── yellow multimeter ── */
 const mmGroup = new THREE.Group();
-mmGroup.position.set(1.13, benchTopY + 0.002, -0.32);
+mmGroup.position.set(1.55, benchTopY + 0.002, -0.32);
 mmGroup.rotation.y = 0.32;
 benchGroup.add(mmGroup);
 box(0.13, 0.038, 0.2, std({ color: 0xd8a92c, roughness: 0.5 }), 0, 0.02, 0, mmGroup);
@@ -1893,7 +1874,7 @@ const blkLead = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3
 mmGroup.add(blkLead);
 
 /* ── jars on the back edge: SCREWS · WIRE · GLUE ── */
-[['SCREWS', 0.9], ['WIRE', 1.13], ['GLUE', 1.36]].forEach(([label, jx]) => {
+[['SCREWS', 1.06], ['WIRE', 1.33], ['GLUE', 1.6]].forEach(([label, jx]) => {
   const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.1, 14), std({ color: 0xbcd0d8, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.55 }));
   jar.position.set(jx, benchTopY + 0.05, -0.44);
   benchGroup.add(jar);
@@ -1941,10 +1922,10 @@ const rig = {
 };
 const WALK = 1.9, SPRINT = 3.2;
 const colliders = [
-  { minX: -2.5, maxX: 2.5, minZ: -4.9, maxZ: -3.52 },     /* desk */
+  { minX: 0.1, maxX: 5.45, minZ: -4.9, maxZ: -3.52 },    /* desk */
   { minX: -5.6, maxX: -4.96, minZ: -2.35, maxZ: 0.55 },   /* shelf */
-  { minX: -3.58, maxX: -2.82, minZ: -4.62, maxZ: -3.88 }, /* plant */
-  { minX: -4.98, maxX: -3.72, minZ: -1.18, maxZ: 2.28 },   /* workbench */
+  { minX: -0.72, maxX: -0.18, minZ: -4.55, maxZ: -3.95 }, /* plant */
+  { minX: -5.1, maxX: -0.95, minZ: -4.78, maxZ: -3.5 },     /* workbench */
   { minX: 4.6, maxX: 5.5, minZ: 0.55, maxZ: 1.4 },            /* credenza */
   { minX: 5.25, maxX: 5.8, minZ: -2.8, maxZ: -2.5 },           /* balcony door jamb, back */
   { minX: 5.25, maxX: 5.8, minZ: 0.0, maxZ: 0.28 },            /* balcony door jamb, front */
@@ -2046,7 +2027,7 @@ const STICK = { id: null, baseX: 0, baseY: 0, x: 0, y: 0, R: 42 };
 const isTouchStickZone = (e) => e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.45;
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (rig.mode === 'focus' && rig.inspectId) {
+  if (inspectState && inspectState.mode !== 'out') {
     if (LOOK.id !== null) return;
     LOOK.id = e.pointerId; LOOK.lastX = e.clientX; LOOK.lastY = e.clientY;
     LOOK.downX = e.clientX; LOOK.downY = e.clientY; LOOK.moved = 0;
@@ -2086,8 +2067,8 @@ canvas.addEventListener('pointermove', (e) => {
   const dx = e.clientX - LOOK.lastX, dy = e.clientY - LOOK.lastY;
   LOOK.moved += Math.abs(dx) + Math.abs(dy);
   LOOK.lastX = e.clientX; LOOK.lastY = e.clientY;
-  if (rig.mode === 'focus' && rig.inspectId) {
-    spinInspect(rig.inspectId, dx, dy);
+  if (inspectState) {
+    spinInspect(inspectState.id, dx, dy);
     return;
   }
   if (rig.mode !== 'home') return;
@@ -2148,12 +2129,129 @@ function openInteractable(id) {
   AudioKit.select();
   openPanel(id);
 }
-/* spin the inspected project around its own vertical axis; slight pitch allowed */
+/* ── inspect presentation: the project floats in front of you ── */
+const inspectBackdrop = document.getElementById('inspectBackdrop');
+let inspectState = null;
+function inspectStart(id) {
+  const obj = id === 'hand' ? handRoot : sapGroup;
+  if (!obj) return;
+  /* a previous inspect is still unwinding — snap the object home first */
+  if (inspectState) {
+    const st = inspectState;
+    st.toParent.add(st.obj);
+    st.obj.position.copy(st.toLocalPos);
+    st.obj.quaternion.copy(st.toLocalQuat);
+    st.obj.scale.set(1, 1, 1);
+    scene.remove(st.anchor);
+    inspectState = null;
+  }
+  const fromPos = obj.getWorldPosition(new THREE.Vector3());
+  const fromQuat = obj.getWorldQuaternion(new THREE.Quaternion());
+  const toParent = obj.parent;
+  const toLocalPos = obj.position.clone();
+  const toLocalQuat = obj.quaternion.clone();
+
+  /* the camera goes to a top view of the project first, then it floats up to meet you */
+  const dist = id === 'sap1' ? 1.5 : 1.1;
+  const lift = id === 'sap1' ? 1.85 : 1.6;
+  const reach = id === 'sap1' ? 1.55 : 1.35;
+  const vantage = new THREE.Vector3(fromPos.x, fromPos.y + lift, fromPos.z + reach);
+  flyTo([vantage.x, vantage.y, vantage.z], [fromPos.x, fromPos.y + 0.05, fromPos.z], id);
+
+  const pose = liveInspectPose(dist);
+
+  const anchor = new THREE.Group();
+  anchor.position.copy(fromPos);
+  anchor.quaternion.copy(fromQuat);
+  scene.add(anchor);
+  anchor.attach(obj);          /* world transform preserved */
+  const spin = new THREE.Group();
+  anchor.add(spin);
+  spin.attach(obj);            /* obj now lives at anchor > spin > obj */
+
+  inspectState = {
+    id, obj, anchor, spin, dist,
+    baseTarget: pose.baseTarget, targetQuat: pose.quat,
+    fromPos, fromQuat, toParent, toLocalPos, toLocalQuat,
+    t: 0, dur: REDUCED ? 0.01 : 0.85, mode: 'in',
+    outFromPos: null, outFromQuat: null,
+  };
+  rig.inspectId = id;
+  document.body.classList.add('inspect-open');
+  keysDown.clear();
+  if (inspectBackdrop) {
+    inspectBackdrop.hidden = false;
+    requestAnimationFrame(() => inspectBackdrop.classList.add('visible'));
+  }
+  if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
+}
+const INSPECT_UP = new THREE.Vector3(0, 1, 0);
+function liveInspectPose(dist) {
+  const camPos = camera.position;
+  const fwd = new THREE.Vector3();
+  camera.getWorldDirection(fwd);
+  const baseTarget = camPos.clone().addScaledVector(fwd, dist);
+  baseTarget.y = THREE.MathUtils.clamp(camPos.y - 0.32, 0.72, 2.35);
+  const m = new THREE.Matrix4().lookAt(baseTarget, camPos, INSPECT_UP);
+  const quat = new THREE.Quaternion().setFromRotationMatrix(m);
+  return { baseTarget, quat };
+}
+function inspectTick(dt, elapsed) {
+  const st = inspectState;
+  if (!st) return;
+  if (st.mode !== 'out') {
+    const pose = liveInspectPose(st.dist);
+    st.baseTarget = pose.baseTarget;
+    st.targetQuat = pose.quat;
+  }
+  if (st.mode === 'in' || st.mode === 'out') {
+    st.t += dt / st.dur;
+    const k = easeInOutCubic(Math.min(st.t, 1));
+    if (st.mode === 'in') {
+      st.anchor.position.lerpVectors(st.fromPos, st.baseTarget, k);
+      st.anchor.quaternion.slerpQuaternions(st.fromQuat, st.targetQuat, k);
+      if (st.t >= 1) st.mode = 'hold';
+    } else {
+      st.anchor.position.lerpVectors(st.outFromPos, st.fromPos, k);
+      st.anchor.quaternion.slerpQuaternions(st.outFromQuat, st.fromQuat, k);
+      if (st.t >= 1) {
+        st.toParent.add(st.obj);
+        st.obj.position.copy(st.toLocalPos);
+        st.obj.quaternion.copy(st.toLocalQuat);
+        st.obj.scale.set(1, 1, 1);
+        scene.remove(st.anchor);
+        inspectState = null;
+      }
+    }
+    return;
+  }
+  /* hold: gentle bob, slow turntable */
+  st.anchor.position.set(st.baseTarget.x, st.baseTarget.y + Math.sin(elapsed * 1.5) * 0.035, st.baseTarget.z);
+  st.anchor.quaternion.copy(st.targetQuat);
+  if (LOOK.id === null) st.spin.rotation.y += dt * 0.42;
+}
+function inspectClose() {
+  const st = inspectState;
+  if (!st) return;
+  st.mode = 'out';
+  st.t = 0;
+  st.dur = REDUCED ? 0.01 : 0.6;
+  st.outFromPos = st.anchor.position.clone();
+  st.outFromQuat = st.anchor.quaternion.clone();
+  rig.inspectId = null;
+  document.body.classList.remove('inspect-open');
+  if (inspectBackdrop) {
+    inspectBackdrop.classList.remove('visible');
+    window.setTimeout(() => { inspectBackdrop.hidden = true; }, 470);
+  }
+}
+/* drag to spin the floating project; slight pitch allowed */
 function spinInspect(id, dx, dy) {
-  const target = id === 'hand' ? handRoot : sapGroup;
-  const lim = id === 'hand' ? 0.45 : 0.35;
-  target.rotation.y += dx * 0.012;
-  target.rotation.x = THREE.MathUtils.clamp((target.rotation.x || 0) - dy * 0.008, id === 'sap1' ? -0.28 : -lim, lim);
+  const st = inspectState;
+  if (!st || st.id !== id) return;
+  const lim = id === 'sap1' ? 0.32 : 0.45;
+  st.spin.rotation.y += dx * 0.012;
+  st.spin.rotation.x = THREE.MathUtils.clamp(st.spin.rotation.x - dy * 0.008, id === 'sap1' ? -0.28 : -lim, lim);
 }
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -2189,15 +2287,15 @@ function flyHome(dur) {
 }
 
 const FOCUS = {
-  about:  { pos: [0, 1.56, -2.3],      look: [0, 1.38, -4.3] },
+  about:  { pos: [2.75, 1.56, -2.3],   look: [2.75, 1.38, -4.3] },
   cortex: { pos: [-1.75, 2.72, -1.15], look: [-2.64, 2.95, -4.74] },
   aero:   { pos: [-0.6, 2.7, -1.0],    look: [-0.88, 2.95, -4.74] },
   api:    { pos: [0.6, 2.7, -1.0],     look: [0.88, 2.95, -4.74] },
   nasa:   { pos: [1.75, 2.72, -1.15],  look: [2.64, 2.95, -4.74] },
-  letter: { pos: [-0.85, 1.38, -2.15], look: [-1.64, deskTopY, -3.8] },
+  letter: { pos: [1.75, 1.38, -2.15],  look: [1.11, deskTopY, -3.8] },
   shelf:  { pos: [-2.55, 2.02, 0.65],  look: [-5.3, 2.1, -0.95] },
-  hand:   { pos: [-3.02, 1.28, 0.88],   look: [-4.29, 0.99, 0.83], inspect: 'hand' },
-  sap1:   { pos: [-3.14, 1.3, 1.62],    look: [-4.42, 0.95, 1.6],  inspect: 'sap1' },
+  hand:   { pos: [-3.44, 2.5, -2.75],   look: [-3.44, benchTopY, -4.14], inspect: 'hand' },
+  sap1:   { pos: [-4.37, 2.5, -2.7],    look: [-4.37, benchTopY, -4.14], inspect: 'sap1' },
 };
 
 /* ════════════ 13 · Panels & HUD ════════════ */
@@ -2239,10 +2337,14 @@ function openPanel(id) {
   requestAnimationFrame(() => { panel.classList.add('visible'); });
   setBackdrop(true);
   document.body.classList.add('panel-open');
-  rig.inspectId = (FOCUS[id] && FOCUS[id].inspect) || null;
-  document.body.classList.toggle('inspect-open', !!rig.inspectId);
   const f = FOCUS[id];
-  if (f) flyTo(f.pos, f.look, id);
+  if (f && f.inspect) {
+    inspectStart(id);
+  } else {
+    rig.inspectId = null;
+    document.body.classList.remove('inspect-open');
+    if (f) flyTo(f.pos, f.look, id);
+  }
   /* move focus into the panel for keyboard users */
   window.setTimeout(() => { panelClose.focus({ preventScroll: true }); }, 120);
 }
@@ -2252,10 +2354,15 @@ function closePanel(silent) {
   panel.classList.remove('visible');
   setBackdrop(false);
   document.body.classList.remove('panel-open');
-  document.body.classList.remove('inspect-open');
-  rig.inspectId = null;
+  if (inspectState) {
+    inspectClose();
+    if (rig.mode !== 'home') flyHome(0.95);
+  } else {
+    document.body.classList.remove('inspect-open');
+    rig.inspectId = null;
+    if (rig.mode === 'focus') flyHome(0.95);
+  }
   window.setTimeout(() => { panel.hidden = true; }, 520);
-  flyHome(0.95);
 }
 panelClose.addEventListener('click', () => closePanel(false));
 panelBack.addEventListener('click', () => closePanel(false));
@@ -2273,7 +2380,8 @@ function enterRoom() {
   refreshLockHint();
   window.setTimeout(() => { if (hint) hint.classList.add('gone'); }, 9000);
 }
-enterBtn.addEventListener('click', enterRoom);
+/* the inline CMD boot script calls this once the room is ready */
+window.__enterRoom = enterRoom;
 
 soundToggle.addEventListener('click', () => {
   const muted = AudioKit.toggle();
@@ -2283,7 +2391,7 @@ soundToggle.addEventListener('click', () => {
 
 /* hover highlight + tooltip */
 function updateHover() {
-  if (panelIsOpen() || rig.mode !== 'home') { setHover(null); return; }
+  if (panelIsOpen() || rig.mode !== 'home' || inspectState) { setHover(null); return; }
   if (!lockState() && !pointerClient.inside) { setHover(null); return; }
   if (lockState()) setNdc(window.innerWidth / 2, window.innerHeight / 2);
   else setNdc(pointerClient.x, pointerClient.y);
@@ -2376,11 +2484,8 @@ function animate(now) {
   }
   updateHover();
 
-  /* auto-turntable for inspected projects */
-  if (rig.mode === 'focus' && rig.inspectId && LOOK.id === null) {
-    const target = rig.inspectId === 'hand' ? handRoot : sapGroup;
-    target.rotation.y += dt * 0.45;
-  }
+  /* the floating project: bob, turntable, intro/outro tweens */
+  inspectTick(dt, elapsed);
 
   /* ambient life */
   dust.rotation.y = elapsed * 0.006;
@@ -2400,11 +2505,9 @@ function onResize() {
 window.addEventListener('resize', onResize);
 animate();
 
-/* signal readiness to the overlay (two frames in) */
+/* signal readiness to the CMD boot overlay (two frames in) */
 requestAnimationFrame(() => requestAnimationFrame(() => {
   window.__roomReady = true;
-  enterBtn.disabled = false;
-  enterLabel.textContent = 'STEP INSIDE';
 }));
 
 /* ════════════ 16b · The monitor's desktop (Windows XP) ════════════ */
