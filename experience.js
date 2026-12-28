@@ -43,7 +43,7 @@ const PROJECTS = [
   { name: 'CORTEX',        stage: 'IN DEV',  color: '#ffc27a', blurb: 'neuro-imaging ML, brain tumors' },
   { name: 'AERO-DELTA',    stage: 'LIVE',    color: '#7ce0a3', blurb: 'lunar south pole site picking' },
   { name: 'TODO CRUD API', stage: 'SHIPPED', color: '#8ec5ff', blurb: 'REST fundamentals, no clever tricks' },
-  { name: 'GRIPPER',       stage: 'PROTO',   color: '#f2a0bd', blurb: 'two-finger servo claw' },
+  { name: 'ROBOT ARM',     stage: 'PROTO',   color: '#f2a0bd', blurb: 'articulated arm · claw end' },
   { name: 'SAP-1',         stage: 'MODEL',   color: '#d8c390', blurb: 'ben eater breadboard build' },
 ];
 const PANELS = {
@@ -129,17 +129,17 @@ const PANELS = {
   },
   hand: {
     kicker: 'HARDWARE',
-    title: 'The two-finger gripper',
-    body: `<p>A simple gripper on one hobby servo — two printed prongs around a printed wrist.</p>
+    title: 'The robot arm',
+    body: `<p>A small articulated arm in side profile — twin link cheeks, three servo joints, a hooked claw at the end.</p>
            <div class="spec">
-             <div class="spec-row"><span>DRIVE</span><b>Arduino Uno · single hobby servo</b></div>
-             <div class="spec-row"><span>BUILD</span><b>printed prongs + wrist · cardboard surrogate</b></div>
-             <div class="spec-row"><span>MOTION</span><b>opens · closes · grips small things</b></div>
+             <div class="spec-row"><span>DRIVE</span><b>Arduino Uno · three hobby servos</b></div>
+             <div class="spec-row"><span>BUILD</span><b>printed white links · black joints · orange hubs</b></div>
+             <div class="spec-row"><span>MOTION</span><b>shoulder · elbow · wrist · grip</b></div>
            </div>
-           <p class="note">First revision. Finger pads are still hot glue.</p>`,
-    tags: ['Arduino Uno','Servo','Gripper','Hot glue'],
+           <p class="note">First print. The claw pads are still hot glue.</p>`,
+    tags: ['Arduino Uno','Servo ×3','Robot arm','Hot glue'],
     links: [{ label:'More on GitHub', href: GH + '?tab=repositories', primary:true }],
-    label: 'the gripper',
+    label: 'the robot arm',
   },
   sap1: {
     kicker: 'COMPUTER ARCHITECTURE',
@@ -183,6 +183,7 @@ const PANELS = {
 
 /* ════════════ 2 · Audio — synthesized, with a quiet room around it ════════════ */
 const AudioKit = (() => {
+  /* buffer is primed on module init (see loadClick at first unlock) */
   let ctx = null, master = null, reverb = null, wet = null, comp = null;
   let muted = false, ambStarted = false, noiseBuffer = null;
 
@@ -220,6 +221,18 @@ const AudioKit = (() => {
     for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
     return noiseBuffer;
   };
+  /* sampled UI click — Kenney Interface Sounds (CC0), assets/ui-click.wav */
+  let clickBuf = null, clickTried = false;
+  const loadClick = () => {
+    if (clickTried || typeof fetch !== 'function') return;
+    clickTried = true;
+    fetch('assets/ui-click.wav')
+      .then((r) => r.arrayBuffer())
+      .then((b) => { const c = ensure(); if (c) return new Promise((res, rej) => c.decodeAudioData(b, res, rej)); })
+      .then((buf) => { if (buf) clickBuf = buf; })
+      .catch(() => { /* stay on the synth fallback */ });
+  };
+  const synthClick = () => { noise(0.018, { freq: 2600, freqEnd: 1400, type: 'bandpass', Q: 3.4, gain: 0.028 }); tone(1400, 0.022, 'square', 0.011); };
   const tone = (freq, dur, type, gain, sweepTo, delay = 0) => {
     const c = ensure(); if (!c) return;
     const t = c.currentTime + delay;
@@ -276,7 +289,7 @@ const AudioKit = (() => {
   };
   let stepFlip = false;
   return {
-    unlock() { const c = ensure(); if (c) startAmbience(); },
+    unlock() { const c = ensure(); if (c) { startAmbience(); loadClick(); } },
     isMuted: () => muted,
     toggle() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.04); return muted; },
     hover:   () => tone(2900, 0.018, 'sine', 0.006),
@@ -289,7 +302,21 @@ const AudioKit = (() => {
     unlockMouse: () => { noise(0.024, { freq: 900, type: 'bandpass', Q: 2.2, gain: 0.016 }); tone(132, 0.07, 'sine', 0.024); },
     pcOn:   () => { tone(196, 0.24, 'sine', 0.05, 392); tone(523, 0.42, 'sine', 0.028, undefined, 0.16); noise(0.45, { freq: 280, freqEnd: 2600, gain: 0.022, delay: 0.08 }); },
     pcOff:  () => { tone(392, 0.18, 'sine', 0.042, 185); noise(0.28, { freq: 1600, freqEnd: 240, gain: 0.018 }); },
-    click:  () => { noise(0.018, { freq: 2600, freqEnd: 1400, type: 'bandpass', Q: 3.4, gain: 0.028 }); tone(1400, 0.022, 'square', 0.011); },
+    click:  () => {
+      const c = ensure();
+      if (!c) return;
+      if (clickBuf) {
+        const src = c.createBufferSource();
+        src.buffer = clickBuf;
+        const g = c.createGain();
+        g.gain.value = 0.62;
+        src.connect(g); g.connect(master);
+        src.start();
+        return;
+      }
+      loadClick();
+      synthClick();
+    },
     footstep() {
       stepFlip = !stepFlip;
       const jitter = 1 + (Math.random() - 0.5) * 0.16;
@@ -312,7 +339,7 @@ function playBoot() {
   try {
     const a = new Audio('assets/win95-startup.wav');
     a.preload = 'auto';
-    a.volume = 0.9;
+    a.volume = 0.55;
     const p = a.play();
     if (p && p.catch) p.catch(() => { bootPending = true; });
   } catch { bootPending = true; }
@@ -366,12 +393,12 @@ const pendantLight = new THREE.PointLight(0xffd9b4, 13, 9, 2);
 pendantLight.position.set(0, 3.28, -1.2);
 scene.add(pendantLight);
 
-const lampLight = new THREE.PointLight(0xffc98f, 13, 6.5, 2);
+const lampLight = new THREE.PointLight(0xffc98f, 5.6, 5.0, 2);
 /* soft warm fill from the room side so shadows never go fully black */
 const fillLight = new THREE.DirectionalLight(0xffe2c0, 0.32);
 fillLight.position.set(-3, 4.2, 5.5);
 scene.add(fillLight);
-lampLight.position.set(-1.6, 1.58, -4.0);
+lampLight.position.set(-1.72, 1.34, -4.1);
 lampLight.castShadow = true;
 lampLight.shadow.mapSize.set(512, 512);
 lampLight.shadow.bias = -0.002;
@@ -767,9 +794,9 @@ box(4.5, 0.42, 0.05, std({ color: 0x272019, roughness: 0.8 }), 0, 0.45, -4.74, d
 const monGroup = new THREE.Group();
 monGroup.position.set(0, 0, -4.3);
 deskGroup.add(monGroup);
-const monPlastic = std({ color: 0x181d21, roughness: 0.4, metalness: 0.25 });
-box(0.56, 0.03, 0.3, monPlastic, 0, deskTopY + 0.015, 0, monGroup);
-box(0.1, 0.3, 0.06, monPlastic, 0, deskTopY + 0.16, -0.05, monGroup);
+const monPlastic = std({ color: 0x181d21, roughness: 0.58, metalness: 0.12 });
+const monBase = box(0.56, 0.03, 0.3, monPlastic, 0, deskTopY + 0.015, 0, monGroup);
+const monNeck = box(0.1, 0.3, 0.06, monPlastic, 0, deskTopY + 0.16, -0.05, monGroup);
 const screenBody = box(1.62, 0.96, 0.06, monPlastic, 0, 1.4, 0, monGroup);
 
 const screenCanvas = document.createElement('canvas');
@@ -1031,7 +1058,7 @@ function drawScreen() {
         const lines = [
           ['BUILDING', 'CORTEX · neuro-imaging ML, first version'],
           ['COMPETING', 'NASA Space Apps, AERO-DELTA'],
-          ['BENCH', 'gripper · breadboard SAP-1 (Ben Eater)'],
+          ['BENCH', 'robot arm · breadboard SAP-1 (Ben Eater)'],
           ['LEARNING', 'embedded systems, the long way round'],
           ['STATUS', 'open to interesting problems'],
         ];
@@ -1069,7 +1096,7 @@ function drawScreen() {
 drawScreen();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawScreen());
 
-const screenMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 0.95, roughness: 0.62 });
+const screenMat = new THREE.MeshBasicMaterial({ map: screenTex });
 const screenPlane = plane(1.52, 0.86, screenMat, 0, 1.4, 0.033, monGroup);
 
 window.setInterval(() => {
@@ -1139,20 +1166,43 @@ mugCoffee.rotation.x = -Math.PI / 2; mugCoffee.position.set(-1.18, deskTopY + 0.
 const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.011, 8, 18), mugMat);
 mugHandle.position.set(-1.095, deskTopY + 0.08, -4.25); deskGroup.add(mugHandle);
 
-const lampMat = std({ color: 0x27312c, roughness: 0.35, metalness: 0.55 });
-const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.038, 22), lampMat);
-lampBase.position.set(-2.0, deskTopY + 0.019, -4.3); lampBase.castShadow = true; deskGroup.add(lampBase);
-const pA = new THREE.Vector3(-2.0, deskTopY + 0.038, -4.3);
-const pB = new THREE.Vector3(-2.13, 1.32, -4.3);
-const pC = new THREE.Vector3(-1.78, 1.55, -4.12);
-cylBetween(pA, pB, 0.027, lampMat, deskGroup);
-cylBetween(pB, pC, 0.023, lampMat, deskGroup);
-const joint = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), lampMat);
-joint.position.copy(pB); deskGroup.add(joint);
-const shade = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.2, 24, 1, true), std({ color: 0x27312c, roughness: 0.3, metalness: 0.6, side: THREE.DoubleSide }));
-shade.position.copy(pC); shade.rotation.z = -0.85; shade.rotation.x = -0.28; deskGroup.add(shade);
-const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 2.4 }));
-bulb.position.set(-1.73, 1.47, -4.1); deskGroup.add(bulb);
+/* anglepoise: weighted base → stem → spring joint → forearm → shade aimed at the mat */
+const lampMat = std({ color: 0x2a332e, roughness: 0.48, metalness: 0.3 });
+const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.185, 0.042, 26), lampMat);
+lampBase.position.set(-2.02, deskTopY + 0.021, -4.32); lampBase.castShadow = true; deskGroup.add(lampBase);
+const pA = new THREE.Vector3(-2.02, deskTopY + 0.042, -4.32);
+const pB = new THREE.Vector3(-2.0, 1.16, -4.32);
+const pC = new THREE.Vector3(-1.66, 1.4, -4.18);
+cylBetween(pA, pB, 0.021, lampMat, deskGroup);                  /* stem */
+/* spring detail on the stem */
+[0.28, 0.4, 0.52].forEach((t) => {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.005, 8, 18), std({ color: 0x1d2420, roughness: 0.5, metalness: 0.6 }));
+  ring.position.lerpVectors(pA, pB, t);
+  ring.rotation.x = Math.PI / 2;
+  deskGroup.add(ring);
+});
+const elbow = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.055, 18), lampMat);
+elbow.position.copy(pB); elbow.rotation.x = Math.PI / 2; deskGroup.add(elbow);   /* elbow hinge, axis z... faces the room */
+const elbowHub = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.059, 12), std({ color: 0xc9c4b0, roughness: 0.3, metalness: 0.7 }));
+elbowHub.position.copy(pB); elbowHub.rotation.x = Math.PI / 2; deskGroup.add(elbowHub);
+cylBetween(pB, pC, 0.017, lampMat, deskGroup);                  /* forearm */
+const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.045, 16), lampMat);
+wrist.position.copy(pC); wrist.rotation.x = Math.PI / 2; deskGroup.add(wrist);
+/* shade + bulb ride in a group that looks at the desk mat */
+const shadeGroup = new THREE.Group();
+shadeGroup.position.copy(pC);
+deskGroup.add(shadeGroup);
+shadeGroup.lookAt(new THREE.Vector3(-1.16, deskTopY + 0.02, -4.05));
+const shade = new THREE.Mesh(new THREE.ConeGeometry(0.148, 0.17, 26, 1, true), std({ color: 0x2a332e, roughness: 0.5, metalness: 0.26, side: THREE.DoubleSide }));
+shade.rotation.x = -Math.PI / 2;                                /* cone axis → +Z, mouth faces the desk */
+shadeGroup.add(shade);
+const shadeRim = new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.008, 8, 26), std({ color: 0x1d2420, roughness: 0.55, metalness: 0.35 }));
+shadeRim.rotation.y = Math.PI / 2;
+shadeRim.position.z = 0.085;
+shadeGroup.add(shadeRim);
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 10), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 2.3 }));
+bulb.position.z = 0.028;
+shadeGroup.add(bulb);
 
 const notebook = box(0.52, 0.028, 0.36, std({ color: 0x31413a, roughness: 0.7 }), 1.08, deskTopY + 0.015, -4.35, deskGroup);
 notebook.rotation.y = -0.22;
@@ -1470,10 +1520,16 @@ const plateTex = makeTex(640, 128, (ctx, w, h) => {
 const plate = plane(1.15, 0.23, std({ map: plateTex, roughness: 0.35, metalness: 0.7 }), 5.44, 2.02, 0.95);
 plate.rotation.y = -Math.PI / 2;
 
-/* selection outline — just lines around the object, never a filled slab */
-function makeOutline(w, h, d) {
-  const mat = new THREE.LineBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-  return new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), mat);
+/* selection outline — lines traced around the object's OWN edges */
+function edgeCage(meshes) {
+  const mat = new THREE.LineBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true });
+  meshes.forEach((m) => {
+    if (!m || !m.geometry) return;
+    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 20), mat);
+    lines.renderOrder = 6;
+    m.add(lines);
+  });
+  return mat;
 }
 function addFrame({ id, tex, x, y, z, w, h }) {
   const g = new THREE.Group();
@@ -1482,10 +1538,8 @@ function addFrame({ id, tex, x, y, z, w, h }) {
   const frame = box(w + 0.15, h + 0.15, 0.07, std({ color: 0x2c231a, roughness: 0.55 }), 0, 0, 0, g);
   const inner = box(w + 0.03, h + 0.03, 0.075, std({ color: 0x0f0d0b, roughness: 0.4 }), 0, 0, 0.004, g);
   const art = plane(w, h, new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.38, roughness: 0.55 }), 0, 0, 0.045, g);
-  const glow = makeOutline(w + 0.24, h + 0.24, 0.24);
-  glow.position.set(0, 0, 0.06);
-  g.add(glow);
-  interactables.push({ id, meshes: [frame, inner, art], highlight: glow.material });
+  const cageMat = edgeCage([frame, inner, art]);
+  interactables.push({ id, meshes: [frame, inner, art], highlight: cageMat });
   return g;
 }
 addFrame({ id: 'cortex', tex: cortexTex, x: -2.64, y: 2.98, z: -4.72, w: 1.08, h: 1.36 });
@@ -1523,8 +1577,9 @@ const boardYs = [1.32, 1.98, 2.64];
 /* warm LED strip under the top board washing the whole shelf */
 const shelfStrip = box(0.02, 0.018, 3.3, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 1.6 }), -5.19, 2.605, 0, shelfGroup);
 shelfStrip.castShadow = false;
-boardYs.forEach(y => box(0.34, 0.055, 3.6, shelfMat, -5.33, y, 0, shelfGroup));
-boardYs.forEach(y => [-1.68, 0, 1.68].forEach(z => box(0.05, 0.32, 0.06, shelfMat, -5.43, y - 0.19, z, shelfGroup)));
+const shelfCarcass = [];
+boardYs.forEach(y => shelfCarcass.push(box(0.34, 0.055, 3.6, shelfMat, -5.33, y, 0, shelfGroup)));
+boardYs.forEach(y => [-1.68, 0, 1.68].forEach(z => shelfCarcass.push(box(0.05, 0.32, 0.06, shelfMat, -5.43, y - 0.19, z, shelfGroup))));
 
 const bookPalette = [0x5c3a2e, 0x2e4a5c, 0x495c2e, 0x5c2e47, 0x6b5a2a, 0x374b46, 0x54362a, 0x2f3a56, 0x603f1f, 0x403a5c];
 const bookMeshes = [];
@@ -1577,10 +1632,9 @@ bookMeshes.push(topBox);
 
 const shelfHit = plane(3.7, 1.75, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -5.08, 2.0, 0);
 shelfHit.rotation.y = Math.PI / 2;
-const shelfGlow = makeOutline(0.46, 1.95, 3.72);
-shelfGlow.position.set(-5.29, 2.0, 0);
-scene.add(shelfGlow);
-interactables.push({ id: 'shelf', meshes: [shelfHit, ...bookMeshes], highlight: shelfGlow.material });
+shelfHit.castShadow = false;
+const shelfCage = edgeCage(shelfCarcass);
+interactables.push({ id: 'shelf', meshes: [shelfHit, ...bookMeshes], highlight: shelfCage });
 
 /* ── wall sconces flanking the shelf — small warm accents ── */
 function sconce(z) {
@@ -1600,16 +1654,25 @@ sconce(-2.35);
 sconce(2.35);
 
 /* ── floating display table under the shelf + the figure collection ── */
-const figWood = std({ map: deskTex, roughness: 0.55, color: 0xa89878 });
-box(3.4, 0.055, 0.42, figWood, -5.31, 0.72, 0);
-/* angled wall brackets */
-[[-1.5], [1.5]].forEach(([bz]) => {
-  const br = box(0.34, 0.045, 0.05, std({ color: 0x23282c, roughness: 0.5, metalness: 0.5 }), -5.35, 0.6, bz);
-  br.rotation.z = -0.72;
+const figWood = std({ color: 0x7d6240, roughness: 0.6 });
+box(0.34, 0.05, 3.3, figWood, -5.33, 0.72, 0);
+/* steel struts angled from the wall to the slab underside */
+[[-1.42], [1.42]].forEach(([bz]) => {
+  const strut = box(0.05, 0.3, 0.045, std({ color: 0x23282c, roughness: 0.45, metalness: 0.55 }), -5.44, 0.6, bz);
+  strut.rotation.z = -0.58;
 });
-/* warm strip under the table lip */
-const figStrip = box(0.02, 0.016, 3.2, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 1.35 }), -5.12, 0.685, 0);
+/* faint warm under-lip glow — present, not a lightbar */
+const figStrip = box(0.016, 0.008, 2.6, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffc98a, emissiveIntensity: 0.42 }), -5.19, 0.69, 0);
 figStrip.castShadow = false;
+/* small brass plate on the front face */
+const figPlateTex = makeTex(512, 96, (ctx, w, h) => {
+  ctx.fillStyle = '#2b2418'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#8a7a4a'; ctx.lineWidth = 4; ctx.strokeRect(7, 7, w - 14, h - 14);
+  ctx.fillStyle = '#d8c78a'; ctx.font = '500 40px "DM Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('R6 · MINECRAFT · HALO', w / 2, h / 2 + 2);
+});
+const figPlate = plane(0.62, 0.115, std({ map: figPlateTex, roughness: 0.35, metalness: 0.65 }), -5.155, 0.719, 0);
+figPlate.rotation.y = Math.PI / 2;
 
 /* Minecraft Steve — all boxes, big head, blue shirt */
 function buildSteve() {
@@ -1724,15 +1787,11 @@ const envTex = makeTex(512, 340, (ctx, w, h) => {
 });
 const envFace = plane(0.44, 0.29, std({ map: envTex, roughness: 0.85 }), 0, 0.0125, 0, envGroup);
 envFace.rotation.x = -Math.PI / 2;
-const envGlow = makeOutline(0.56, 0.14, 0.4);
-envGlow.position.set(0, 0.035, 0);
-envGroup.add(envGlow);
-interactables.push({ id: 'letter', meshes: [envelope, envFace], highlight: envGlow.material });
+const envCage = edgeCage([envelope, envFace]);
+interactables.push({ id: 'letter', meshes: [envelope, envFace], highlight: envCage });
 
-const monGlow = makeOutline(1.74, 1.08, 0.24);
-monGlow.position.set(0, 1.4, 0.02);
-monGroup.add(monGlow);
-interactables.push({ id: 'about', meshes: [screenBody, screenPlane], highlight: monGlow.material });
+const monCage = edgeCage([screenBody, screenPlane, monNeck, monBase]);
+interactables.push({ id: 'about', meshes: [screenBody, screenPlane], highlight: monCage });
 
 /* ════════════ 10b · The workbench — Arduino hand + SAP-1 ════════════ */
 const BENCH_POS = { x: 0, z: 4.2 };         /* the far wall behind you — the PC stays in front */
@@ -1843,92 +1902,96 @@ box(0.032, 0.05, 0.048, std({ color: 0x1c1c1c, roughness: 0.4 }), 0.78, benchTop
 box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.772, benchTopY + 0.056, 0.065, benchGroup);
 box(0.014, 0.008, 0.012, std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }), 0.792, benchTopY + 0.056, 0.065, benchGroup);
 
-/* ── the two-finger gripper ── */
-const handParts = [];
-const fingerMat = std({ color: 0xe8e2d4, roughness: 0.55 });
-const padMat = std({ color: 0x26262a, roughness: 0.85 });
-const servoMat = std({ color: 0x153c63, roughness: 0.45 });
-const hornMat = std({ color: 0xd8d4c8, roughness: 0.4 });
-const rodMat = std({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.8 });
+/* ── the robot arm — articulated profile, bold links, round joints ── */
+const armParts = [];
+const linkMat  = std({ color: 0xe9e6dc, roughness: 0.48 });           /* printed white links */
+const jointMat = std({ color: 0x1c1c20, roughness: 0.38, metalness: 0.22 });
+const accentMat = std({ color: 0xd8933a, roughness: 0.42 });          /* burnt-orange hubs */
+const steelMat = std({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.8 });
 
 const handRoot = new THREE.Group();
-handRoot.position.set(-0.3, benchTopY + 0.024, 0.02);
+handRoot.position.set(-0.32, benchTopY + 0.004, 0.02);
 benchGroup.add(handRoot);
 
-/* cardboard plate + printed wrist bracket */
-const handPlate = box(0.3, 0.02, 0.42, std({ color: 0x8a6b46, roughness: 0.9 }), 0, 0.01, 0, handRoot);
-const bracket = box(0.17, 0.05, 0.16, std({ color: 0x34383e, roughness: 0.5 }), 0, 0.047, -0.1, handRoot);
-/* servo body + horn arm */
-const gripServo = box(0.095, 0.055, 0.066, servoMat, 0, 0.076, -0.1, handRoot);
-box(0.096, 0.012, 0.02, std({ color: 0xd8b13a, roughness: 0.5 }), 0, 0.076, -0.1, handRoot);
-const hornAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.02, 12), hornMat);
-hornAxle.position.set(0, 0.106, -0.1); handRoot.add(hornAxle);
-const hornArm = box(0.118, 0.008, 0.02, hornMat, 0, 0.116, -0.1, handRoot);
-handParts.push(handPlate, bracket, gripServo, hornArm, hornAxle);
+const link = (x1, y1, x2, y2, w, z) => {
+  /* one cheek of a parallel link pair, drawn as a box stretched between the joints */
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const m = box(w, len, 0.024, linkMat, (x1 + x2) / 2, (y1 + y2) / 2, z, handRoot);
+  m.rotation.z = -Math.atan2(x2 - x1, y2 - y1);
+  armParts.push(m);
+  return m;
+};
+const disc = (x, y, r, thick, mat, z) => {
+  const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, thick, 22), mat || jointMat);
+  d.position.set(x, y, z || 0);
+  d.rotation.x = Math.PI / 2;                                         /* axis → z, faces the player */
+  d.castShadow = true;
+  handRoot.add(d);
+  armParts.push(d);
+  return d;
+};
 
-/* pivot posts the prongs ride on */
-const pivotMat = std({ color: 0x23262b, roughness: 0.4, metalness: 0.3 });
-[-0.095, 0.095].forEach((px) => {
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.052, 12), pivotMat);
-  post.position.set(px, 0.056, 0.032);
-  post.castShadow = true;
-  handRoot.add(post);
-  handParts.push(post);
-});
+/* base plate + trapezoid pedestal + accent ring + column housing */
+armParts.push(box(0.30, 0.026, 0.19, jointMat, 0.045, 0.013, 0, handRoot));
+const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.112, 0.068, 24), jointMat);
+pedestal.position.set(0.045, 0.06, 0); pedestal.castShadow = true; handRoot.add(pedestal); armParts.push(pedestal);
+const pedRing = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.014, 24), accentMat);
+pedRing.position.set(0.045, 0.1, 0); handRoot.add(pedRing); armParts.push(pedRing);
+armParts.push(box(0.112, 0.072, 0.096, linkMat, 0.045, 0.14, 0, handRoot));
 
-/* two prongs, open at rest */
-function buildProng(side) {
-  const g = new THREE.Group();
-  g.position.set(0.095 * side, 0.082, 0.032);
-  g.rotation.y = -0.3 * side;
-  handRoot.add(g);
-  const seg1 = box(0.046, 0.038, 0.175, fingerMat, 0, 0, 0.0875, g);
-  const tipG = new THREE.Group();
-  tipG.position.set(0, 0, 0.172);
-  tipG.rotation.y = 0.44 * side;
-  g.add(tipG);
-  const seg2 = box(0.044, 0.034, 0.082, fingerMat, 0, 0, 0.039, tipG);
-  const pad = box(0.045, 0.035, 0.028, padMat, 0, 0, 0.072, tipG);
-  handParts.push(seg1, seg2, pad);
-}
-buildProng(-1);
-buildProng(1);
+/* shoulder → elbow (twin cheeks) → wrist, side-profile chain */
+const S = { x: 0.045, y: 0.196 };
+const E = { x: 0.172, y: 0.31 };
+const W = { x: 0.282, y: 0.425 };
+link(S.x, S.y, E.x, E.y, 0.032, 0.036);
+link(S.x, S.y, E.x, E.y, 0.032, -0.036);
+link(E.x, E.y, W.x, W.y, 0.026, 0.03);
+link(E.x, E.y, W.x, W.y, 0.026, -0.03);
+disc(S.x, S.y, 0.05, 0.096);            /* shoulder */
+disc(S.x, S.y, 0.02, 0.1, accentMat);
+disc(E.x, E.y, 0.04, 0.086);            /* elbow */
+disc(E.x, E.y, 0.016, 0.09, accentMat);
+disc(W.x, W.y, 0.029, 0.07);            /* wrist */
+disc(W.x, W.y, 0.012, 0.074, accentMat);
 
-/* steel linkage rods: servo horn out to each prong tail */
-cylBetween(new THREE.Vector3(-0.052, 0.114, -0.1), new THREE.Vector3(-0.088, 0.084, 0.02), 0.0042, rodMat, handRoot);
-cylBetween(new THREE.Vector3(0.052, 0.114, -0.1), new THREE.Vector3(0.088, 0.084, 0.02), 0.0042, rodMat, handRoot);
+/* the claw — palm + two hooked fingers, open at rest */
+const palm = box(0.056, 0.026, 0.046, linkMat, 0.302, 0.452, 0, handRoot);
+palm.rotation.z = -0.52; armParts.push(palm);
+const fingerMat = std({ color: 0xe9e6dc, roughness: 0.42 });
+const fingerA1 = box(0.015, 0.052, 0.016, fingerMat, 0.328, 0.475, 0.013, handRoot);
+fingerA1.rotation.z = -0.95; armParts.push(fingerA1);
+const fingerA2 = box(0.014, 0.03, 0.015, fingerMat, 0.346, 0.485, 0.013, handRoot);
+fingerA2.rotation.z = 0.85; armParts.push(fingerA2);
+const fingerB1 = box(0.015, 0.052, 0.016, fingerMat, 0.318, 0.423, -0.013, handRoot);
+fingerB1.rotation.z = 0.95; armParts.push(fingerB1);
+const fingerB2 = box(0.014, 0.03, 0.015, fingerMat, 0.336, 0.41, -0.013, handRoot);
+fingerB2.rotation.z = -0.85; armParts.push(fingerB2);
+/* claw pads — burnt orange contact points */
+armParts.push(box(0.014, 0.008, 0.016, accentMat, 0.355, 0.477, 0.013, handRoot));
+armParts.push(box(0.014, 0.008, 0.016, accentMat, 0.345, 0.404, -0.013, handRoot));
 
-/* brass plate screws */
-[[-0.118, 0.165], [0.118, 0.165], [-0.118, -0.172], [0.118, -0.172]].forEach(([x, z]) => {
-  const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.006, 10), rodMat);
-  screw.position.set(x, 0.0225, z);
-  handRoot.add(screw);
-  handParts.push(screw);
-});
-
-/* servo lead back to the Uno */
+/* a stub lead curling back to the twin controllers on the bench */
 const leadCurve = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0.052, 0.07, -0.135),
-  new THREE.Vector3(0.3, 0.09, -0.2),
-  new THREE.Vector3(0.5, 0.05, -0.22),
-  new THREE.Vector3(0.68, 0.032, -0.1),
+  new THREE.Vector3(-0.02, 0.03, 0),
+  new THREE.Vector3(0.09, 0.008, 0.16),
+  new THREE.Vector3(0.32, 0.006, 0.28),
+  new THREE.Vector3(0.52, 0.006, 0.2),
 ]);
-const lead = new THREE.Mesh(new THREE.TubeGeometry(leadCurve, 22, 0.0058, 5), std({ color: 0xd8933a, roughness: 0.6 }));
+const lead = new THREE.Mesh(new THREE.TubeGeometry(leadCurve, 16, 0.0052, 5), std({ color: 0xd8933a, roughness: 0.6 }));
 handRoot.add(lead);
-handParts.push(lead);
+armParts.push(lead);
 
-/* hand interactable — any mesh on the gripper opens the panel */
-const handHit = box(0.46, 0.4, 0.58, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -0.3, benchTopY + 0.18, 0.03, benchGroup);
-const handGlow = makeOutline(0.5, 0.34, 0.62);
-handGlow.position.set(-0.3, benchTopY + 0.17, 0.02);
-benchGroup.add(handGlow);
-interactables.push({ id: 'hand', meshes: [handHit, ...handParts], highlight: handGlow.material });
+/* arm interactable — any mesh on the arm opens the panel */
+const handHit = box(0.58, 0.6, 0.26, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0.13, 0.25, 0, handRoot);
+handHit.castShadow = false;
+const handCage = edgeCage(armParts);
+interactables.push({ id: 'hand', meshes: [handHit, ...armParts], highlight: handCage });
 
 /* ── SAP-1, the Ben Eater breadboard build ── */
 /* Reference: Ben Eater's eight-bit breadboard computer series — 74LS logic on
    half-size breadboards, hand-stepped clock, EEPROM microcode. */
 const sapGroup = new THREE.Group();
-sapGroup.position.set(-0.98, benchTopY + 0.024, -0.05);
+sapGroup.position.set(-0.98, benchTopY + 0.004, -0.05);
 sapGroup.rotation.y = -0.14;
 benchGroup.add(sapGroup);
 const sapParts = [];
@@ -2054,10 +2117,9 @@ for (let i = 0; i < 17; i++) {
 
 /* SAP-1 interactable — any part of the build opens the panel */
 const sapHit = box(1.14, 0.26, 0.66, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0.13, 0, sapGroup);
-const sapGlow = makeOutline(1.18, 0.34, 0.7);
-sapGlow.position.set(0, 0.17, 0);
-sapGroup.add(sapGlow);
-interactables.push({ id: 'sap1', meshes: [sapHit, ...sapParts], highlight: sapGlow.material });
+sapHit.castShadow = false;
+const sapCage = edgeCage(sapParts);
+interactables.push({ id: 'sap1', meshes: [sapHit, ...sapParts], highlight: sapCage });
 
 /* Malvino manual */
 const manual = box(0.34, 0.02, 0.25, std({ color: 0xd9cfb4, roughness: 0.85 }), 0.42, benchTopY + 0.014, 0.375, benchGroup);
@@ -2160,13 +2222,13 @@ const blueprintTex = makeTex(1024, 512, (ctx, w, h) => {
   ctx.strokeStyle = 'rgba(214,232,255,.25)'; ctx.lineWidth = 5; ctx.strokeRect(10, 10, w - 20, h - 20);
   ctx.strokeStyle = '#dbe8ff'; ctx.fillStyle = '#dbe8ff';
   ctx.lineWidth = 2.4; ctx.textAlign = 'left';
-  /* left sketch: gripper outline */
+  /* left sketch: arm outline */
   ctx.strokeRect(58, 96, 210, 150);                       /* wrist mount */
   ctx.strokeRect(88, 130, 78, 84);                        /* servo body */
   ctx.beginPath(); ctx.moveTo(268, 146); ctx.lineTo(360, 118); ctx.lineTo(372, 148); ctx.lineTo(268, 166); ctx.closePath(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(268, 172); ctx.lineTo(360, 208); ctx.lineTo(372, 176); ctx.lineTo(268, 152); ctx.closePath(); ctx.stroke();
   ctx.font = '500 13px "DM Mono", monospace';
-  ctx.fillText('GRIPPER · FRONT VIEW', 58, 84);
+  ctx.fillText('ARM · FRONT VIEW', 58, 84);
   ctx.font = '400 11px "DM Mono", monospace';
   ctx.fillText('SG90 · 2-PRONG · 1x SERVO', 58, 272);
   ctx.fillText('SCALE 1:1', 58, 290);
@@ -2625,10 +2687,10 @@ function inspectStart(id) {
   const lift = id === 'sap1' ? 0.78 : 0.68;
   const reach = id === 'sap1' ? 1.55 : 1.35;
   const awayFromWall = fromPos.z >= 0 ? -1 : 1;   /* stand between the item and the room */
-  const vantage = new THREE.Vector3(fromPos.x, Math.min(fromPos.y + lift, 1.62), fromPos.z + awayFromWall * reach);
+  const vantage = new THREE.Vector3(fromPos.x, Math.min(fromPos.y + lift, 1.85), fromPos.z + awayFromWall * reach);
   flyTo([vantage.x, vantage.y, vantage.z], [fromPos.x, fromPos.y + 0.05, fromPos.z], id);
 
-  const pose = liveInspectPose(dist);
+  const pose = liveInspectPose(dist, id);
 
   const anchor = new THREE.Group();
   anchor.position.copy(fromPos);
@@ -2675,21 +2737,23 @@ function showCard(id) {
   if (!inspectCard) return;
   fillCard(id);
   inspectCard.hidden = false;
-  inspectCard.style.opacity = '0';
   inspectCard.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => inspectCard.classList.add('open'));
 }
 function hideCard() {
   if (!inspectCard) return;
-  inspectCard.hidden = true;
+  inspectCard.classList.remove('open');
   inspectCard.setAttribute('aria-hidden', 'true');
+  window.setTimeout(() => { inspectCard.hidden = true; }, 420);
 }
 const INSPECT_UP = new THREE.Vector3(0, 1, 0);
-function liveInspectPose(dist) {
+const INSPECT_MIN_Y = { hand: 1.34, sap1: 1.56 };
+function liveInspectPose(dist, id) {
   const camPos = camera.position;
   const fwd = new THREE.Vector3();
   camera.getWorldDirection(fwd);
   const baseTarget = camPos.clone().addScaledVector(fwd, dist);
-  baseTarget.y = THREE.MathUtils.clamp(camPos.y - 0.5, 0.85, 1.35);
+  baseTarget.y = THREE.MathUtils.clamp(camPos.y - 0.5, INSPECT_MIN_Y[id] || 0.85, 1.82);
   const m = new THREE.Matrix4().lookAt(baseTarget, camPos, INSPECT_UP);
   const quat = new THREE.Quaternion().setFromRotationMatrix(m);
   return { baseTarget, quat };
@@ -2698,7 +2762,7 @@ function inspectTick(dt, elapsed) {
   const st = inspectState;
   if (!st) return;
   if (st.mode !== 'out') {
-    const pose = liveInspectPose(st.dist);
+    const pose = liveInspectPose(st.dist, st.id);
     st.baseTarget = pose.baseTarget;
     st.targetQuat = pose.quat;
   }
@@ -2727,21 +2791,6 @@ function inspectTick(dt, elapsed) {
   st.anchor.position.set(st.baseTarget.x, st.baseTarget.y + Math.sin(elapsed * 1.5) * 0.035, st.baseTarget.z);
   st.anchor.quaternion.copy(st.targetQuat);
   if (LOOK.id === null) st.spin.rotation.y += dt * 0.42;
-  /* the info rides on the project */
-  if (inspectCard && !inspectCard.hidden && st.mode !== 'out') {
-    const v = st.anchor.position.clone();
-    v.y += st.id === 'sap1' ? 0.52 : 0.42;
-    v.project(camera);
-    if (v.z < 1) {
-      const w = window.innerWidth, h = window.innerHeight;
-      const x = THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * w, 168, w - 168);
-      const y = THREE.MathUtils.clamp((-v.y * 0.5 + 0.5) * h, 96, h - 40);
-      inspectCard.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
-      inspectCard.style.opacity = '1';
-    } else {
-      inspectCard.style.opacity = '0';
-    }
-  }
 }
 function inspectClose() {
   const st = inspectState;
@@ -2819,7 +2868,7 @@ const HOVER_LABELS = {
   nasa:   'THE 48-HOUR FUSE',
   letter: 'THE ENVELOPE · SAY HELLO',
   shelf:  'THE SHELF',
-  hand:   'THE GRIPPER',
+  hand:   'THE ROBOT ARM',
   sap1:   'SAP-1 · BEN EATER',
 };
 const visited = new Set();
@@ -3010,7 +3059,7 @@ function animate(now) {
   /* ambient life */
   dust.rotation.y = elapsed * 0.006;
   clkLedMat.emissiveIntensity = 0.6 + (Math.sin(elapsed * 2.6) > 0 ? 2.1 : 0.35);
-  lampLight.intensity = 9.2 + Math.sin(elapsed * 1.7) * 0.9 + Math.sin(elapsed * 6.3) * 0.45;
+  lampLight.intensity = 5.6 + Math.sin(elapsed * 1.7) * 0.55 + Math.sin(elapsed * 6.3) * 0.3;
   pendantLight.intensity = 14 + Math.sin(elapsed * 1.1 + 2) * 1.1;
 
   renderer.render(scene, camera);
