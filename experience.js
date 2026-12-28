@@ -186,25 +186,46 @@ const PANELS = {
 };
 
 /* ── User SFX drop-in slots (assets/sfx/, see assets/sfx/README.md) ──
-   Every slot plays the visitor-supplied file when it is present, else the
-   local synth/Kenney fallback, so the site is complete before the files land. */
+   Priority chain per slot: your file in assets/sfx/ → bundled MIT-licensed
+   sample from henryjeff/portfolio-website (assets/henry-sfx/, see its
+   README) → local synth/Kenney fallback. */
 const SFX_FILES = {
   mouseClick: 'assets/sfx/mouse-click.wav',
+  mouseUp:    'assets/sfx/mouse-up.wav',
   pcOn:       'assets/sfx/pc-on.wav',
+  keyClack:   'assets/sfx/key-clack.wav',
   errDing:    'assets/sfx/error-ding.wav',
   boot:       'assets/sfx/boot-chime.wav',
   door:       'assets/sfx/door-close.wav',
   tttWin:     'assets/sfx/tictactoe-win.wav',
 };
+const HENRY_SFX = {                       /* MIT © 2024 Henry Heffernan */
+  mouseClick: 'assets/henry-sfx/mouse_down.mp3',
+  mouseUp:    'assets/henry-sfx/mouse_up.mp3',
+  boot:       'assets/henry-sfx/startup.mp3',
+  keyClacks:  ['assets/henry-sfx/key_1.mp3', 'assets/henry-sfx/key_2.mp3', 'assets/henry-sfx/key_3.mp3',
+               'assets/henry-sfx/key_4.mp3', 'assets/henry-sfx/key_5.mp3', 'assets/henry-sfx/key_6.mp3'],
+  office:     'assets/henry-sfx/office.mp3',
+};
+const randOf = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function playSfxChain(urls, volume, fallback) {
+  const list = urls.filter(Boolean);
+  const vol = typeof volume === 'number' ? Math.min(Math.max(volume, 0), 1) : 0.75;
+  const attempt = (i) => {
+    if (i >= list.length) { if (fallback) fallback(); return; }
+    try {
+      const a = new Audio(list[i]);
+      a.preload = 'auto';
+      a.volume = vol;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => attempt(i + 1));
+    } catch (e) { attempt(i + 1); }
+  };
+  attempt(0);
+}
 function playSfx(name, volume, fallback) {
-  const url = SFX_FILES[name];
-  try {
-    const a = new Audio(url);
-    a.preload = 'auto';
-    a.volume = typeof volume === 'number' ? Math.min(Math.max(volume, 0), 1) : 0.75;
-    const p = a.play();
-    if (p && p.catch) p.catch(() => { if (fallback) fallback(); });
-  } catch (e) { if (fallback) fallback(); }
+  const henry = name === 'keyClack' ? randOf(HENRY_SFX.keyClacks) : HENRY_SFX[name];
+  playSfxChain([SFX_FILES[name], henry], volume, fallback);
 }
 
 /* ════════════ 2 · Audio — synthesized, with a quiet room around it ════════════ */
@@ -286,6 +307,21 @@ const AudioKit = (() => {
     src.connect(f); f.connect(g); g.connect(master);
     src.start(t); src.stop(t + dur + 0.03);
   };
+  /* henry-style: the workshop hums with real office ambience (MIT sample);
+     synthesized room tone remains the fallback if the fetch/codec fails */
+  const startOfficeAmbience = () => {
+    const c = ensure(); if (!c || ambStarted) return true;
+    try {
+      const a = new Audio(HENRY_SFX.office);
+      a.loop = true; a.preload = 'auto'; a.volume = 1;
+      const src = c.createMediaElementSource(a);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1000;
+      const g = c.createGain(); g.gain.value = 0.34;
+      src.connect(lp); lp.connect(g); g.connect(master);
+      a.play().then(() => { ambStarted = true; }).catch(() => { ambStarted = false; startAmbience(); });
+      return true;
+    } catch (e) { return false; }
+  };
   const startAmbience = () => {
     const c = ensure(); if (!c || ambStarted) return; ambStarted = true;
     /* room tone: brown noise, lowpassed, slow swell */
@@ -316,7 +352,7 @@ const AudioKit = (() => {
   };
   let stepFlip = false;
   return {
-    unlock() { const c = ensure(); if (c) { startAmbience(); loadClick(); } },
+    unlock() { const c = ensure(); if (c) { if (!startOfficeAmbience()) startAmbience(); loadClick(); } },
     isMuted: () => muted,
     toggle() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.04); return muted; },
     hover:   () => tone(2900, 0.018, 'sine', 0.006),
@@ -815,7 +851,7 @@ screenTex.colorSpace = THREE.SRGBColorSpace;
 const PAGES = ['ABOUT', 'WORK', 'CONTACT', 'TTT'];
 const WIN_TITLES = { ABOUT: 'about-me.txt — Notepad', WORK: 'projects.txt — Notepad', CONTACT: 'contact.txt — Notepad', TTT: 'Tic Tac Toe' };
 const SCREEN_W = 1024, SCREEN_H = 600, TB_Y = 566;
-const MENU_H = 286;
+const MENU_H = 302;
 let screenPage = 0, cursorOn = true, screenMode = 'desktop';   /* desktop | notepad | start | ttt | mines | sysprops */
 
 const blissImg = new Image();
@@ -937,7 +973,7 @@ function drawTaskbar(W, H) {
   sctx.fillText('start', 36, tbY + 22);
   sctx.shadowBlur = 0; sctx.shadowOffsetY = 0;
   /* task button while an app is open */
-  if (['notepad', 'start', 'ttt', 'mines', 'sysprops'].includes(screenMode)) {
+  if (['notepad', 'start', 'ttt', 'mines', 'sysprops', 'credits'].includes(screenMode)) {
     sctx.fillStyle = (screenMode === 'start') ? '#123a7c' : '#1a5cd0';
     sctx.beginPath(); sctx.roundRect(104, tbY + 5, 210, 24, 3); sctx.fill();
     sctx.strokeStyle = 'rgba(0,0,0,.4)'; sctx.lineWidth = 1;
@@ -946,7 +982,8 @@ function drawTaskbar(W, H) {
     const taskLabel = screenMode === 'notepad' ? WIN_TITLES[PAGES[screenPage]]
       : screenMode === 'ttt' ? 'tic-tac-toe.exe'
       : screenMode === 'mines' ? 'minesweeper.exe'
-      : screenMode === 'sysprops' ? 'sysprops.exe' : '';
+      : screenMode === 'sysprops' ? 'sysprops.exe'
+      : screenMode === 'credits' ? 'credits.exe' : '';
     sctx.fillText(taskLabel, 112, tbY + 21);
   }
   /* tray + tiny glyphs + live clock */
@@ -1017,6 +1054,7 @@ const ICONS = [
   { page: 'TTT',     y: 236, label: 'Tic Tac Toe', glyph: glyphTtt },
   { page: 'MINES',   y: 310, label: 'Minesweeper', glyph: glyphMine },
   { page: 'SYS',     y: 384, label: 'System',      glyph: glyphChip },
+  { page: 'CREDITS', y: 458, label: 'Credits',     glyph: glyphStar },
 ];
 function drawStartMenu() {
   const mw = 236, mh = MENU_H, mx = 4, my = TB_Y - mh;
@@ -1065,6 +1103,7 @@ const START_ITEMS = [
   { label: 'Tic Tac Toe', glyph: glyphTtt,      page: 'TTT' },
   { label: 'Minesweeper', glyph: glyphMine,     page: 'MINES' },
   { label: 'System',      glyph: glyphChip,     page: 'SYS' },
+  { label: 'Credits',     glyph: glyphStar,     page: 'CREDITS' },
 ];
 const MENU_FOOTER = { x: 4, y: TB_Y - 26, w: 236, h: 24 };
 
@@ -1369,6 +1408,71 @@ function drawMines() {
 }
 window.setInterval(() => { if (screenMode === 'mines' && mineState === 'playing') drawScreen(); }, 1000);
 
+/* ── credits: who built this machine (doubles as attribution) ── */
+const CREDITS_LINES = [
+  ['HEAD', 'ZY Showcase 2026 is built with'],
+  ['ROW', 'Three.js r188 · vanilla JS · zero frameworks'],
+  ['ROW', 'Every model and texture drawn in code'],
+  ['GAP'],
+  ['HEAD', 'Sounds & samples'],
+  ['ROW', 'Boot chime, mouse, key clacks, office ambience:'],
+  ['ROW', 'Henry Heffernan — github.com/henryjeff/portfolio-website,'],
+  ['ROW', 'MIT license © 2024 (see assets/henry-sfx/LICENSE.md)'],
+  ['ROW', 'Mouse click — Kenney, Interface Sounds (CC0)'],
+  ['GAP'],
+  ['HEAD', 'Also inside'],
+  ['ROW', 'Bliss-style wallpaper on the monitor'],
+  ['ROW', 'AERO-DELTA logo — the AERO-DELTA team'],
+  ['GAP'],
+  ['HEAD', 'Thanks'],
+  ['ROW', 'NASA Space Apps · Meraki Studios'],
+  ['ROW', 'and you, for walking the room'],
+];
+function creditsLayout() {
+  const winW = 500, winH = 424;
+  return { winX: Math.round((SCREEN_W - winW) / 2 - 62), winY: 40, winW, winH };
+}
+function creditsOkRect() { const L = creditsLayout(); return { x: L.winX + L.winW / 2 - 37, y: L.winY + L.winH - 38, w: 74, h: 23 }; }
+function creditsCloseRect() { const L = creditsLayout(); return { x: L.winX + L.winW - 26, y: L.winY + 5, w: 17, h: 17 }; }
+function glyphStar(cx, cy) {
+  sctx.fillStyle = '#f7c948';
+  sctx.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const r = k % 2 === 0 ? 12.5 : 5.4;
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+    if (k === 0) sctx.moveTo(px, py); else sctx.lineTo(px, py);
+  }
+  sctx.closePath(); sctx.fill();
+  sctx.strokeStyle = '#7a5b10'; sctx.lineWidth = 1.5; sctx.stroke();
+}
+function drawCredits() {
+  const L = creditsLayout();
+  drawXpWindow(sctx, L.winX, L.winY, L.winW, L.winH, 'Credits', null);
+  let y = L.winY + 56;
+  CREDITS_LINES.forEach(([kind, text]) => {
+    if (kind === 'GAP') { y += 10; return; }
+    if (kind === 'HEAD') {
+      sctx.fillStyle = '#003c74'; sctx.font = '700 13px Tahoma, sans-serif';
+      sctx.fillText(text, L.winX + 24, y);
+      y += 19;
+    } else {
+      sctx.fillStyle = '#1e1e14'; sctx.font = '400 11.5px Tahoma, sans-serif';
+      sctx.fillText(text, L.winX + 34, y);
+      y += 15.5;
+    }
+  });
+  const r = creditsOkRect();
+  const g = sctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+  g.addColorStop(0, '#fdfcf8'); g.addColorStop(0.5, '#ece9d8'); g.addColorStop(1, '#d2cfc0');
+  sctx.fillStyle = g;
+  sctx.beginPath(); sctx.roundRect(r.x, r.y, r.w, r.h, 3); sctx.fill();
+  sctx.strokeStyle = '#0054e3'; sctx.lineWidth = 1.4; sctx.stroke();
+  sctx.fillStyle = '#1e1e14'; sctx.font = '400 11.5px Tahoma, sans-serif'; sctx.textAlign = 'center';
+  sctx.fillText('OK', r.x + r.w / 2, r.y + 16);
+  sctx.textAlign = 'left';
+}
+
 /* ── system properties: the machine's ID card, straight from the POST ── */
 function sysLayout() {
   const winW = 480, winH = 356;
@@ -1457,6 +1561,7 @@ function drawScreen() {
 
   if (screenMode === 'mines') drawMines();
   else if (screenMode === 'sysprops') drawSysProps();
+  else if (screenMode === 'credits') drawCredits();
   else if (screenMode === 'notepad' || screenMode === 'start' || screenMode === 'ttt') {
     const page = PAGES[screenPage];
     if (screenMode === 'ttt') drawTtt();
@@ -1468,34 +1573,41 @@ function drawScreen() {
 
       if (page === 'ABOUT') {
         /* ═══════════════════════════════════════════════════
-           ABOUT ME — structure is final, copy is a placeholder.
-           Zeyad dictates the final words; swap the strings in
-           ABOUT_SECTIONS and the draw loop below. One line per
-           section, keep keys short. Same copy lands in the 3D
-           panel (PANELS.about) further up this file.
+           ABOUT ME — section flow mirrors the 2022 genre:
+           name → About Me → My Hobbies. Wording is a placeholder.
+           Zeyad dictates the final copy: swap the strings in the
+           two blocks below. Keep the labels short. Same copy lands
+           in the 3D panel (PANELS.about) further up this file.
            ═══════════════════════════════════════════════════ */
-        const ABOUT_SECTIONS = [
+        const ABOUT_ROWS = [
           ['WHO',        'Zeyad — student engineer · Meraki Studios'],
-          ['WHAT',       'software & embedded systems — machines that make life easier to understand'],
-          ['EXPERIENCE', 'NASA Space Apps · CORTEX (neuro-imaging ML) · ToDo CRUD API shipped'],
           ['BUILDING',   'CORTEX — neuro-imaging ML, brain tumors'],
-          ['BENCH',      'breadboard SAP-1 · robot arm, one servo at a time'],
-          ['INTO',       'physics · electronics · space · medicine'],
+          ['EXPERIENCE', 'NASA Space Apps · CORTEX · ToDo CRUD API shipped'],
           ['HOW',        'developer by logic · creator by instinct'],
           ['STATUS',     'open to interesting problems — write me'],
         ];
-        sctx.fillStyle = '#003c74'; sctx.font = '700 28px Tahoma, sans-serif';
+        sctx.fillStyle = '#003c74'; sctx.font = '700 27px Tahoma, sans-serif';
         sctx.fillText('ZEYAD YASSER', tx, y);
         sctx.fillStyle = '#1f7a1f'; sctx.font = '400 12.5px Tahoma, sans-serif';
-        sctx.fillText('software & embedded systems — machines that make life easier to understand', tx, y + 21);
+        sctx.fillText('Welcome — thanks for walking the room.', tx, y + 19);
         sctx.strokeStyle = '#c8c8c0'; sctx.lineWidth = 1.5;
-        sctx.beginPath(); sctx.moveTo(tx, y + 36); sctx.lineTo(winX + winW - 22, y + 36); sctx.stroke();
-        let ry = y + 62;
-        ABOUT_SECTIONS.forEach(([k, v]) => {
+        sctx.beginPath(); sctx.moveTo(tx, y + 33); sctx.lineTo(winX + winW - 22, y + 33); sctx.stroke();
+        sctx.fillStyle = '#003c74'; sctx.font = '700 15px Tahoma, sans-serif';
+        sctx.fillText('About Me', tx, y + 60);
+        let ry = y + 86;
+        ABOUT_ROWS.forEach(([k, v]) => {
           sctx.fillStyle = '#003c74'; sctx.font = '700 10.5px Tahoma, sans-serif'; sctx.fillText(k, tx, ry);
-          sctx.fillStyle = '#1e1e14'; sctx.font = '400 12.5px Tahoma, sans-serif'; sctx.fillText(v, tx + 102, ry);
-          ry += 27;
+          sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif'; sctx.fillText(v, tx + 102, ry);
+          ry += 25;
         });
+        sctx.strokeStyle = '#e0e0d6'; sctx.lineWidth = 1;
+        sctx.beginPath(); sctx.moveTo(tx, ry + 4); sctx.lineTo(winX + winW - 22, ry + 4); sctx.stroke();
+        sctx.fillStyle = '#003c74'; sctx.font = '700 15px Tahoma, sans-serif';
+        sctx.fillText('My Hobbies', tx, ry + 30);
+        sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif';
+        sctx.fillText('physics · electronics · space · medicine', tx, ry + 52);
+        sctx.fillStyle = '#3f3f2a'; sctx.font = '400 11.5px Tahoma, sans-serif';
+        sctx.fillText('the bench: breadboard SAP-1 · robot arm, one servo at a time', tx, ry + 72);
       } else if (page === 'WORK') {
         sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
         sctx.fillText('C:\\PROJECTS', tx, y - 8);
@@ -3018,6 +3130,14 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { keysDown.delete(e.code); });
 window.addEventListener('blur', () => keysDown.clear());
 
+/* henry-style keyboard clack on real keys (not auto-repeat) */
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  if (e.key && (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) playSfx('keyClack', 0.3, null);
+});
+/* henry-style soft tick when the mouse comes up */
+window.addEventListener('pointerup', () => playSfx('mouseUp', 0.3, null), { passive: true });
+
 /* ── pointer lock ── */
 const isCoarse = window.matchMedia('(pointer: coarse)').matches;
 function refreshLockHint() {
@@ -3183,6 +3303,11 @@ function monitorHitTest(px, py) {
     if (inRect(sysOkRect()) || inRect(sysCancelRect())) return 'sys:ok';
     return null;
   }
+  if (screenMode === 'credits') {
+    if (inRect(creditsCloseRect())) return 'close';
+    if (inRect(creditsOkRect())) return 'sys:ok';
+    return null;
+  }
   if (screenMode === 'start') {
     for (let i = 0; i < START_ITEMS.length; i++) if (inRect(menuItemRect(i))) return 'app:' + START_ITEMS[i].page;
     if (inRect(MENU_FOOTER)) return 'turnoff';
@@ -3202,6 +3327,7 @@ function openNotepad(page) {
   if (page === 'TTT') { screenMode = 'ttt'; AudioKit.open(); drawScreen(); return; }
   if (page === 'MINES') { screenMode = 'mines'; AudioKit.open(); drawScreen(); return; }
   if (page === 'SYS') { screenMode = 'sysprops'; AudioKit.open(); drawScreen(); return; }
+  if (page === 'CREDITS') { screenMode = 'credits'; AudioKit.open(); drawScreen(); return; }
   screenPage = PAGES.indexOf(page);
   screenMode = 'notepad';
   AudioKit.open();
