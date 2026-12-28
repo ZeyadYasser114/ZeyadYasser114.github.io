@@ -18,10 +18,11 @@ engineering, and creative practice.
 
 ## Interaction
 
-- **Drag** to look around the room (clamped first-person feel)
-- **Click what catches the light** — the monitor, the three project frames, the envelope, the bookshelf
-- **Esc** or the backdrop closes the detail panel and returns to the room
-- Fully keyboard accessible panels, synthesized sound effects (mutable), reduced-motion support
+- **WASD / arrow keys** to walk, **Shift** to sprint — collide with the desk, shelf and plant
+- **Drag** to look around (left half of the screen is a move-stick and the right half is look on touch devices)
+- **Click what catches the light** — the monitor (it runs a live `ABOUT / WORK / NOW / CONTACT` terminal), four posters (CORTEX, AERO-DELTA, ToDo API, NASA Space Apps), the envelope, the bookshelf
+- **Esc** or the backdrop closes the detail panel and returns you to the room
+- Synthesized room tone + SFX (mutable), keyboard-focusable panels, reduced-motion support
 
 ## Running locally
 
