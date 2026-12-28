@@ -22,11 +22,12 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 
 ## Boot → OS flow
 
-BIOS POST → **start** card → the **full-screen showcase OS** (HOME / ABOUT /
-EXPERIENCE / PROJECTS / CONTACT, left navbar, X or `Esc` to step into the
-3D workshop). Clicking the monitor reopens the OS; the nav's **DESK PC**
-entry drops you into the old-school CRT desktop on the monitor instead
-(Minesweeper, System Properties, Credits, TTT — everything we built for it).
+BIOS POST → **start** card → the 3D workshop. Walk up to the monitor and
+click it — the camera pulls in and the **full-screen showcase OS** wakes
+up on the glass (HOME / ABOUT / EXPERIENCE / PROJECTS / CONTACT, left
+navbar). `Esc` or the **✕** steps back into the room. The nav's **DESK PC**
+entry drops you into the old-school CRT desktop instead (Minesweeper,
+System Properties, Credits, TTT).
 
 ## Controls
 
@@ -57,8 +58,9 @@ entry drops you into the old-school CRT desktop on the monitor instead
   you at the railing
 - **The boot**: a ZYBIOS power-on self test prints while the 3D room builds,
   then a black-and-white showcase card waits for a real click — `start` — and
-  the showcase OS fades in with the startup chime. `Esc` skips the POST,
-  `Enter` starts the showcase. `Esc` again (or the ✕) returns to the room
+  the room slowly fades in with the startup chime. `Esc` skips the POST,
+  `Enter` starts the showcase. Click **the monitor** to wake the OS; `Esc`
+  (or the ✕) returns to the room
 - Sound is synthesized in the browser (rainy NYC night ambience — muffled
   rain, sub hum, distant thunder and a far horn; footsteps; UI tones) plus
   MIT samples from [henryjeff/portfolio-website](https://github.com/henryjeff/portfolio-website)

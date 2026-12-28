@@ -3269,8 +3269,17 @@ function pickInteractable() {
   const hits = raycaster.intersectObjects(hitMeshes, false);
   return hits.length ? hits[0].object.userData.interactId : null;
 }
+function openShowcasePC() {
+  /* Henry: you walk up to the machine and wake it — not a separate page */
+  playSfx('mouseClick', 0.35, null);
+  playSfx('pcOn', 0.5, () => AudioKit.pcOn());
+  keysDown.clear();
+  if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
+  flyTo([0, 1.4, -3.3], [0, 1.4, -4.267], 'monitor');
+  window.setTimeout(() => openOS('home'), 850);
+}
 function openInteractable(id) {
-  if (id === 'about') { AudioKit.select(); openOS('home'); return; }
+  if (id === 'about') { openShowcasePC(); return; }
   AudioKit.select();
   openPanel(id);
 }
@@ -3718,13 +3727,14 @@ function openOS(page) {
   osOpen = true;
   if (osClose) { try { osClose.focus({ preventScroll: true }); } catch { /* noop */ } }
 }
-function closeOS() {
+function closeOS(flyBack = true) {
   if (!osFullscreen || !osOpen) return;
   osFullscreen.classList.remove('open');
   document.body.classList.remove('os-open');
   osOpen = false;
   window.clearTimeout(osHideTimer);
   osHideTimer = window.setTimeout(() => { osFullscreen.hidden = true; }, 600);
+  if (flyBack) flyHome(0.9);
 }
 if (osNavLinks) osNavLinks.addEventListener('click', (e) => {
   const btn = e.target.closest('.os-nav-link');
@@ -3737,9 +3747,13 @@ if (osFullscreen) [...osFullscreen.querySelectorAll('[data-goto]')].forEach((btn
 });
 if (osClose) osClose.addEventListener('click', () => { AudioKit.back(); closeOS(); });
 if (osExit)  osExit.addEventListener('click', () => { AudioKit.back(); closeOS(); });
+if (osFullscreen) osFullscreen.addEventListener('pointerdown', () => {
+  if (osOpen) playSfx('mouseClick', 0.3, null);
+}, { passive: true });
+
 if (osDeskPc) osDeskPc.addEventListener('click', () => {
   AudioKit.select();
-  closeOS();
+  closeOS(false);
   enterMonitorMode();
 });
 
@@ -3754,9 +3768,6 @@ function enterRoom() {
   startOverlay.classList.add('hidden');
   document.body.classList.add('room-entered');
   refreshLockHint();
-  /* START boots straight into the showcase OS — the room lives behind it,
-     revealed with Esc/X */
-  openOS('home');
   window.setTimeout(() => { if (hint) hint.classList.add('gone'); }, 9000);
 }
 /* the inline BIOS boot script calls this when the room is ready */
