@@ -15,24 +15,82 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="experience.css">
   <script>
-    /* boot watchdog: if the 3D module never comes up, explain honestly and offer the classic site */
+    /* CMD boot: prints a fake BIOS/boot log while the module builds,
+       then auto-starts the room. Pure inline JS — no dependency on the scene. */
     window.__roomReady = false;
     window.__bootError = '';
     window.addEventListener('error', function (e) {
       if (window.__bootError) return;
       window.__bootError = (e && e.error && e.error.message) || (e && e.message) || 'unknown error';
-    });
-    window.setTimeout(function () {
-      if (window.__roomReady) return;
-      var btn = document.getElementById('enterBtn');
+    }, true);
+    (function () {
+      var log = document.getElementById('cmdLog');
+      var bar = document.getElementById('cmdBar');
+      var win = document.getElementById('cmdWindow');
       var fallback = document.getElementById('startFallback');
-      if (btn) btn.style.display = 'none';
-      if (fallback) fallback.hidden = false;
-      var detail = document.getElementById('startError');
-      if (detail) {
-        if (window.__bootError) { detail.textContent = 'Details: ' + window.__bootError; detail.hidden = false; }
+      if (!log) return;
+      var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var LINES = [
+        ['C:\\> BOOT WORKSHOP.SYS', 'cmd-echo'],
+        ['ZEYAD YASSER INTERACTIVE BIOS · 2026.12', 'cmd-dim'],
+        ['', ''],
+        ['Memory check ............ 65536K OK', ''],
+        ['Detecting GPU ........... OK', ''],
+        ['Mounting /dev/bench ..... OK', ''],
+        ['Loading room textures ... OK', ''],
+        ['Linking scene graph ..... OK', ''],
+        ['Reticulating splines .... OK', 'cmd-dim']
+      ];
+      function printLine(text, cls) {
+        var div = document.createElement('div');
+        div.className = 'cmd-line' + (cls ? ' ' + cls : '');
+        div.textContent = text;
+        log.appendChild(div);
       }
-    }, 9000);
+      function printAll() { LINES.forEach(function (l) { printLine(l[0], l[1]); }); }
+      function finishBoot() {
+        var ov = document.getElementById('startOverlay');
+        if (window.__enterRoom) { try { window.__enterRoom(); return; } catch (err) { window.__bootError = String(err && err.message || err); } }
+        if (ov) ov.classList.add('hidden');
+      }
+      if (REDUCED) {
+        printAll();
+        if (bar) bar.textContent = '[████████████████████] 100%';
+      } else {
+        LINES.forEach(function (l, i) { window.setTimeout(function () { printLine(l[0], l[1]); }, 120 + i * 130); });
+      }
+      var prog = 0;
+      var barTimer = window.setInterval(function () {
+        if (window.__roomReady) return;
+        prog = Math.min(prog + 2 + Math.random() * 6, 92);
+        var filled = Math.floor(prog / 5), out = '';
+        for (var k = 0; k < 20; k++) out += k < filled ? '█' : '░';
+        if (bar) bar.textContent = '[' + out + '] ' + Math.floor(prog) + '%';
+      }, 110);
+      var waited = 0;
+      var poll = window.setInterval(function () {
+        waited += 90;
+        if (window.__roomReady) {
+          window.clearInterval(poll); window.clearInterval(barTimer);
+          if (bar) bar.textContent = '[████████████████████] 100%';
+          printLine('C:\> START WORKSHOP.EXE', 'cmd-echo');
+          printLine('Fetching Zeyad Yasser ....... OK', '');
+          printLine('', '');
+          printLine('WELCOME.', 'cmd-ok');
+          window.setTimeout(finishBoot, REDUCED ? 60 : 700);
+          return;
+        }
+        if (waited > 15000 || window.__bootError) {
+          window.clearInterval(poll); window.clearInterval(barTimer);
+          printLine('C:\> START WORKSHOP.EXE', 'cmd-echo');
+          printLine('ERROR 0xBOOT — THE 3D ROOM COULD NOT START', 'cmd-err');
+          var detail = document.getElementById('startError');
+          if (detail && window.__bootError) { detail.textContent = 'Details: ' + window.__bootError; detail.hidden = false; }
+          if (win) win.classList.add('cmd-failed');
+          if (fallback) fallback.hidden = false;
+        }
+      }, 90);
+    })();
   </script>
   <script type="module" src="experience.js"></script>
   <title>Zeyad Yasser — Step Inside</title>
@@ -80,6 +138,9 @@
     <div class="panel-links" id="panelLinks"></div>
     <button class="panel-back" id="panelBack" type="button">← BACK TO THE ROOM</button>
   </aside>
+
+  <!-- ── Inspect float backdrop: blurs the room behind the project ── -->
+  <div class="inspect-backdrop" id="inspectBackdrop" hidden aria-hidden="true"></div>
 
   <!-- ── The monitor's desktop · Windows XP ───────────────── -->
   <div class="pc-shell" id="pcShell" role="dialog" aria-modal="true" aria-label="Zeyad's Windows XP desktop" hidden>
@@ -246,35 +307,33 @@
     </div>
   </div>
 
-  <!-- ── Start overlay ───────────────────────────────── -->
-  <div class="start-overlay" id="startOverlay">
-    <div class="start-glow" aria-hidden="true"></div>
-    <div class="start-inner">
-      <p class="start-eyebrow"><span class="start-dot"></span>ZEYAD YASSER <i>·</i> INTERACTIVE PORTFOLIO 2026</p>
-      <h1 class="start-title">STEP INSIDE<br>THE <em>WORKSHOP.</em></h1>
-      <p class="start-copy">A room holding the things I build: a medical-imaging prototype, a lunar south pole pitch, a REST API without the clever tricks, a five-servo hand, one homemade computer. Walk in. Open things. Stay a while.</p>
-
-      <button class="start-btn" id="enterBtn" type="button" disabled>
-        <span class="start-btn-label" id="enterLabel">BUILDING THE ROOM…</span>
-        <span class="start-btn-arrow" aria-hidden="true">→</span>
-      </button>
-
-      <div class="start-fallback" id="startFallback" hidden>
-        <p><strong>The 3D room couldn't start.</strong><br>Graphics acceleration being on should be enough — this is usually a stale cache or a transient failure. Reload to try again.</p>
-        <p><a href="./">Reload →</a> &nbsp;·&nbsp; <a href="classic.html">View the classic version instead →</a></p>
-        <p class="start-error" id="startError" hidden></p>
+  <!-- ── Boot screen: cmd.exe building the room, then auto-starts ── -->
+  <div class="start-overlay" id="startOverlay" role="status" aria-label="Loading the 3D workshop">
+    <div class="cmd-window" id="cmdWindow">
+      <div class="cmd-titlebar">
+        <svg class="cmd-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="1.5" fill="#0c0c0c" stroke="#fff" stroke-width="1.1"/><path d="M4 6.5 7 9l-3 2.5M8.5 11.5H12" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="cmd-title">C:\BOOT.BAT — WORKSHOP.EXE</span>
+        <span class="cmd-closebox" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>
       </div>
-
-      <div class="start-foot">
-        <span>WASD TO MOVE · MOUSE LOOKS · <b>LCTRL</b> TOGGLES THE MOUSE</span>
-        <span class="start-foot-sep">/</span>
-        <a href="classic.html">NO 3D? CLASSIC VERSION →</a>
+      <div class="cmd-body" id="cmdBody">
+        <div id="cmdLog" aria-hidden="true"></div>
+        <div class="cmd-bar" id="cmdBar">[░░░░░░░░░░░░░░░░░░░░] 0%</div>
+        <div class="cmd-caret-line"><span class="cmd-prompt">C:\&gt;</span><span class="cmd-caret" aria-hidden="true"></span></div>
+      </div>
+      <div class="cmd-foot">
+        <span>ZEYAD YASSER · INTERACTIVE PORTFOLIO 2026</span>
+        <a href="classic.html">SKIP TO CLASSIC →</a>
       </div>
     </div>
-    <div class="start-corner start-corner-tl" aria-hidden="true">ZY—2026</div>
-    <div class="start-corner start-corner-tr" aria-hidden="true">FIELD NOTES 001—026</div>
-    <div class="start-corner start-corner-bl" aria-hidden="true">ZEWAIL CITY · EGYPT</div>
-    <div class="start-corner start-corner-br" aria-hidden="true">OBSERVE / BUILD / ITERATE</div>
+
+    <div class="start-fallback" id="startFallback" hidden>
+      <p><strong>The 3D room couldn't start.</strong><br>Graphics acceleration being on should be enough — this is usually a stale cache or a transient failure. Reload to try again.</p>
+      <p><a href="./">Reload →</a> &nbsp;·&nbsp; <a href="classic.html">View the classic version instead →</a></p>
+      <p class="start-error" id="startError" hidden></p>
+    </div>
+    <noscript>
+      <div class="cmd-noscript">JavaScript is off, so the 3D workshop can't boot. <a href="classic.html">Open the classic site →</a></div>
+    </noscript>
   </div>
 </body>
 </html>
