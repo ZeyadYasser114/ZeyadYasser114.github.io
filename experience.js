@@ -2277,10 +2277,10 @@ const pullTagCanvas = document.createElement('canvas');
 pullTagCanvas.width = 512; pullTagCanvas.height = 240;
 const pullTagCtx = pullTagCanvas.getContext('2d');
 const pullTagTex = new THREE.CanvasTexture(pullTagCanvas);
-tagTex.colorSpace = THREE.SRGBColorSpace;
+pullTagTex.colorSpace = THREE.SRGBColorSpace;
 const pullTagMesh = new THREE.Mesh(
   new THREE.PlaneGeometry(0.46, 0.215),
-  new THREE.MeshBasicMaterial({ map: tagTex, transparent: true, opacity: 0, depthWrite: false })
+  new THREE.MeshBasicMaterial({ map: pullTagTex, transparent: true, opacity: 0, depthWrite: false })
 );
 pullTagMesh.renderOrder = 7; pullTagMesh.visible = false; scene.add(pullTagMesh);
 let pullTagFade = 0, pullTagFadingOut = false;
