@@ -17,7 +17,8 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 | `assets/aero-delta-logo.jpeg` | Source file for the logo (kept) |
 | `assets/bliss.jpg` | Bliss-style hill wallpaper for the monitor's Windows XP desktop |
 | `assets/ui-click.wav` | UI mouse click — gain-baked edit of click_002 from [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds) (CC0), faint but audible |
-| `assets/sfx/` | **Your sound-effect drop-in folder.** See `assets/sfx/README.md` for the file names to supply; every sound falls back to a synth/CC0 stand-in until then |
+| `assets/sfx/` | **Your sound-effect drop-in folder.** See `assets/sfx/README.md` for the file names to supply; every sound falls back to a bundled stand-in until then |
+| `assets/henry-sfx/` | MIT-licensed samples from [henryjeff/portfolio-website](https://github.com/henryjeff/portfolio-website) (boot chime, mouse, key clacks, office ambience). License text in that folder — keep it there |
 
 ## Controls
 
@@ -31,9 +32,10 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
   (green `start` button), a taskbar with a live clock, menu bars, and tray
   glyphs. Clicking icons opens real apps: About Me and Projects in Notepad,
   Contact, a playable Tic Tac Toe (unbeatable minimax machine), a playable
-  **Minesweeper** (9×9, ten mines, right-click flags) and a **System
-  Properties** easter egg straight out of the BIOS POST. `Esc`
-  steps back to the room; the Start menu's *Turn Off XP* does the same
+  **Minesweeper** (9×9, ten mines, right-click flags), a **System Properties**
+  easter egg straight out of the BIOS POST, and a **Credits** window (which
+  also carries the MIT attribution). `Esc` steps back to the room; the Start
+  menu's *Turn Off XP* does the same
 - **Click the robot arm or the SAP-1**: you fly in close; the write-up opens as
   a paper datasheet pinned to the right edge while the project floats in front
   of you and you drag to spin it. `Esc` slides the sheet away and flies you
@@ -82,8 +84,13 @@ stubbed jsdom (WebGL/2D) environment and drives the boot flow end to end
 Inspired by the first-person 3D portfolio genre popularized by
 [henryheffernan.com](https://henryheffernan.com/). All geometry and textures
 are generated procedurally in code; the boot screen and the start card are an
-original tribute written for this site, not Heffernan's files or text. The
-AERO-DELTA poster uses the team's own logo asset.
+original tribute written for this site. **Sound samples** (boot chime, mouse
+down/up, key clacks, office ambience) are copied from his MIT-licensed
+[portfolio-website](https://github.com/henryjeff/portfolio-website) with the
+license text kept in `assets/henry-sfx/LICENSE.md`. The 2D OS repo
+(portfolio-inner-site) carries no license, so nothing from it is bundled —
+its ideas were re-implemented here. The AERO-DELTA poster uses the team's
+own logo asset.
 
 ## About Me copy
 
