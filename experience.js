@@ -457,7 +457,7 @@ leftWall.rotation.y = Math.PI / 2;
 /* right wall: rebuilt as segments around the balcony door below */
 const ceiling = plane(ROOM.W, ROOM.D, ceilMat, 0, ROOM.H, 0);
 ceiling.rotation.x = Math.PI / 2;
-[backWall, frontWall, leftWall, rightWall, ceiling].forEach(m => { m.receiveShadow = true; });
+[backWall, frontWall, leftWall, ceiling].forEach(m => { m.receiveShadow = true; });
 
 const bbMat = std({ color: 0x12171b, roughness: 0.6 });
 box(ROOM.W, 0.1, 0.03, bbMat, 0, 0.05, -ROOM.D / 2 + 0.02);

@@ -15,14 +15,23 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="experience.css">
   <script>
-    /* boot watchdog: if the 3D module never comes up, offer the classic site */
+    /* boot watchdog: if the 3D module never comes up, explain honestly and offer the classic site */
     window.__roomReady = false;
+    window.__bootError = '';
+    window.addEventListener('error', function (e) {
+      if (window.__bootError) return;
+      window.__bootError = (e && e.error && e.error.message) || (e && e.message) || 'unknown error';
+    });
     window.setTimeout(function () {
       if (window.__roomReady) return;
       var btn = document.getElementById('enterBtn');
       var fallback = document.getElementById('startFallback');
       if (btn) btn.style.display = 'none';
       if (fallback) fallback.hidden = false;
+      var detail = document.getElementById('startError');
+      if (detail) {
+        if (window.__bootError) { detail.textContent = 'Details: ' + window.__bootError; detail.hidden = false; }
+      }
     }, 9000);
   </script>
   <script type="module" src="experience.js"></script>
@@ -251,8 +260,9 @@
       </button>
 
       <div class="start-fallback" id="startFallback" hidden>
-        <p><strong>This experience needs WebGL.</strong><br>Your browser either doesn't support it or has it turned off.</p>
-        <p><a href="classic.html">View the classic version instead →</a></p>
+        <p><strong>The 3D room couldn't start.</strong><br>Graphics acceleration being on should be enough — this is usually a stale cache or a transient failure. Reload to try again.</p>
+        <p><a href="./">Reload →</a> &nbsp;·&nbsp; <a href="classic.html">View the classic version instead →</a></p>
+        <p class="start-error" id="startError" hidden></p>
       </div>
 
       <div class="start-foot">
