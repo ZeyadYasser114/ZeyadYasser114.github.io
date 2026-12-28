@@ -3458,7 +3458,8 @@ function inspectStart(id) {
   const vantageQuat = new THREE.Quaternion().setFromRotationMatrix(lookM);
   flyTo([vantage.x, vantage.y, vantage.z], [fromPos.x, fromPos.y, fromPos.z], id);
 
-  const pose = inspectPoseFor(vantage, vantageQuat, id, fitRH, fitRV, halfY);
+  const he = { x: size.x / 2, y: size.y / 2, z: size.z / 2 };
+  const pose = inspectPoseFor(vantage, vantageQuat, id, he);
 
   const anchor = new THREE.Group();
   anchor.position.copy(fromPos);
@@ -3470,8 +3471,7 @@ function inspectStart(id) {
   spin.attach(obj);            /* obj now lives at anchor > spin > obj */
 
   inspectState = {
-    id, obj, anchor, spin, fitRH, fitRV, halfY,
-    faceCam: id === 'sap1',
+    id, obj, anchor, spin, fitRH, fitRV, halfY, he,
     baseTarget: pose.baseTarget, targetQuat: pose.quat,
     fromPos, fromQuat, toParent, toLocalPos, toLocalQuat,
     t: 0, dur: REDUCED ? 0.01 : 0.85, mode: 'in',
@@ -3529,7 +3529,10 @@ function inspectNdc() {
    Computed from the FINAL camera pose (post fly-to) so the target is fixed for the
    whole flight — recomputing from the live camera used to swing the model through
    the room into the far wall early in the tween */
-function inspectPoseFor(camPos, camQuat, id, fitRH, fitRV, halfY) {
+/* numeric fit: sweep the whole turntable cycle and require every corner of the posed
+   bounding box to stay inside the frame, out of the datasheet, and above the bench.
+   (Closed-form extents kept underestimating once a corner dips toward the camera.) */
+function inspectPoseFor(camPos, camQuat, id, he) {
   const tmpCam = camera.clone();
   tmpCam.position.copy(camPos);
   tmpCam.quaternion.copy(camQuat);
@@ -3538,24 +3541,60 @@ function inspectPoseFor(camPos, camQuat, id, fitRH, fitRV, halfY) {
   const ndc = inspectNdc();
   const p = new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(tmpCam);
   const dir = p.sub(camPos).normalize();
-  const vHalf = THREE.MathUtils.degToRad(tmpCam.fov * 0.5);
-  const hHalf = Math.atan(Math.tan(vHalf) * tmpCam.aspect);
-  const sheetPx = window.innerWidth > 720 ? Math.min(330, window.innerWidth * 0.92) + 16 : 0;
-  const freeFrac = THREE.MathUtils.clamp((window.innerWidth - sheetPx) / window.innerWidth, 0.4, 1);
-  const fill = 0.6;
-  const dV = fitRV / (Math.tan(vHalf) * fill);
-  const dH = fitRH / (Math.tan(hHalf) * freeFrac * fill);
-  const dist = Math.max(dV, dH, 0.9);
-  const baseTarget = camPos.clone().addScaledVector(dir, dist);
-  baseTarget.y = Math.max(baseTarget.y, benchTopY + halfY + 0.06);   /* stays clear of the bench top — never clip into it */
-  let quat;
-  if (id === 'sap1') {
-    /* the bench build lies flat, face-up — pitch the board to face you (like a floating display card) */
-    const dirToCam = camPos.clone().sub(baseTarget).normalize();
-    quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirToCam);
-  } else {
+  const small = window.innerWidth <= 720;
+  const sheetPx = small ? 0 : Math.min(330, window.innerWidth * 0.92) + 16;
+  const freeRight = small ? 0.95 : ((window.innerWidth - sheetPx) / (window.innerWidth * 0.5)) - 1 - 0.04;
+  const xMin = small ? -0.95 : -0.98, xMax = freeRight;
+  const yMin = -0.93, yMax = 0.93;
+  const corners = [];
+  for (const x of [-he.x, he.x]) for (const y of [-he.y, he.y]) for (const z of [-he.z, he.z]) {
+    corners.push(new THREE.Vector3(x, y, z));
+  }
+  const ONE = new THREE.Vector3(1, 1, 1);
+  const spinAxis = new THREE.Vector3(0, 1, 0);
+  const STEPS = 36;
+  const m4 = new THREE.Matrix4();
+  const measure = (baseTarget, quat) => {
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minWorldY = 1e9;
+    for (let i = 0; i < STEPS; i++) {
+      const a = (i / STEPS) * Math.PI * 2;
+      const R = quat.clone().multiply(new THREE.Quaternion().setFromAxisAngle(spinAxis, a));
+      m4.compose(baseTarget, R, ONE);
+      for (const off of corners) {
+        const c = off.clone().applyMatrix4(m4);
+        if (c.y < minWorldY) minWorldY = c.y;
+        const v = c.project(tmpCam);
+        if (v.x < minX) minX = v.x;
+        if (v.x > maxX) maxX = v.x;
+        if (v.y < minY) minY = v.y;
+        if (v.y > maxY) maxY = v.y;
+      }
+    }
+    return { minX, maxX, minY, maxY, minWorldY };
+  };
+  let dist = 1.35;
+  let lift = 0;
+  let baseTarget = camPos.clone().addScaledVector(dir, dist);
+  let quat = null;
+  for (let iter = 0; iter < 140; iter++) {
+    baseTarget.copy(camPos).addScaledVector(dir, dist);
+    baseTarget.y += lift;
     const m = new THREE.Matrix4().lookAt(baseTarget, camPos, INSPECT_UP);
     quat = new THREE.Quaternion().setFromRotationMatrix(m);
+    /* bench floor: lift until the lowest swept corner clears the bench top */
+    for (let i = 0; i < 3; i++) {
+      const meas = measure(baseTarget, quat);
+      const push = (benchTopY + 0.06) - meas.minWorldY;
+      if (push <= 0) break;
+      lift += push;
+      baseTarget.y += push;
+      quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(baseTarget, camPos, INSPECT_UP));
+    }
+    const meas = measure(baseTarget, quat);
+    const overflow = Math.max(xMin - meas.minX, meas.maxX - xMax, yMin - meas.minY, meas.maxY - yMax);
+    if (overflow <= 0) return { baseTarget, quat };
+    dist += Math.max(0.045, overflow * 0.22);
+    if (dist > 9) return { baseTarget, quat };
   }
   return { baseTarget, quat };
 }
@@ -3586,7 +3625,7 @@ function inspectTick(dt, elapsed) {
   /* hold: gentle bob, slow turntable */
   st.anchor.position.set(st.baseTarget.x, st.baseTarget.y + Math.sin(elapsed * 1.5) * 0.035, st.baseTarget.z);
   st.anchor.quaternion.copy(st.targetQuat);
-  if (LOOK.id === null && !st.faceCam) st.spin.rotation.y += dt * 0.42;
+  if (LOOK.id === null) st.spin.rotation.y += dt * 0.42;
 }
 function inspectClose() {
   const st = inspectState;
@@ -3949,7 +3988,7 @@ function onResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   if (inspectState && inspectState.mode !== 'out') {
     const st = inspectState;
-    const pose = inspectPoseFor(camera.position, camera.quaternion, st.id, st.fitRH, st.fitRV, st.halfY);
+    const pose = inspectPoseFor(camera.position, camera.quaternion, st.id, st.he);
     st.baseTarget.copy(pose.baseTarget);
     st.targetQuat.copy(pose.quat);
   }
