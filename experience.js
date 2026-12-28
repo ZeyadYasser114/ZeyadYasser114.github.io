@@ -2503,10 +2503,21 @@ const pedRing = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.014, 2
 pedRing.position.set(0.045, 0.1, 0); handRoot.add(pedRing); armParts.push(pedRing);
 armParts.push(box(0.112, 0.072, 0.096, linkMat, 0.045, 0.14, 0, handRoot));
 
-/* shoulder → elbow (twin cheeks) → wrist, side-profile chain */
+/* shoulder → elbow (twin cheeks) → wrist, side-profile chain.
+   Posed: folded down at the elbow (2nd joint), claw dropped forward at the wrist (3rd) */
 const S = { x: 0.045, y: 0.196 };
 const E = { x: 0.172, y: 0.31 };
-const W = { x: 0.282, y: 0.425 };
+const W_REST = { x: 0.282, y: 0.425 };
+const forearmFold = -Math.PI * 0.21;                             /* 2nd joint — elbow drops the forearm */
+const wristFold   = -Math.PI * 0.28;                             /* 3rd joint — wrist drops the claw */
+const foreLen = Math.hypot(W_REST.x - E.x, W_REST.y - E.y);
+const foreAng = Math.atan2(W_REST.y - E.y, W_REST.x - E.x) + forearmFold;
+const W = { x: E.x + Math.cos(foreAng) * foreLen, y: E.y + Math.sin(foreAng) * foreLen };
+const rotClaw = (x, y) => {                                      /* rigid drop of the whole claw about the wrist */
+  const dx = x - W_REST.x, dy = y - W_REST.y;
+  const c = Math.cos(wristFold), s = Math.sin(wristFold);
+  return [W.x + dx * c - dy * s, W.y + dx * s + dy * c];
+};
 link(S.x, S.y, E.x, E.y, 0.032, 0.036);
 link(S.x, S.y, E.x, E.y, 0.032, -0.036);
 link(E.x, E.y, W.x, W.y, 0.026, 0.03);
@@ -2518,21 +2529,25 @@ disc(E.x, E.y, 0.016, 0.09, accentMat);
 disc(W.x, W.y, 0.029, 0.07);            /* wrist */
 disc(W.x, W.y, 0.012, 0.074, accentMat);
 
-/* the claw — palm + two hooked fingers, open at rest */
-const palm = box(0.056, 0.026, 0.046, linkMat, 0.302, 0.452, 0, handRoot);
-palm.rotation.z = -0.52; armParts.push(palm);
+/* the claw — palm + two hooked fingers, curled forward at the wrist */
+const palmP = rotClaw(0.302, 0.452);
+const palm = box(0.056, 0.026, 0.046, linkMat, palmP[0], palmP[1], 0, handRoot);
+palm.rotation.z = -0.52 + wristFold; armParts.push(palm);
 const fingerMat = std({ color: 0xe9e6dc, roughness: 0.42 });
-const fingerA1 = box(0.015, 0.052, 0.016, fingerMat, 0.328, 0.475, 0.013, handRoot);
-fingerA1.rotation.z = -0.95; armParts.push(fingerA1);
-const fingerA2 = box(0.014, 0.03, 0.015, fingerMat, 0.346, 0.485, 0.013, handRoot);
-fingerA2.rotation.z = 0.85; armParts.push(fingerA2);
-const fingerB1 = box(0.015, 0.052, 0.016, fingerMat, 0.318, 0.423, -0.013, handRoot);
-fingerB1.rotation.z = 0.95; armParts.push(fingerB1);
-const fingerB2 = box(0.014, 0.03, 0.015, fingerMat, 0.336, 0.41, -0.013, handRoot);
-fingerB2.rotation.z = -0.85; armParts.push(fingerB2);
+const fA1 = rotClaw(0.328, 0.475), fA2 = rotClaw(0.346, 0.485);
+const fB1 = rotClaw(0.318, 0.423), fB2 = rotClaw(0.336, 0.41);
+const fingerA1 = box(0.015, 0.052, 0.016, fingerMat, fA1[0], fA1[1], 0.013, handRoot);
+fingerA1.rotation.z = -0.95 + wristFold; armParts.push(fingerA1);
+const fingerA2 = box(0.014, 0.03, 0.015, fingerMat, fA2[0], fA2[1], 0.013, handRoot);
+fingerA2.rotation.z = 0.85 + wristFold; armParts.push(fingerA2);
+const fingerB1 = box(0.015, 0.052, 0.016, fingerMat, fB1[0], fB1[1], -0.013, handRoot);
+fingerB1.rotation.z = 0.95 + wristFold; armParts.push(fingerB1);
+const fingerB2 = box(0.014, 0.03, 0.015, fingerMat, fB2[0], fB2[1], -0.013, handRoot);
+fingerB2.rotation.z = -0.85 + wristFold; armParts.push(fingerB2);
 /* claw pads — burnt orange contact points */
-armParts.push(box(0.014, 0.008, 0.016, accentMat, 0.355, 0.477, 0.013, handRoot));
-armParts.push(box(0.014, 0.008, 0.016, accentMat, 0.345, 0.404, -0.013, handRoot));
+const padA = rotClaw(0.355, 0.477), padB = rotClaw(0.345, 0.404);
+armParts.push(box(0.014, 0.008, 0.016, accentMat, padA[0], padA[1], 0.013, handRoot));
+armParts.push(box(0.014, 0.008, 0.016, accentMat, padB[0], padB[1], -0.013, handRoot));
 
 /* a stub lead curling back to the twin controllers on the bench */
 const leadCurve = new THREE.CatmullRomCurve3([
@@ -3421,21 +3436,27 @@ function inspectStart(id) {
     scene.remove(st.anchor);
     inspectState = null;
   }
-  const fromPos = obj.getWorldPosition(new THREE.Vector3());
+  /* anchor the inspect to the model's bounding-box centre, not its origin —
+     the base stops being the orbit pivot (hand orbits its elbow region) */
+  const bbox = new THREE.Box3().setFromObject(obj);
+  const size = bbox.getSize(new THREE.Vector3());
+  const fromPos = bbox.getCenter(new THREE.Vector3());
   const fromQuat = obj.getWorldQuaternion(new THREE.Quaternion());
+  const fitRH = 0.5 * Math.hypot(size.x, size.z);   /* yaw-proof */
+  const fitRV = size.y * 0.62;                      /* some breathing room over the true half-height */
+  const halfY = size.y / 2;
   const toParent = obj.parent;
   const toLocalPos = obj.position.clone();
   const toLocalQuat = obj.quaternion.clone();
 
   /* the camera goes to a top view of the project first, then it floats up to meet you */
-  const dist = id === 'sap1' ? 1.5 : 1.1;
   const lift = id === 'sap1' ? 0.78 : 0.68;
   const reach = id === 'sap1' ? 1.55 : 1.35;
   const awayFromWall = fromPos.z >= 0 ? -1 : 1;   /* stand between the item and the room */
   const vantage = new THREE.Vector3(fromPos.x, Math.min(fromPos.y + lift, 1.85), fromPos.z + awayFromWall * reach);
-  flyTo([vantage.x, vantage.y, vantage.z], [fromPos.x, fromPos.y + 0.05, fromPos.z], id);
+  flyTo([vantage.x, vantage.y, vantage.z], [fromPos.x, fromPos.y, fromPos.z], id);
 
-  const pose = liveInspectPose(dist, id);
+  const pose = liveInspectPose(id, fitRH, fitRV, halfY);
 
   const anchor = new THREE.Group();
   anchor.position.copy(fromPos);
@@ -3447,7 +3468,7 @@ function inspectStart(id) {
   spin.attach(obj);            /* obj now lives at anchor > spin > obj */
 
   inspectState = {
-    id, obj, anchor, spin, dist,
+    id, obj, anchor, spin, fitRH, fitRV, halfY,
     baseTarget: pose.baseTarget, targetQuat: pose.quat,
     fromPos, fromQuat, toParent, toLocalPos, toLocalQuat,
     t: 0, dur: REDUCED ? 0.01 : 0.85, mode: 'in',
@@ -3492,7 +3513,6 @@ function hideCard() {
   window.setTimeout(() => { inspectCard.hidden = true; }, 420);
 }
 const INSPECT_UP = new THREE.Vector3(0, 1, 0);
-const INSPECT_FLOOR = { sap1: 1.45, hand: 1.3 };   /* stay clear of the bench top */
 /* the datasheet pins the right edge (bottom sheet on small screens) —
    aim the floating project at the centre of the free area instead of
    the viewport centre, so it is never clipped or parked behind the sheet */
@@ -3502,12 +3522,22 @@ function inspectNdc() {
   const sheet = Math.min(330, w * 0.92) + 16;
   return { x: -sheet / w, y: 0 };
 }
-function liveInspectPose(dist, id) {
+/* distance from the model's own bounds + the free-area width — fits at any window size */
+function liveInspectPose(id, fitRH, fitRV, halfY) {
   const ndc = inspectNdc();
   const p = new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(camera);
   const dir = p.sub(camera.position).normalize();
+  const vHalf = THREE.MathUtils.degToRad(camera.fov * 0.5);
+  const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+  const sheetPx = window.innerWidth > 720 ? Math.min(330, window.innerWidth * 0.92) + 16 : 0;
+  const freeFrac = THREE.MathUtils.clamp((window.innerWidth - sheetPx) / window.innerWidth, 0.4, 1);
+  const fill = 0.6;
+  const dV = fitRV / (Math.tan(vHalf) * fill);
+  const dH = fitRH / (Math.tan(hHalf) * freeFrac * fill);
+  const dist = Math.max(dV, dH, 0.9);
   const baseTarget = camera.position.clone().addScaledVector(dir, dist);
-  baseTarget.y = Math.max(baseTarget.y, INSPECT_FLOOR[id] ?? 1.2);
+  baseTarget.y = Math.max(baseTarget.y, benchTopY + halfY + 0.06);   /* floats clear of the bench top */
+  if (id === 'hand' || id === 'sap1') baseTarget.z = Math.min(baseTarget.z, 3.25);  /* ...in open air, in front of the bench */
   const m = new THREE.Matrix4().lookAt(baseTarget, camera.position, INSPECT_UP);
   const quat = new THREE.Quaternion().setFromRotationMatrix(m);
   return { baseTarget, quat };
@@ -3516,7 +3546,7 @@ function inspectTick(dt, elapsed) {
   const st = inspectState;
   if (!st) return;
   if (st.mode !== 'out') {
-    const pose = liveInspectPose(st.dist, st.id);
+    const pose = liveInspectPose(st.id, st.fitRH, st.fitRV, st.halfY);
     st.baseTarget = pose.baseTarget;
     st.targetQuat = pose.quat;
   }
