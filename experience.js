@@ -50,9 +50,12 @@ const PANELS = {
   about: {
     kicker: 'ABOUT',
     title: 'The person behind the screen',
-    body: `<p>Zeyad Yasser. Software / embedded systems engineering at Zewail City University of Science and Technology.</p>
-           <p>From intelligent systems to things that make life a little easier to understand. Physics, electronics, space, medicine. Software that meets the physical world.</p>
-           <p>Meraki Studios is the creative half. Developer by logic, creator by instinct.</p>`,
+    body: `<p>Software &amp; embedded systems engineering — things that make life a little easier to understand, and the rare machine that hums back.</p>
+           <div class="spec">
+             <div class="spec-row"><span>STUDIO</span><b>Meraki Studios, the creative half</b></div>
+             <div class="spec-row"><span>FOCUS</span><b>physics · electronics · space · medicine</b></div>
+             <div class="spec-row"><span>MODE</span><b>developer by logic · creator by instinct</b></div>
+           </div>`,
     tags: ['Python','C++','Java','C#','SQL','Embedded C','x86 Assembly','JavaScript','HTML / CSS','Git','Animation & design'],
     links: [
       { label:'GitHub — @ZeyadYasser114', href: GH + '?tab=repositories', primary:true },
@@ -65,7 +68,12 @@ const PANELS = {
   cortex: {
     kicker: 'MEDICAL AI',
     title: 'CORTEX',
-    body: `<p>A neuro-imaging project. Computer vision and machine learning applied to brain tumor image classification.</p>
+    body: `<p>A neuro-imaging project: computer vision and machine learning applied to brain-tumor image classification.</p>
+           <div class="spec">
+             <div class="spec-row"><span>DOMAIN</span><b>medical imaging · MRI</b></div>
+             <div class="spec-row"><span>METHOD</span><b>computer vision · ML classification</b></div>
+             <div class="spec-row"><span>STATUS</span><b>research prototype</b></div>
+           </div>
            <p class="note">Research prototype. Not for clinical use.</p>`,
     tags: ['Medical software','Machine learning','Computer vision','Research'],
     links: [{ label:'Source on GitHub', href: GH + '/CORTEX', primary:true }],
@@ -74,8 +82,13 @@ const PANELS = {
   aero: {
     kicker: 'NASA SPACE APPS',
     title: 'AERO-DELTA',
-    body: `<p>A landing-site picker for the lunar south pole, built for the NASA Space Apps Challenge. It ranks candidate sites near 89.4° S by sunlight and by how well they can talk to Earth.</p>
-           <p>My part: the physics, the logic, the implementation.</p>`,
+    body: `<p>A landing-site picker for the lunar south pole — NASA's brief, our build.</p>
+           <div class="spec">
+             <div class="spec-row"><span>CONTEXT</span><b>NASA Space Apps Challenge</b></div>
+             <div class="spec-row"><span>BRIEF</span><b>rank south-pole sites near 89.4° S</b></div>
+             <div class="spec-row"><span>SCORING</span><b>sunlight availability · line of sight to Earth</b></div>
+             <div class="spec-row"><span>MY PART</span><b>physics · logic · implementation</b></div>
+           </div>`,
     tags: ['Space','Physics','NASA Space Apps','Team project'],
     links: [
       { label:'Open live project', href:'https://rushing-cygnus-ijt5wua-omar-alshafai.vercel.app/', primary:true },
@@ -86,7 +99,13 @@ const PANELS = {
   api: {
     kicker: 'BACKEND',
     title: 'ToDo CRUD API',
-    body: `<p>A task API built on the basics. Create, read, update, delete. Clear routes, honest status codes, nothing clever.</p>`,
+    body: `<p>A task API built on the fundamentals. Nothing clever, nothing hidden.</p>
+           <div class="spec">
+             <div class="spec-row"><span>LAYER</span><b>backend · REST</b></div>
+             <div class="spec-row"><span>METHODS</span><b>create · read · update · delete</b></div>
+             <div class="spec-row"><span>PROMISES</span><b>clear routes · honest status codes</b></div>
+             <div class="spec-row"><span>STATUS</span><b>shipped · source on GitHub</b></div>
+           </div>`,
     tags: ['JavaScript','REST API','Backend','CRUD'],
     links: [{ label:'Source on GitHub', href: GH + '/Flyrank-ToDo-CRUD-API', primary:true }],
     label: 'ToDo CRUD API · backend',
@@ -94,8 +113,12 @@ const PANELS = {
   nasa: {
     kicker: 'NASA SPACE APPS CHALLENGE',
     title: 'The 48-hour fuse',
-    body: `<p>NASA Space Apps is NASA's global hackathon. A weekend, real data, teams shipping working things instead of slides.</p>
-           <p>AERO-DELTA was our answer: a navigator for lunar south pole landing sites, built against NASA's brief and open data.</p>`,
+    body: `<p>NASA's global hackathon. One weekend, real data, teams shipping working things instead of slides.</p>
+           <div class="spec">
+             <div class="spec-row"><span>FORMAT</span><b>48 hours · global · NASA-hosted</b></div>
+             <div class="spec-row"><span>BRIEF</span><b>lunar south-pole landing-site navigation</b></div>
+             <div class="spec-row"><span>OUR ANSWER</span><b>AERO-DELTA</b></div>
+           </div>`,
     tags: ['NASA Space Apps','Hackathon','Team project'],
     links: [
       { label:'NASA Space Apps', href:'https://www.nasa.gov/spaceapps/', primary:true },
@@ -107,8 +130,12 @@ const PANELS = {
   hand: {
     kicker: 'HARDWARE',
     title: 'The two-finger gripper',
-    body: `<p>A simple gripper on one hobby servo. Two printed prongs around a printed wrist, a horn and two linkage rods doing the work, cardboard where plastic was late to arrive.</p>
-           <p>It opens, closes, and grips small things. The Arduino Uno drives the servo; the wiring on the bench is the wiring it shipped with.</p>
+    body: `<p>A simple gripper on one hobby servo — two printed prongs around a printed wrist.</p>
+           <div class="spec">
+             <div class="spec-row"><span>DRIVE</span><b>Arduino Uno · single hobby servo</b></div>
+             <div class="spec-row"><span>BUILD</span><b>printed prongs + wrist · cardboard surrogate</b></div>
+             <div class="spec-row"><span>MOTION</span><b>opens · closes · grips small things</b></div>
+           </div>
            <p class="note">First revision. Finger pads are still hot glue.</p>`,
     tags: ['Arduino Uno','Servo','Gripper','Hot glue'],
     links: [{ label:'More on GitHub', href: GH + '?tab=repositories', primary:true }],
@@ -117,8 +144,13 @@ const PANELS = {
   sap1: {
     kicker: 'COMPUTER ARCHITECTURE',
     title: 'SAP-1, the Ben Eater build',
-    body: `<p>A breadboard build of Ben Eater's eight-bit computer, done the way his videos do it. 74LS161 program counter, 74LS173 registers A and B, a 74LS283 ALU hiding behind EEPROM microcode, all of it on half-size breadboards.</p>
-           <p>The clock steps by hand when I want to watch one instruction land. It holds sixteen bytes. RAM is a 6116, microcode is a 28C16, and every wire in the nest was placed by me, twice.</p>
+    body: `<p>Ben Eater's eight-bit computer, wired by hand on half-size breadboards, done the way his videos do it.</p>
+           <div class="spec">
+             <div class="spec-row"><span>ISA</span><b>SAP-1 · sixteen bytes of RAM (6116)</b></div>
+             <div class="spec-row"><span>LOGIC</span><b>74LS161 PC · 74LS173 A/B · 74LS283 in the pipes</b></div>
+             <div class="spec-row"><span>MICROCODE</span><b>28C16 EEPROM, every wire placed twice</b></div>
+             <div class="spec-row"><span>CLOCK</span><b>hand-stepped — watch one instruction land</b></div>
+           </div>
            <p class="note">Following Ben Eater's breadboard computer series. The 74LS283 ALU lands next.</p>`,
     tags: ['SAP-1','74LS logic','Breadboard','Ben Eater'],
     links: [{ label:'More on GitHub', href: GH + '?tab=repositories', primary:true }],
@@ -143,7 +175,7 @@ const PANELS = {
            <strong>Space</strong>: navigation and mission design.<br>
            <strong>Medicine</strong>: imaging ML, with honest limits.<br>
            <strong>Craft</strong>: Meraki Studios, small things shipped often.</p>`,
-    tags: ['Zewail City','Meraki Studios','Builder'],
+    tags: ['Embedded systems','Meraki Studios','Builder'],
     links: [{ label:'GitHub', href: GH + '?tab=repositories', primary:true }],
     label: 'on the shelf',
   },
@@ -257,6 +289,7 @@ const AudioKit = (() => {
     unlockMouse: () => { noise(0.024, { freq: 900, type: 'bandpass', Q: 2.2, gain: 0.016 }); tone(132, 0.07, 'sine', 0.024); },
     pcOn:   () => { tone(196, 0.24, 'sine', 0.05, 392); tone(523, 0.42, 'sine', 0.028, undefined, 0.16); noise(0.45, { freq: 280, freqEnd: 2600, gain: 0.022, delay: 0.08 }); },
     pcOff:  () => { tone(392, 0.18, 'sine', 0.042, 185); noise(0.28, { freq: 1600, freqEnd: 240, gain: 0.018 }); },
+    click:  () => { noise(0.018, { freq: 2600, freqEnd: 1400, type: 'bandpass', Q: 3.4, gain: 0.028 }); tone(1400, 0.022, 'square', 0.011); },
     footstep() {
       stepFlip = !stepFlip;
       const jitter = 1 + (Math.random() - 0.5) * 0.16;
@@ -338,7 +371,7 @@ const lampLight = new THREE.PointLight(0xffc98f, 13, 6.5, 2);
 const fillLight = new THREE.DirectionalLight(0xffe2c0, 0.32);
 fillLight.position.set(-3, 4.2, 5.5);
 scene.add(fillLight);
-lampLight.position.set(1.76, 1.62, -4.05);
+lampLight.position.set(-1.6, 1.58, -4.0);
 lampLight.castShadow = true;
 lampLight.shadow.mapSize.set(512, 512);
 lampLight.shadow.bias = -0.002;
@@ -585,11 +618,65 @@ const skyline = new THREE.Mesh(new THREE.PlaneGeometry(19, 9.5), new THREE.MeshB
 skyline.rotation.y = -Math.PI / 2;
 skyline.position.set(12.6, 2.35, -1.25);
 scene.add(skyline);
-/* dark water/void far below the skyline */
-const below = new THREE.Mesh(new THREE.PlaneGeometry(19, 6), new THREE.MeshBasicMaterial({ color: 0x030409 }));
-below.rotation.x = -Math.PI / 2;
-below.position.set(12.6, -2.2, -1.25);
-scene.add(below);
+/* the street below — a midnight avenue, drawn once, unlit */
+const streetTex = makeTex(2048, 768, (ctx, w, h) => {
+  const asphalt = ctx.createLinearGradient(0, 0, 0, h);
+  asphalt.addColorStop(0, '#0a0b0f'); asphalt.addColorStop(0.55, '#12131a'); asphalt.addColorStop(1, '#050608');
+  ctx.fillStyle = asphalt; ctx.fillRect(0, 0, w, h);
+  /* sidewalk bands top and bottom */
+  [0, h - 74].forEach((y0) => {
+    ctx.fillStyle = '#17181d'; ctx.fillRect(0, y0, w, 74);
+    ctx.fillStyle = 'rgba(255,214,150,.16)'; ctx.fillRect(0, y0 === 0 ? 74 : h - 76, w, 2.5);
+    for (let x = 0; x < w; x += 64) { ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y0 === 0 ? 0 : h - 74); ctx.lineTo(x, y0 === 0 ? 74 : h); ctx.stroke(); }
+  });
+  /* the road, two lanes each way */
+  const roadTop = 150, roadBot = h - 150;
+  ctx.fillStyle = '#13141a'; ctx.fillRect(0, roadTop, w, roadBot - roadTop);
+  /* dashed centre line */
+  ctx.fillStyle = 'rgba(232,214,150,.55)';
+  for (let x = 30; x < w; x += 116) ctx.fillRect(x, h / 2 - 4, 58, 8);
+  /* edge lines */
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(0, roadTop + 8, w, 4); ctx.fillRect(0, roadBot - 12, w, 4);
+  /* warm pools under the streetlamps */
+  for (let i = 0; i < 5; i++) {
+    const lx = 180 + i * 400;
+    const g = ctx.createRadialGradient(lx, h / 2, 10, lx, h / 2, 220);
+    g.addColorStop(0, 'rgba(255,205,130,.34)'); g.addColorStop(0.5, 'rgba(255,190,110,.1)'); g.addColorStop(1, 'rgba(255,190,110,0)');
+    ctx.fillStyle = g; ctx.fillRect(lx - 230, roadTop, 460, roadBot - roadTop);
+    /* lamp posts on both kerbs */
+    [roadTop - 6, roadBot + 2].forEach((y) => {
+      ctx.fillStyle = '#1d1f26'; ctx.fillRect(lx - 3, y === roadTop - 6 ? y - 44 : y, 6, 46);
+      const bg = ctx.createRadialGradient(lx, y === roadTop - 6 ? y - 46 : y + 46, 2, lx, y === roadTop - 6 ? y - 46 : y + 46, 26);
+      bg.addColorStop(0, 'rgba(255,224,150,.95)'); bg.addColorStop(1, 'rgba(255,224,150,0)');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(lx, y === roadTop - 6 ? y - 46 : y + 46, 26, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  /* parked + moving cars, head and tail lights */
+  const car = (cx, cy, dir, body) => {
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.roundRect(cx, cy, 118, 34, 9); ctx.fill();
+    ctx.fillStyle = '#0a0c12'; ctx.beginPath(); ctx.roundRect(cx + 18, cy + 6, 74, 20, 5); ctx.fill();
+    const front = dir > 0 ? cx + 118 : cx;
+    const back = dir > 0 ? cx : cx + 118;
+    ctx.fillStyle = '#fff8e0';
+    ctx.beginPath(); ctx.arc(front + (dir > 0 ? 2 : -2), cy + 10, 4.5, 0, Math.PI * 2); ctx.arc(front + (dir > 0 ? 2 : -2), cy + 24, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff4a3a';
+    ctx.beginPath(); ctx.arc(back + (dir > 0 ? -2 : 2), cy + 10, 4, 0, Math.PI * 2); ctx.arc(back + (dir > 0 ? -2 : 2), cy + 24, 4, 0, Math.PI * 2); ctx.fill();
+    /* light streak reflections on the asphalt */
+    ctx.fillStyle = 'rgba(255,248,224,.12)'; ctx.fillRect(front - (dir > 0 ? 0 : 130), cy + 6, 130, 7); ctx.fillRect(front - (dir > 0 ? 0 : 130), cy + 20, 130, 7);
+    ctx.fillStyle = 'rgba(255,74,58,.12)'; ctx.fillRect(back - (dir > 0 ? 130 : 0), cy + 8, 130, 6); ctx.fillRect(back - (dir > 0 ? 130 : 0), cy + 21, 130, 6);
+  };
+  car(150, roadTop + 34, 1, '#1c2430');
+  car(880, roadBot - 76, -1, '#241a1c');
+  car(1420, roadTop + 30, 1, '#1a2028');
+  /* a crosswalk near the middle */
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  for (let i = 0; i < 6; i++) ctx.fillRect(980 + i * 26, roadTop + 14, 12, roadBot - roadTop - 28);
+});
+const street = new THREE.Mesh(new THREE.PlaneGeometry(24, 9), new THREE.MeshBasicMaterial({ map: streetTex }));
+street.rotation.x = -Math.PI / 2;
+street.position.set(12.6, -2.2, -1.3);
+scene.add(street);
 
 /* string lights — two slack spans framing the view */
 const stringMat = std({ color: 0x0c0c0c, roughness: 0.8 });
@@ -618,14 +705,14 @@ scene.add(balconyLight);
 /* bistro table + mug + the book he's reading out there */
 const tblMat = std({ color: 0x1e2429, roughness: 0.35, metalness: 0.7 });
 const tblTop = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.028, 22), tblMat);
-tblTop.position.set(6.52, 0.62, -2.08); tblTop.castShadow = true; scene.add(tblTop);
+tblTop.position.set(6.98, 0.62, -2.14); tblTop.castShadow = true; scene.add(tblTop);
 const tblLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.6, 10), tblMat);
-tblLeg.position.set(6.52, 0.31, -2.08); scene.add(tblLeg);
+tblLeg.position.set(6.98, 0.31, -2.14); scene.add(tblLeg);
 const tblBase = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.03, 18), tblMat);
-tblBase.position.set(6.52, 0.02, -2.08); scene.add(tblBase);
+tblBase.position.set(6.98, 0.02, -2.14); scene.add(tblBase);
 const bistroMug = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.075, 14), std({ color: 0xb4593a, roughness: 0.5 }));
-bistroMug.position.set(6.44, 0.67, -2.0); scene.add(bistroMug);
-const book = box(0.17, 0.018, 0.12, std({ color: 0x274a63, roughness: 0.7 }), 6.6, 0.645, -2.16);
+bistroMug.position.set(6.9, 0.67, -2.06); scene.add(bistroMug);
+const book = box(0.17, 0.018, 0.12, std({ color: 0x274a63, roughness: 0.7 }), 7.05, 0.645, -2.2);
 book.rotation.y = 0.5;
 
 /* two potted plants framing the door */
@@ -641,7 +728,7 @@ const balconyLeaf = std({ color: 0x2c4a2e, roughness: 0.95 });
 });
 /* a stool, tucked in */
 const stool = new THREE.Group();
-stool.position.set(6.15, 0, -1.28);
+stool.position.set(6.6, 0, -1.6);
 scene.add(stool);
 cylBetween(new THREE.Vector3(0, 0.02, 0), new THREE.Vector3(-0.02, 0.4, 0.02), 0.028, railWood, stool);
 const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.035, 16), railWood);
@@ -670,7 +757,7 @@ deskTex.repeat.set(2, 1);
 const deskMat = std({ map: deskTex, roughness: 0.6, color: 0xb8a88e });
 const deskTopY = 0.845;
 const deskGroup = new THREE.Group();
-deskGroup.position.set(0, 0, 0);      /* centred — the bench moved to the back-right instead */
+deskGroup.position.set(0, 0, 0);      /* centred under the monitor */
 scene.add(deskGroup);
 box(4.8, 0.09, 1.2, deskMat, 0, 0.8, -4.2, deskGroup);
 box(0.09, 0.75, 1.14, deskMat, -2.25, 0.375, -4.2, deskGroup);
@@ -691,9 +778,10 @@ const sctx = screenCanvas.getContext('2d');
 const screenTex = new THREE.CanvasTexture(screenCanvas);
 screenTex.colorSpace = THREE.SRGBColorSpace;
 
-const SCREEN_PAGES = ['ABOUT', 'WORK', 'NOW', 'CONTACT'];
+const PAGES = ['ABOUT', 'WORK', 'NOW', 'CONTACT'];
 const WIN_TITLES = { ABOUT: 'About Me — Notepad', WORK: 'projects.txt — Notepad', NOW: 'now.txt — Notepad', CONTACT: 'contact.txt — Notepad' };
-let screenPage = 0, cursorOn = true;
+const SCREEN_W = 1024, SCREEN_H = 600, TB_Y = 566;
+let screenPage = 0, cursorOn = true, screenMode = 'desktop';   /* desktop | notepad | start */
 
 const blissImg = new Image();
 blissImg.src = 'assets/bliss.jpg';
@@ -790,9 +878,10 @@ function drawTaskbar(W, H) {
   g.addColorStop(0, '#3f8cf3'); g.addColorStop(0.09, '#245edb'); g.addColorStop(0.85, '#245edb'); g.addColorStop(1, '#123a7c');
   sctx.fillStyle = g; sctx.fillRect(0, tbY, W, 34);
   sctx.fillStyle = 'rgba(255,255,255,.4)'; sctx.fillRect(0, tbY, W, 1);
-  /* start button */
+  /* start button (lit while the menu is up) */
   const sg = sctx.createLinearGradient(0, tbY, 0, H);
-  sg.addColorStop(0, '#7cc576'); sg.addColorStop(0.1, '#3d9e3d'); sg.addColorStop(0.45, '#1f7a1f'); sg.addColorStop(0.9, '#3da53d'); sg.addColorStop(1, '#6cbf66');
+  if (screenMode === 'start') { sg.addColorStop(0, '#a4e09a'); sg.addColorStop(0.1, '#4fb24f'); sg.addColorStop(0.45, '#2c8a2c'); sg.addColorStop(0.9, '#4fb24f'); sg.addColorStop(1, '#8fdc85'); }
+  else { sg.addColorStop(0, '#7cc576'); sg.addColorStop(0.1, '#3d9e3d'); sg.addColorStop(0.45, '#1f7a1f'); sg.addColorStop(0.9, '#3da53d'); sg.addColorStop(1, '#6cbf66'); }
   sctx.fillStyle = sg;
   sctx.beginPath(); sctx.roundRect(0, tbY, 94, 34, [0, 12, 12, 0]); sctx.fill();
   drawFlag(12, tbY + 9, 0.92);
@@ -801,14 +890,18 @@ function drawTaskbar(W, H) {
   sctx.shadowColor = 'rgba(0,0,0,.6)'; sctx.shadowOffsetY = 1; sctx.shadowBlur = 1;
   sctx.fillText('start', 36, tbY + 22);
   sctx.shadowBlur = 0; sctx.shadowOffsetY = 0;
-  /* task button for the open window */
-  sctx.fillStyle = '#1a5cd0';
-  sctx.beginPath(); sctx.roundRect(104, tbY + 5, 190, 24, 3); sctx.fill();
-  sctx.strokeStyle = 'rgba(0,0,0,.4)'; sctx.lineWidth = 1;
-  sctx.beginPath(); sctx.roundRect(104.5, tbY + 5.5, 189, 23, 3); sctx.stroke();
-  sctx.fillStyle = '#fff'; sctx.font = '400 11px Tahoma, sans-serif';
-  sctx.fillText(WIN_TITLES[SCREEN_PAGES[screenPage]], 112, tbY + 21);
-  /* tray */
+  /* task button only while the Notepad window is open */
+  if (screenMode === 'notepad' || screenMode === 'start') {
+    sctx.fillStyle = (screenMode === 'notepad') ? '#1a5cd0' : '#123a7c';
+    sctx.beginPath(); sctx.roundRect(104, tbY + 5, 200, 24, 3); sctx.fill();
+    if (screenMode === 'notepad') {
+      sctx.strokeStyle = 'rgba(0,0,0,.4)'; sctx.lineWidth = 1;
+      sctx.beginPath(); sctx.roundRect(104.5, tbY + 5.5, 199, 23, 3); sctx.stroke();
+      sctx.fillStyle = '#fff'; sctx.font = '400 11px Tahoma, sans-serif';
+      sctx.fillText(WIN_TITLES[PAGES[screenPage]], 112, tbY + 21);
+    }
+  }
+  /* tray + live clock */
   const trg = sctx.createLinearGradient(0, tbY, 0, H);
   trg.addColorStop(0, '#19b9f3'); trg.addColorStop(0.12, '#1290e9'); trg.addColorStop(0.85, '#1290e9'); trg.addColorStop(1, '#0a6ab8');
   sctx.fillStyle = trg; sctx.fillRect(W - 92, tbY, 92, 34);
@@ -817,93 +910,158 @@ function drawTaskbar(W, H) {
   sctx.fillText(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), W - 46, tbY + 21);
   sctx.textAlign = 'left';
 }
+/* a tiny clock glyph for the Now icon */
+function glyphClock(cx, cy) {
+  sctx.fillStyle = '#f4f4ec';
+  sctx.beginPath(); sctx.arc(cx, cy, 14, 0, Math.PI * 2); sctx.fill();
+  sctx.strokeStyle = '#24407a'; sctx.lineWidth = 2.4; sctx.stroke();
+  sctx.lineWidth = 1.8; sctx.lineCap = 'round';
+  sctx.beginPath(); sctx.moveTo(cx, cy); sctx.lineTo(cx, cy - 8.5); sctx.moveTo(cx, cy); sctx.lineTo(cx + 6.5, cy + 3.2); sctx.stroke();
+  sctx.lineCap = 'butt';
+}
+/* desktop layout — four icons, one window at a time */
+const ICONS = [
+  { page: 'ABOUT',   y: 14,  label: 'About Me', glyph: glyphBust },
+  { page: 'WORK',    y: 88,  label: 'Projects', glyph: glyphFolder },
+  { page: 'NOW',     y: 162, label: 'Now',      glyph: glyphClock },
+  { page: 'CONTACT', y: 236, label: 'Contact',  glyph: glyphEnvelope },
+];
+function drawStartMenu() {
+  const mw = 236, mh = 196, mx = 4, my = TB_Y - mh;
+  sctx.fillStyle = '#0831d9';
+  sctx.beginPath(); sctx.roundRect(mx, my, mw, mh, 6); sctx.fill();
+  /* header band */
+  const hg = sctx.createLinearGradient(0, my + 2, 0, my + 44);
+  hg.addColorStop(0, '#3a93ff'); hg.addColorStop(0.3, '#0054e3'); hg.addColorStop(1, '#0136b8');
+  sctx.fillStyle = hg;
+  sctx.beginPath(); sctx.roundRect(mx + 2, my + 2, mw - 4, 42, [5, 5, 0, 0]); sctx.fill();
+  sctx.fillStyle = '#f8c58f';
+  sctx.beginPath(); sctx.arc(mx + 24, my + 23, 13, 0, Math.PI * 2); sctx.fill();
+  sctx.fillStyle = '#3a72c4';
+  sctx.beginPath(); sctx.moveTo(mx + 8, my + 40); sctx.quadraticCurveTo(mx + 24, my + 24, mx + 40, my + 40); sctx.closePath(); sctx.fill();
+  sctx.fillStyle = '#ffffff'; sctx.font = '700 13px Tahoma, sans-serif';
+  sctx.shadowColor = 'rgba(0,0,0,.7)'; sctx.shadowBlur = 1; sctx.shadowOffsetY = 1;
+  sctx.fillText('Zeyad Yasser', mx + 46, my + 28);
+  sctx.shadowBlur = 0; sctx.shadowOffsetY = 0;
+  /* app items */
+  START_ITEMS.forEach(({ label, glyph }, i) => {
+    const iy = my + 46 + i * 32;
+    glyph(mx + 22, iy + 16);
+    sctx.fillStyle = '#ffffff';
+    sctx.font = '400 12px Tahoma, sans-serif';
+    sctx.fillText(label, mx + 44, iy + 21);
+  });
+  /* footer: turn the machine off (= step back from the monitor) */
+  const fy = my + mh - 26;
+  sctx.fillStyle = '#0136b8';
+  sctx.fillRect(mx + 2, fy, mw - 4, 24);
+  sctx.fillStyle = '#ff5f4a';
+  sctx.beginPath(); sctx.arc(mx + 20, fy + 12, 8, 0, Math.PI * 2); sctx.fill();
+  sctx.fillStyle = '#fff';
+  sctx.beginPath(); sctx.arc(mx + 20, fy + 12, 3.6, 0, Math.PI * 2); sctx.fill();
+  sctx.beginPath(); sctx.moveTo(mx + 20, fy + 6); sctx.lineTo(mx + 20, fy + 13); sctx.lineWidth = 1.6; sctx.strokeStyle = '#fff'; sctx.stroke();
+  sctx.fillStyle = '#ffffff'; sctx.font = '400 11px Tahoma, sans-serif';
+  sctx.fillText('Turn Off XP', mx + 36, fy + 16);
+}
+function menuItemRect(i) {
+  return { x: 6, y: TB_Y - 196 + 46 + i * 32, w: 232, h: 32 };
+}
+const START_ITEMS = [
+  { label: 'About Me', glyph: glyphBust,    page: 'ABOUT' },
+  { label: 'Now',      glyph: glyphClock,   page: 'NOW' },
+  { label: 'Projects', glyph: glyphFolder,  page: 'WORK' },
+  { label: 'Contact',  glyph: glyphEnvelope,page: 'CONTACT' },
+];
+const MENU_FOOTER = { x: 4, y: TB_Y - 26, w: 236, h: 24 };
 function drawScreen() {
-  const W = 1024, H = 600;
+  const W = SCREEN_W, H = SCREEN_H;
   drawWallpaper(W, H);
 
-  /* desktop icons, left column */
-  drawDeskIcon(18, 14, 'About Me', glyphBust);
-  drawDeskIcon(18, 96, 'Projects', glyphFolder);
-  drawDeskIcon(18, 178, 'Contact', glyphEnvelope);
+  /* icons, left column */
+  ICONS.forEach(({ y, label, glyph }) => drawDeskIcon(18, y, label, glyph));
 
-  /* the Notepad window */
-  const page = SCREEN_PAGES[screenPage];
-  const winX = 148, winY = 44, winW = W - 200, winH = 396;
-  drawXpWindow(sctx, winX, winY, winW, winH, WIN_TITLES[page]);
-  const tx = winX + 22;
-  let y = winY + 64;
+  if (screenMode === 'notepad' || screenMode === 'start') {
+    const page = PAGES[screenPage];
+    if (screenMode === 'notepad') {
+      const winX = 148, winY = 44, winW = W - 200, winH = 396;
+      drawXpWindow(sctx, winX, winY, winW, winH, WIN_TITLES[page]);
+      const tx = winX + 22;
+      let y = winY + 64;
 
-  if (page === 'ABOUT') {
-    sctx.fillStyle = '#003c74'; sctx.font = '700 30px Tahoma, sans-serif';
-    sctx.fillText('ZEYAD YASSER', tx, y);
-    sctx.fillStyle = '#1f7a1f'; sctx.font = '400 14px Tahoma, sans-serif';
-    sctx.fillText('developer by logic · creator by instinct', tx, y + 24);
-    sctx.strokeStyle = '#c8c8c0'; sctx.lineWidth = 1.5;
-    sctx.beginPath(); sctx.moveTo(tx, y + 40); sctx.lineTo(winX + winW - 22, y + 40); sctx.stroke();
-    const rows = [
-      ['SCHOOL', 'Zewail City University of Science & Technology'],
-      ['STUDYING', 'software & embedded systems engineering'],
-      ['STUDIO', 'Meraki Studios · creative work'],
-      ['FOCUS', 'physics · electronics · space · medicine'],
-    ];
-    let ry = y + 72;
-    rows.forEach(([k, v]) => {
-      sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif'; sctx.fillText(k, tx, ry);
-      sctx.fillStyle = '#1e1e14'; sctx.font = '400 13px Tahoma, sans-serif'; sctx.fillText(v, tx + 96, ry);
-      ry += 34;
-    });
-  } else if (page === 'WORK') {
-    sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
-    sctx.fillText('C:\PROJECTS', tx, y - 8);
-    let ry = y + 18;
-    PROJECTS.forEach((p) => {
-      sctx.fillStyle = '#003c74'; sctx.font = '700 15px Tahoma, sans-serif';
-      sctx.fillText(p.name, tx, ry);
-      const pillW = p.stage.length * 8 + 18;
-      sctx.fillStyle = p.color;
-      sctx.beginPath(); sctx.roundRect(winX + winW - 24 - pillW, ry - 13, pillW, 17, 2); sctx.fill();
-      sctx.fillStyle = '#ffffff'; sctx.font = '700 10px Tahoma, sans-serif';
-      sctx.fillText(p.stage, winX + winW - 18 - pillW, ry);
-      sctx.fillStyle = '#3f3f2a'; sctx.font = '400 11px Tahoma, sans-serif';
-      sctx.fillText(p.blurb, tx + 4, ry + 17);
-      sctx.strokeStyle = '#e0e0d6'; sctx.lineWidth = 1;
-      sctx.beginPath(); sctx.moveTo(tx, ry + 28); sctx.lineTo(winX + winW - 22, ry + 28); sctx.stroke();
-      ry += 58;
-    });
-  } else if (page === 'NOW') {
-    sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
-    sctx.fillText('C:\NOW.TXT', tx, y - 8);
-    const lines = [
-      ['BUILDING', 'CORTEX · neuro-imaging ML, first version'],
-      ['COMPETING', 'NASA Space Apps, AERO-DELTA'],
-      ['BENCH', 'gripper · breadboard SAP-1 (Ben Eater)'],
-      ['LEARNING', 'embedded systems, the long way round'],
-      ['STATUS', 'open to interesting problems'],
-    ];
-    let ry = y + 22;
-    lines.forEach(([k, v]) => {
-      sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif'; sctx.fillText(k, tx, ry);
-      sctx.fillStyle = '#1e1e14'; sctx.font = '400 13px Tahoma, sans-serif'; sctx.fillText(v, tx + 100, ry);
-      ry += 38;
-    });
-  } else if (page === 'CONTACT') {
-    sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
-    sctx.fillText('C:\CONTACT.TXT', tx, y - 8);
-    sctx.fillStyle = '#003c74'; sctx.font = '700 21px Tahoma, sans-serif';
-    sctx.fillText('zeyad2007.4y@gmail.com', tx, y + 26);
-    sctx.fillStyle = '#0066cc'; sctx.font = '400 15px Tahoma, sans-serif';
-    sctx.fillText('github.com/ZeyadYasser114', tx, y + 58);
-    sctx.fillStyle = '#3f3f2a'; sctx.font = '400 13px Tahoma, sans-serif';
-    sctx.fillText('best by email.', tx, y + 104);
-    sctx.fillText('I read everything, reply to most.', tx, y + 128);
-    sctx.fillStyle = '#6d6d54'; sctx.font = '400 11px Tahoma, sans-serif';
-    sctx.fillText('monitor → bio · frames → work · letter → mail', tx, y + 178);
+      if (page === 'ABOUT') {
+        sctx.fillStyle = '#003c74'; sctx.font = '700 30px Tahoma, sans-serif';
+        sctx.fillText('ZEYAD YASSER', tx, y);
+        sctx.fillStyle = '#1f7a1f'; sctx.font = '400 14px Tahoma, sans-serif';
+        sctx.fillText('developer by logic · creator by instinct', tx, y + 24);
+        sctx.strokeStyle = '#c8c8c0'; sctx.lineWidth = 1.5;
+        sctx.beginPath(); sctx.moveTo(tx, y + 40); sctx.lineTo(winX + winW - 22, y + 40); sctx.stroke();
+        const rows = [
+          ['ROLE', 'software & embedded systems'],
+          ['STUDIO', 'Meraki Studios · creative work'],
+          ['FOCUS', 'physics · electronics · space · medicine'],
+          ['STATUS', 'open to interesting problems'],
+        ];
+        let ry = y + 76;
+        rows.forEach(([k, v]) => {
+          sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif'; sctx.fillText(k, tx, ry);
+          sctx.fillStyle = '#1e1e14'; sctx.font = '400 13px Tahoma, sans-serif'; sctx.fillText(v, tx + 96, ry);
+          ry += 38;
+        });
+      } else if (page === 'WORK') {
+        sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
+        sctx.fillText('C:\\PROJECTS', tx, y - 8);
+        let ry = y + 18;
+        PROJECTS.forEach((p) => {
+          sctx.fillStyle = '#003c74'; sctx.font = '700 15px Tahoma, sans-serif';
+          sctx.fillText(p.name, tx, ry);
+          const pillW = p.stage.length * 8 + 18;
+          sctx.fillStyle = p.color;
+          sctx.beginPath(); sctx.roundRect(winX + winW - 24 - pillW, ry - 13, pillW, 17, 2); sctx.fill();
+          sctx.fillStyle = '#ffffff'; sctx.font = '700 10px Tahoma, sans-serif';
+          sctx.fillText(p.stage, winX + winW - 18 - pillW, ry);
+          sctx.fillStyle = '#3f3f2a'; sctx.font = '400 11px Tahoma, sans-serif';
+          sctx.fillText(p.blurb, tx + 4, ry + 17);
+          sctx.strokeStyle = '#e0e0d6'; sctx.lineWidth = 1;
+          sctx.beginPath(); sctx.moveTo(tx, ry + 28); sctx.lineTo(winX + winW - 22, ry + 28); sctx.stroke();
+          ry += 58;
+        });
+      } else if (page === 'NOW') {
+        sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
+        sctx.fillText('C:\\NOW.TXT', tx, y - 8);
+        const lines = [
+          ['BUILDING', 'CORTEX · neuro-imaging ML, first version'],
+          ['COMPETING', 'NASA Space Apps, AERO-DELTA'],
+          ['BENCH', 'gripper · breadboard SAP-1 (Ben Eater)'],
+          ['LEARNING', 'embedded systems, the long way round'],
+          ['STATUS', 'open to interesting problems'],
+        ];
+        let ry = y + 22;
+        lines.forEach(([k, v]) => {
+          sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif'; sctx.fillText(k, tx, ry);
+          sctx.fillStyle = '#1e1e14'; sctx.font = '400 13px Tahoma, sans-serif'; sctx.fillText(v, tx + 100, ry);
+          ry += 38;
+        });
+      } else if (page === 'CONTACT') {
+        sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
+        sctx.fillText('C:\\CONTACT.TXT', tx, y - 8);
+        sctx.fillStyle = '#003c74'; sctx.font = '700 20px Tahoma, sans-serif';
+        sctx.fillText('zeyad2007.4y@gmail.com', tx, y + 26);
+        sctx.fillStyle = '#0066cc'; sctx.font = '400 15px Tahoma, sans-serif';
+        sctx.fillText('github.com/ZeyadYasser114', tx, y + 58);
+        sctx.fillStyle = '#3f3f2a'; sctx.font = '400 13px Tahoma, sans-serif';
+        sctx.fillText('best by email.', tx, y + 104);
+        sctx.fillText('I read everything, reply to most.', tx, y + 128);
+        sctx.fillStyle = '#6d6d54'; sctx.font = '400 11px Tahoma, sans-serif';
+        sctx.fillText('monitor → this · frames → work · letter → mail', tx, y + 178);
+      }
+
+      /* blinking caret on a fake prompt line */
+      sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif';
+      sctx.fillText('C:\\>', tx, winY + winH - 16);
+      if (cursorOn) sctx.fillRect(tx + 34, winY + winH - 27, 8, 12);
+    }
+    if (screenMode === 'start') drawStartMenu();
   }
-
-  /* blinking caret on a fake prompt line, Notepad notwithstanding */
-  sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif';
-  sctx.fillText('C:\>', tx, winY + winH - 16);
-  if (cursorOn) sctx.fillRect(tx + 34, winY + winH - 27, 8, 12);
 
   drawTaskbar(W, H);
   screenTex.needsUpdate = true;
@@ -914,13 +1072,12 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw
 const screenMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 0.95, roughness: 0.62 });
 const screenPlane = plane(1.52, 0.86, screenMat, 0, 1.4, 0.033, monGroup);
 
-let pageClock = 0;
 window.setInterval(() => {
   cursorOn = !cursorOn;
-  pageClock += 450;
-  if (pageClock >= 6500) { pageClock = 0; screenPage = (screenPage + 1) % SCREEN_PAGES.length; }
+  if (screenMode !== 'notepad') return;
   drawScreen();
 }, 450);
+window.setInterval(() => drawScreen(), 30000);
 
 /* ── keyboard / mouse / mug / lamp / notebook / pen / plant ── */
 /* leather desk mat under keyboard + mouse */
@@ -930,7 +1087,7 @@ const matTex = makeTex(512, 320, (ctx, w, h) => {
   for (let i = 0; i < 90; i++) { const y = Math.random() * h; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
   ctx.strokeStyle = '#2e2a24'; ctx.lineWidth = 3; ctx.strokeRect(8, 8, w - 16, h - 16);
 });
-const deskMat2 = plane(1.62, 0.72, std({ map: matTex, roughness: 0.85 }), 0.08, deskTopY + 0.002, -3.86, deskGroup);
+const deskMat2 = plane(1.6, 0.66, std({ map: matTex, roughness: 0.85 }), 0.08, deskTopY + 0.002, -3.93, deskGroup);
 deskMat2.rotation.x = -Math.PI / 2;
 
 const keyTex = makeTex(512, 160, (ctx, w, h) => {
@@ -983,19 +1140,19 @@ const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.011, 8, 18), m
 mugHandle.position.set(-1.095, deskTopY + 0.08, -4.25); deskGroup.add(mugHandle);
 
 const lampMat = std({ color: 0x27312c, roughness: 0.35, metalness: 0.55 });
-const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.035, 22), lampMat);
-lampBase.position.set(2.0, deskTopY + 0.018, -4.3); lampBase.castShadow = true; deskGroup.add(lampBase);
-const pA = new THREE.Vector3(2.0, deskTopY + 0.035, -4.3);
-const pB = new THREE.Vector3(2.13, 1.32, -4.3);
-const pC = new THREE.Vector3(1.78, 1.55, -4.12);
-cylBetween(pA, pB, 0.021, lampMat, deskGroup);
-cylBetween(pB, pC, 0.018, lampMat, deskGroup);
-const joint = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), lampMat);
+const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.038, 22), lampMat);
+lampBase.position.set(-2.0, deskTopY + 0.019, -4.3); lampBase.castShadow = true; deskGroup.add(lampBase);
+const pA = new THREE.Vector3(-2.0, deskTopY + 0.038, -4.3);
+const pB = new THREE.Vector3(-2.13, 1.32, -4.3);
+const pC = new THREE.Vector3(-1.78, 1.55, -4.12);
+cylBetween(pA, pB, 0.027, lampMat, deskGroup);
+cylBetween(pB, pC, 0.023, lampMat, deskGroup);
+const joint = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), lampMat);
 joint.position.copy(pB); deskGroup.add(joint);
 const shade = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.2, 24, 1, true), std({ color: 0x27312c, roughness: 0.3, metalness: 0.6, side: THREE.DoubleSide }));
-shade.position.copy(pC); shade.rotation.z = 0.85; shade.rotation.x = -0.28; deskGroup.add(shade);
+shade.position.copy(pC); shade.rotation.z = -0.85; shade.rotation.x = -0.28; deskGroup.add(shade);
 const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 2.4 }));
-bulb.position.set(1.73, 1.47, -4.1); deskGroup.add(bulb);
+bulb.position.set(-1.73, 1.47, -4.1); deskGroup.add(bulb);
 
 const notebook = box(0.52, 0.028, 0.36, std({ color: 0x31413a, roughness: 0.7 }), 1.08, deskTopY + 0.015, -4.35, deskGroup);
 notebook.rotation.y = -0.22;
@@ -1313,6 +1470,11 @@ const plateTex = makeTex(640, 128, (ctx, w, h) => {
 const plate = plane(1.15, 0.23, std({ map: plateTex, roughness: 0.35, metalness: 0.7 }), 5.44, 2.02, 0.95);
 plate.rotation.y = -Math.PI / 2;
 
+/* selection outline — just lines around the object, never a filled slab */
+function makeOutline(w, h, d) {
+  const mat = new THREE.LineBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  return new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), mat);
+}
 function addFrame({ id, tex, x, y, z, w, h }) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
@@ -1320,7 +1482,9 @@ function addFrame({ id, tex, x, y, z, w, h }) {
   const frame = box(w + 0.15, h + 0.15, 0.07, std({ color: 0x2c231a, roughness: 0.55 }), 0, 0, 0, g);
   const inner = box(w + 0.03, h + 0.03, 0.075, std({ color: 0x0f0d0b, roughness: 0.4 }), 0, 0, 0.004, g);
   const art = plane(w, h, new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.38, roughness: 0.55 }), 0, 0, 0.045, g);
-  const glow = plane(w + 0.3, h + 0.3, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 0, 0.085, g);
+  const glow = makeOutline(w + 0.24, h + 0.24, 0.24);
+  glow.position.set(0, 0, 0.06);
+  g.add(glow);
   interactables.push({ id, meshes: [frame, inner, art], highlight: glow.material });
   return g;
 }
@@ -1413,8 +1577,9 @@ bookMeshes.push(topBox);
 
 const shelfHit = plane(3.7, 1.75, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -5.08, 2.0, 0);
 shelfHit.rotation.y = Math.PI / 2;
-const shelfGlow = plane(3.8, 1.85, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -5.06, 2.0, 0);
-shelfGlow.rotation.y = Math.PI / 2;
+const shelfGlow = makeOutline(0.46, 1.95, 3.72);
+shelfGlow.position.set(-5.29, 2.0, 0);
+scene.add(shelfGlow);
 interactables.push({ id: 'shelf', meshes: [shelfHit, ...bookMeshes], highlight: shelfGlow.material });
 
 /* ── wall sconces flanking the shelf — small warm accents ── */
@@ -1434,6 +1599,114 @@ function sconce(z) {
 sconce(-2.35);
 sconce(2.35);
 
+/* ── floating display table under the shelf + the figure collection ── */
+const figWood = std({ map: deskTex, roughness: 0.55, color: 0xa89878 });
+box(3.4, 0.055, 0.42, figWood, -5.31, 0.72, 0);
+/* angled wall brackets */
+[[-1.5], [1.5]].forEach(([bz]) => {
+  const br = box(0.34, 0.045, 0.05, std({ color: 0x23282c, roughness: 0.5, metalness: 0.5 }), -5.35, 0.6, bz);
+  br.rotation.z = -0.72;
+});
+/* warm strip under the table lip */
+const figStrip = box(0.02, 0.016, 3.2, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 1.35 }), -5.12, 0.685, 0);
+figStrip.castShadow = false;
+
+/* Minecraft Steve — all boxes, big head, blue shirt */
+function buildSteve() {
+  const g = new THREE.Group();
+  const skin = std({ color: 0xc68e5f, roughness: 0.75 });
+  const hair = std({ color: 0x3b2a1a, roughness: 0.8 });
+  const shirt = std({ color: 0x2a6db0, roughness: 0.7 });
+  const pants = std({ color: 0x5a3a8a, roughness: 0.7 });
+  [[-0.042], [0.042]].forEach(([lx]) => { const leg = box(0.075, 0.115, 0.075, pants, lx, 0.0575, 0, g); leg.castShadow = true; });
+  box(0.165, 0.125, 0.085, shirt, 0, 0.1775, 0, g).castShadow = true;
+  [[-0.112], [0.112]].forEach(([ax]) => { const arm = box(0.055, 0.12, 0.055, skin, ax, 0.1825, 0, g); arm.castShadow = true; });
+  const head = box(0.115, 0.11, 0.115, skin, 0, 0.295, 0, g); head.castShadow = true;
+  box(0.12, 0.036, 0.12, hair, 0, 0.345, 0, g);
+  const faceTex = makeTex(64, 64, (ctx) => {
+    ctx.clearRect(0, 0, 64, 64);
+    ctx.fillStyle = '#2c2c34';
+    ctx.fillRect(12, 22, 9, 7); ctx.fillRect(43, 22, 9, 7);   /* eyes */
+    ctx.fillStyle = '#4a3a2c'; ctx.fillRect(27, 36, 10, 4); ctx.fillRect(22, 40, 4, 6); ctx.fillRect(38, 40, 4, 6);  /* nose shadow + mouth corners */
+    ctx.fillStyle = '#3a2c22'; ctx.fillRect(26, 46, 12, 3);
+  });
+  const face = plane(0.075, 0.075, new THREE.MeshBasicMaterial({ map: faceTex, transparent: true }), 0, 0.295, 0.0585, g);
+  face.castShadow = false;
+  return g;
+}
+/* Minecraft Creeper — stoic green block */
+function buildCreeper() {
+  const g = new THREE.Group();
+  const green = std({ color: 0x35a03c, roughness: 0.8 });
+  const dark = std({ color: 0x2a7a30, roughness: 0.85 });
+  [[-0.03], [0.03]].forEach(([lx]) => { const leg = box(0.085, 0.08, 0.085, dark, lx, 0.04, 0, g); leg.castShadow = true; });
+  box(0.095, 0.115, 0.095, green, 0, 0.1375, 0, g).castShadow = true;
+  box(0.098, 0.095, 0.098, green, 0, 0.245, 0, g).castShadow = true;
+  const faceTex = makeTex(64, 64, (ctx) => {
+    ctx.clearRect(0, 0, 64, 64);
+    ctx.fillStyle = '#0e1a0e';
+    ctx.fillRect(12, 14, 13, 13); ctx.fillRect(39, 14, 13, 13);   /* eyes */
+    ctx.fillRect(24, 34, 16, 8);                                   /* bridge */
+    ctx.fillRect(17, 42, 30, 12);                                  /* mouth */
+    ctx.fillRect(13, 42, 7, 8); ctx.fillRect(44, 42, 7, 8);
+  });
+  const face = plane(0.075, 0.075, new THREE.MeshBasicMaterial({ map: faceTex, transparent: true }), 0, 0.245, 0.0495, g);
+  face.castShadow = false;
+  return g;
+}
+/* Master Chief — green Mjolnir, dark visor */
+function buildChief() {
+  const g = new THREE.Group();
+  const green = std({ color: 0x3f5a32, roughness: 0.62, metalness: 0.18 });
+  const greenDark = std({ color: 0x32492a, roughness: 0.65, metalness: 0.15 });
+  [[-0.052], [0.052]].forEach(([lx]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.037, 0.115, 10), greenDark);
+    leg.position.set(lx, 0.0575, 0); leg.castShadow = true; g.add(leg);
+  });
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.068, 0.145, 14), green);
+  torso.position.set(0, 0.1875, 0); torso.castShadow = true; g.add(torso);
+  const chest = box(0.135, 0.075, 0.02, greenDark, 0, 0.2, 0.068, g); chest.castShadow = true;
+  [[-0.095], [0.095]].forEach(([sx]) => {
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), green);
+    pad.scale.set(1, 0.62, 1); pad.position.set(sx, 0.262, 0); pad.castShadow = true; g.add(pad);
+  });
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), green);
+  helmet.scale.set(1, 0.92, 1); helmet.position.set(0, 0.315, 0); helmet.castShadow = true; g.add(helmet);
+  const visor = box(0.085, 0.028, 0.012, std({ color: 0x11141a, roughness: 0.2, metalness: 0.6 }), 0, 0.31, 0.0565, g);
+  visor.castShadow = false;
+  return g;
+}
+/* Siege operator — olive kit, amber goggles */
+function buildOperator() {
+  const g = new THREE.Group();
+  const olive = std({ color: 0x4a5240, roughness: 0.8 });
+  const dark = std({ color: 0x33383f, roughness: 0.72 });
+  const vest = std({ color: 0x2e332a, roughness: 0.85 });
+  [[-0.048], [0.048]].forEach(([lx]) => { const leg = box(0.068, 0.125, 0.07, dark, lx, 0.0625, 0, g); leg.castShadow = true; });
+  box(0.15, 0.15, 0.085, olive, 0, 0.2, 0, g).castShadow = true;
+  box(0.125, 0.095, 0.02, vest, 0, 0.205, 0.045, g);
+  const belt = box(0.15, 0.022, 0.087, std({ color: 0x6b5a3a, roughness: 0.6 }), 0, 0.132, 0, g);
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), std({ color: 0x3f453c, roughness: 0.7 }));
+  helmet.scale.set(1, 0.78, 1.05); helmet.position.set(0, 0.305, 0); helmet.castShadow = true; g.add(helmet);
+  const goggleMat = new THREE.MeshStandardMaterial({ color: 0x1a1408, emissive: 0xffb347, emissiveIntensity: 0.9, roughness: 0.3 });
+  [[-0.026], [0.026]].forEach(([gx]) => {
+    const gog = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.01, 10), goggleMat);
+    gog.position.set(gx, 0.303, 0.052); gog.rotation.x = Math.PI / 2; g.add(gog);
+  });
+  const band = box(0.015, 0.05, 0.012, dark, 0.062, 0.318, -0.01, g);
+  band.rotation.z = 0.28;
+  return g;
+}
+const steve = buildSteve(), creeper = buildCreeper(), chief = buildChief(), operator = buildOperator();
+steve.position.set(-5.32, 0.748, -1.25); steve.rotation.y = Math.PI / 2 - 0.2;
+creeper.position.set(-5.32, 0.748, -0.55); creeper.rotation.y = Math.PI / 2 + 0.18;
+chief.position.set(-5.32, 0.748, 0.25); chief.rotation.y = Math.PI / 2 - 0.1;
+operator.position.set(-5.32, 0.748, 1.1); operator.rotation.y = Math.PI / 2 + 0.24;
+scene.add(steve, creeper, chief, operator);
+/* a little ammo crate prop for the Siege half of the table */
+box(0.16, 0.075, 0.09, std({ color: 0x54462c, roughness: 0.75 }), -5.36, 0.786, 0.72);
+box(0.165, 0.012, 0.095, std({ color: 0x3a3020, roughness: 0.7 }), -5.36, 0.823, 0.72);
+
 
 /* ════════════ 10 · Letter envelope (interactable: contact) ════════════ */
 const envGroup = new THREE.Group();
@@ -1451,11 +1724,14 @@ const envTex = makeTex(512, 340, (ctx, w, h) => {
 });
 const envFace = plane(0.44, 0.29, std({ map: envTex, roughness: 0.85 }), 0, 0.0125, 0, envGroup);
 envFace.rotation.x = -Math.PI / 2;
-const envGlow = plane(0.58, 0.42, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 0.03, 0, envGroup);
-envGlow.rotation.x = -Math.PI / 2;
+const envGlow = makeOutline(0.56, 0.14, 0.4);
+envGlow.position.set(0, 0.035, 0);
+envGroup.add(envGlow);
 interactables.push({ id: 'letter', meshes: [envelope, envFace], highlight: envGlow.material });
 
-const monGlow = plane(1.66, 1.0, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 1.4, 0.055, monGroup);
+const monGlow = makeOutline(1.74, 1.08, 0.24);
+monGlow.position.set(0, 1.4, 0.02);
+monGroup.add(monGlow);
 interactables.push({ id: 'about', meshes: [screenBody, screenPlane], highlight: monGlow.material });
 
 /* ════════════ 10b · The workbench — Arduino hand + SAP-1 ════════════ */
@@ -1576,7 +1852,7 @@ const hornMat = std({ color: 0xd8d4c8, roughness: 0.4 });
 const rodMat = std({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.8 });
 
 const handRoot = new THREE.Group();
-handRoot.position.set(-0.3, benchTopY + 0.004, 0.02);
+handRoot.position.set(-0.3, benchTopY + 0.024, 0.02);
 benchGroup.add(handRoot);
 
 /* cardboard plate + printed wrist bracket */
@@ -1643,15 +1919,16 @@ handParts.push(lead);
 
 /* hand interactable — any mesh on the gripper opens the panel */
 const handHit = box(0.46, 0.4, 0.58, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -0.3, benchTopY + 0.18, 0.03, benchGroup);
-const handGlow = plane(0.64, 0.64, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -0.3, benchTopY + 0.24, 0.03, benchGroup);
-handGlow.rotation.x = -Math.PI / 2;
+const handGlow = makeOutline(0.5, 0.34, 0.62);
+handGlow.position.set(-0.3, benchTopY + 0.17, 0.02);
+benchGroup.add(handGlow);
 interactables.push({ id: 'hand', meshes: [handHit, ...handParts], highlight: handGlow.material });
 
 /* ── SAP-1, the Ben Eater breadboard build ── */
 /* Reference: Ben Eater's eight-bit breadboard computer series — 74LS logic on
    half-size breadboards, hand-stepped clock, EEPROM microcode. */
 const sapGroup = new THREE.Group();
-sapGroup.position.set(-0.98, benchTopY + 0.004, -0.05);
+sapGroup.position.set(-0.98, benchTopY + 0.024, -0.05);
 sapGroup.rotation.y = -0.14;
 benchGroup.add(sapGroup);
 const sapParts = [];
@@ -1777,8 +2054,9 @@ for (let i = 0; i < 17; i++) {
 
 /* SAP-1 interactable — any part of the build opens the panel */
 const sapHit = box(1.14, 0.26, 0.66, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0.13, 0, sapGroup);
-const sapGlow = plane(1.16, 0.68, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), 0, 0.175, 0, sapGroup);
-sapGlow.rotation.x = -Math.PI / 2;
+const sapGlow = makeOutline(1.18, 0.34, 0.7);
+sapGlow.position.set(0, 0.17, 0);
+sapGroup.add(sapGlow);
 interactables.push({ id: 'sap1', meshes: [sapHit, ...sapParts], highlight: sapGlow.material });
 
 /* Malvino manual */
@@ -1804,6 +2082,68 @@ const tagTex = makeTex(384, 128, (ctx, w, h) => {
 });
 const tag = plane(0.72, 0.24, std({ map: tagTex, roughness: 0.7 }), BENCH_POS.x, 1.13, 4.73);
 tag.rotation.y = Math.PI;
+
+/* ── back-wall tool row: multimeter (left of this), screwdrivers, drill ── */
+const screwRail = box(0.82, 0.055, 0.045, std({ color: 0x503a26, roughness: 0.65 }), 2.66, 1.9, 4.755);
+box(0.035, 0.16, 0.01, std({ color: 0x2a2118, roughness: 0.7 }), 2.32, 1.8, 4.77);
+box(0.035, 0.16, 0.01, std({ color: 0x2a2118, roughness: 0.7 }), 3.0, 1.8, 4.77);
+const driverCols = [0xb3402e, 0xd8a92c, 0x2e5fb3, 0x3d8a3d, 0x4a4a4a];
+driverCols.forEach((c, i) => {
+  const dx = 2.32 + i * 0.17;
+  const g = new THREE.Group();
+  g.position.set(dx, 1.78, 4.73);
+  scene.add(g);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.024, 0.085, 10), std({ color: c, roughness: 0.45 }));
+  handle.position.y = -0.045; g.add(handle);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.018, 8), std({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.75 }));
+  collar.position.y = -0.097; g.add(collar);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.135, 8), std({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.85 }));
+  shaft.position.y = -0.174; g.add(shaft);
+  if (i % 2 === 0) {
+    const tip = box(0.016, 0.018, 0.004, std({ color: 0x8a8f96, roughness: 0.3, metalness: 0.8 }), 0, -0.252, 0, g);
+    tip.castShadow = false;
+  }
+});
+/* small cordless drill, hung by its battery */
+const drillBody = box(0.24, 0.08, 0.085, std({ color: 0x2c4a3e, roughness: 0.5 }), 3.72, 1.92, 4.72);
+const drillTop = box(0.09, 0.035, 0.06, std({ color: 0x22382f, roughness: 0.55 }), 3.78, 1.9775, 4.72);
+const chuck = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.07, 10), std({ color: 0x3a4046, roughness: 0.35, metalness: 0.7 }));
+chuck.position.set(3.555, 1.92, 4.72); chuck.rotation.z = Math.PI / 2; scene.add(chuck);
+const bit = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.09, 6), std({ color: 0xb8bcc2, roughness: 0.2, metalness: 0.9 }));
+bit.position.set(3.49, 1.92, 4.72); bit.rotation.z = Math.PI / 2; scene.add(bit);
+const drillGrip = box(0.075, 0.125, 0.08, std({ color: 0x22382f, roughness: 0.6 }), 3.78, 1.8, 4.72);
+drillGrip.rotation.z = 0.18;
+const drillBatt = box(0.1, 0.045, 0.1, std({ color: 0xd8a92c, roughness: 0.5 }), 3.765, 1.69, 4.72);
+
+/* wall-hung multimeter — same unit as the bench one, mounted on a hook */
+const wallMM = new THREE.Group();
+wallMM.position.set(1.38, 2.02, 4.74);
+scene.add(wallMM);
+const wmBody = box(0.16, 0.25, 0.055, std({ color: 0xd8a92c, roughness: 0.45 }), 0, 0, 0, wallMM);
+const wmFace = makeTex(128, 200, (ctx, w, h) => {
+  ctx.fillStyle = '#d8a92c'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#141414'; ctx.beginPath(); ctx.roundRect(10, 12, w - 20, 62, 6); ctx.fill();
+  ctx.fillStyle = '#7de3a8'; ctx.font = '500 30px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('5.13', w / 2, 51);
+  ctx.fillStyle = '#141414'; ctx.beginPath(); ctx.arc(w / 2, 132, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e8e4d2'; ctx.beginPath(); ctx.arc(w / 2, 132, 29, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#141414'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(w / 2, 132); ctx.lineTo(w / 2 + 17, 119); ctx.stroke();
+  ctx.fillStyle = '#141414';
+  ctx.fillRect(16, 182, 26, 9); ctx.fillRect(60, 182, 26, 9); ctx.fillRect(104, 182, 8, 9);
+});
+const wmFaceMesh = plane(0.14, 0.225, std({ map: wmFace, roughness: 0.45 }), 0, 0.008, 0.0285, wallMM);
+wmFaceMesh.castShadow = false;
+const wmHook = box(0.05, 0.05, 0.02, std({ color: 0x23282c, roughness: 0.5, metalness: 0.5 }), 0, 0.148, -0.008, wallMM);
+/* hanging leads */
+const wmRed = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.05, -0.09, 0.02), new THREE.Vector3(0.09, -0.28, 0.06), new THREE.Vector3(0.17, -0.47, 0.04),
+]), 12, 0.007, 6), std({ color: 0xb03a2e, roughness: 0.6 }));
+wallMM.add(wmRed);
+const wmBlk = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.05, -0.09, 0.02), new THREE.Vector3(-0.02, -0.3, 0.08), new THREE.Vector3(-0.09, -0.5, 0.05),
+]), 12, 0.007, 6), std({ color: 0x141414, roughness: 0.6 }));
+wallMM.add(wmBlk);
 
 /* ── blueprint work cloth under the projects ── */
 const blueprintTex = makeTex(1024, 512, (ctx, w, h) => {
@@ -1926,6 +2266,26 @@ mmGroup.add(blkLead);
   const jlabM = plane(0.05, 0.016, std({ map: jlab, roughness: 0.8 }), jx, benchTopY + 0.05, -0.4025, benchGroup);
 });
 
+/* ── back-right corner: the calm reading corner ── */
+const cornerMat = std({ color: 0x1e2428, roughness: 0.5, metalness: 0.35 });
+const cornerBase = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.03, 18), cornerMat);
+cornerBase.position.set(4.75, 0.015, 4.22); cornerBase.castShadow = true; scene.add(cornerBase);
+const cornerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.3, 10), cornerMat);
+cornerPole.position.set(4.75, 0.68, 4.22); scene.add(cornerPole);
+const cornerShade = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.19, 0.28, 18, 1, true), std({ color: 0x2a332c, roughness: 0.55, side: THREE.DoubleSide }));
+cornerShade.position.set(4.75, 1.4, 4.22); scene.add(cornerShade);
+const cornerBulb = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 8), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd98a, emissiveIntensity: 2.5 }));
+cornerBulb.position.set(4.75, 1.33, 4.22); scene.add(cornerBulb);
+const cornerLight = new THREE.PointLight(0xffd98a, 4.6, 4.4, 2);   /* steady — calm, not flickery */
+cornerLight.position.set(4.75, 1.28, 4.22);
+scene.add(cornerLight);
+const beanBag = new THREE.Mesh(new THREE.SphereGeometry(0.4, 18, 14), std({ color: 0x5a6a58, roughness: 0.96 }));
+beanBag.scale.set(1.05, 0.58, 0.95);
+beanBag.position.set(3.9, 0.21, 4.18);
+beanBag.rotation.y = 0.5;
+beanBag.castShadow = true;
+scene.add(beanBag);
+
 /* ════════════ 11 · Pendant light + dust ════════════ */
 const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.85, 6), std({ color: 0x0e1210 }));
 cord.position.set(0, ROOM.H - 0.425, -1.2); scene.add(cord);
@@ -1963,14 +2323,16 @@ const colliders = [
   { minX: -5.6, maxX: -4.96, minZ: -1.85, maxZ: 1.85 },   /* shelf */
   { minX: -0.72, maxX: -0.18, minZ: -4.55, maxZ: -3.95 }, /* plant */
   { minX: -1.55, maxX: 1.55, minZ: 3.6, maxZ: 4.82 },      /* workbench */
+  { minX: 4.55, maxX: 4.97, minZ: 4.0, maxZ: 4.44 },         /* corner lamp */
+  { minX: 3.48, maxX: 4.32, minZ: 3.72, maxZ: 4.6 },         /* bean bag */
   { minX: 4.6, maxX: 5.5, minZ: 0.55, maxZ: 1.4 },            /* credenza */
   { minX: 5.25, maxX: 5.8, minZ: -2.8, maxZ: -2.5 },           /* balcony door jamb, back */
   { minX: 5.25, maxX: 5.8, minZ: 0.0, maxZ: 0.28 },            /* balcony door jamb, front */
   { minX: 7.28, maxX: 7.7, minZ: -2.9, maxZ: 0.4 },            /* balcony railing */
-  { minX: 6.26, maxX: 6.78, minZ: -2.34, maxZ: -1.82 },        /* balcony table */
+  { minX: 6.68, maxX: 7.3, minZ: -2.44, maxZ: -1.82 },        /* balcony table */
   { minX: 5.74, maxX: 6.1, minZ: -2.42, maxZ: -1.92 },         /* balcony plant, back */
   { minX: 5.74, maxX: 6.1, minZ: -0.58, maxZ: -0.08 },         /* balcony plant, front */
-  { minX: 5.94, maxX: 6.36, minZ: -1.5, maxZ: -1.06 },         /* balcony stool */
+  { minX: 6.37, maxX: 6.83, minZ: -1.84, maxZ: -1.36 },        /* balcony stool */
 ];
 const PLAYER_R = 0.3;
 function collide(p) {
@@ -2001,6 +2363,7 @@ function collide(p) {
   return p;
 }
 
+let monitorActive = false;
 const keysDown = new Set();
 const KEY_CODES = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
 const panelIsOpen = () => !panel.hidden && panel.classList.contains('visible');
@@ -2013,15 +2376,15 @@ function requestLock() {
 window.addEventListener('keydown', (e) => {
   if (e.code === 'ControlLeft') {
     e.preventDefault();
-    if (pcIsOpen()) { pcClose(); return; }
+    if (monitorActive) return;
     if (isCoarse) return;
     if (panelIsOpen() || overlayOpen() || inspectState) return;
     if (lockState()) document.exitPointerLock(); else requestLock();
     return;
   }
-  if (e.key === 'Escape') { if (handlePcEscape()) return; closePanel(true); return; }
+  if (e.key === 'Escape') { if (monitorActive) { exitMonitorMode(); return; } closePanel(true); return; }
   if (KEY_CODES.has(e.code)) {
-    if (panelIsOpen() || overlayOpen() || pcIsOpen()) return;
+    if (panelIsOpen() || overlayOpen() || monitorActive) return;
     keysDown.add(e.code);
     if (e.code.startsWith('Arrow')) e.preventDefault();
   }
@@ -2059,6 +2422,7 @@ const STICK = { id: null, baseX: 0, baseY: 0, x: 0, y: 0, R: 42 };
 const isTouchStickZone = (e) => e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.45;
 
 canvas.addEventListener('pointerdown', (e) => {
+  if (monitorActive) { monitorClick(e); return; }
   if (inspectState && inspectState.mode !== 'out') {
     if (LOOK.id !== null) return;
     LOOK.id = e.pointerId; LOOK.lastX = e.clientX; LOOK.lastY = e.clientY;
@@ -2138,6 +2502,11 @@ canvas.addEventListener('pointerup', (e) => {
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('pointerleave', () => { pointerClient.inside = false; LOOK.id = null; canvas.classList.remove('dragging'); });
 
+canvas.addEventListener('pointermove', (e) => {
+  if (!monitorActive) return;
+  const p = screenPoint(e);
+  canvas.style.cursor = (p && monitorHitTest(p.px, p.py)) ? 'pointer' : 'default';
+});
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const hitMeshes = [];
@@ -2157,9 +2526,69 @@ function pickInteractable() {
   return hits.length ? hits[0].object.userData.interactId : null;
 }
 function openInteractable(id) {
-  if (id === 'about') { AudioKit.select(); openPcMode(); return; }
+  if (id === 'about') { enterMonitorMode(); return; }
   AudioKit.select();
   openPanel(id);
+}
+/* ── monitor mode: the XP desktop lives ON the screen, no popup ── */
+const MON_XRECT = { x: 946, y: 49, w: 17, h: 17 };          /* notepad title X */
+const MON_START = { x: 0, y: TB_Y, w: 94, h: 34 };
+function monitorHitTest(px, py) {
+  const inRect = (r) => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+  if (inRect(MON_START)) return 'start';
+  if (screenMode === 'notepad') return inRect(MON_XRECT) ? 'close' : null;
+  if (screenMode === 'start') {
+    for (let i = 0; i < START_ITEMS.length; i++) if (inRect(menuItemRect(i))) return 'app:' + START_ITEMS[i].page;
+    if (inRect(MENU_FOOTER)) return 'turnoff';
+    return null;
+  }
+  for (const icon of ICONS) if (inRect({ x: 18, y: icon.y, w: 52, h: 60 })) return 'icon:' + icon.page;
+  return null;
+}
+function screenPoint(e) {
+  setNdc(e.clientX, e.clientY);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObject(screenPlane, false)[0];
+  if (!hit || !hit.uv) return null;
+  return { px: hit.uv.x * SCREEN_W, py: (1 - hit.uv.y) * SCREEN_H };
+}
+function openNotepad(page) {
+  screenPage = PAGES.indexOf(page);
+  screenMode = 'notepad';
+  AudioKit.open();
+  drawScreen();
+}
+function monitorClick(e) {
+  AudioKit.click();
+  const p = screenPoint(e);
+  if (!p) return;
+  const act = monitorHitTest(p.px, p.py);
+  if (!act) return;
+  if (act === 'start') { screenMode = screenMode === 'start' ? 'desktop' : 'start'; AudioKit.select(); drawScreen(); return; }
+  if (act === 'close') { screenMode = 'desktop'; AudioKit.back(); drawScreen(); return; }
+  if (act === 'turnoff') { exitMonitorMode(); return; }
+  if (act.startsWith('app:')) { openNotepad(act.slice(4)); return; }
+  if (act.startsWith('icon:')) { openNotepad(act.slice(5)); }
+}
+function enterMonitorMode() {
+  monitorActive = true;
+  keysDown.clear();
+  if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
+  AudioKit.pcOn();
+  document.body.classList.add('monitor-open');
+  screenMode = 'desktop';
+  drawScreen();
+  flyTo([0, 1.4, -3.3], [0, 1.4, -4.267], 'monitor');
+}
+function exitMonitorMode() {
+  if (!monitorActive) return;
+  monitorActive = false;
+  AudioKit.pcOff();
+  document.body.classList.remove('monitor-open');
+  screenMode = 'desktop';
+  drawScreen();
+  canvas.style.cursor = '';
+  flyHome(0.9);
 }
 /* ── inspect presentation: the project floats in front of you ── */
 const inspectBackdrop = document.getElementById('inspectBackdrop');
@@ -2231,7 +2660,7 @@ function fillCard(id) {
   if (!p) return;
   inspectCardKicker.textContent = p.kicker;
   inspectCardTitle.textContent = p.title;
-  inspectCardBody.innerHTML = (p.body.match(/<p[\s\S]*?<\/p>/g) || []).join('') || p.body.replace(/<[^>]+>/g, ' ');
+  inspectCardBody.innerHTML = p.body;
   inspectCardTags.innerHTML = (p.tags || []).slice(0, 4).map(t => `<span>${t}</span>`).join('');
   const l = (p.links || [])[0];
   if (l && inspectCardLink) {
@@ -2370,7 +2799,7 @@ function flyHome(dur) {
 }
 
 const FOCUS = {
-  about:  { pos: [0, 1.56, -2.3],      look: [0, 1.38, -4.3] },
+  about:  { pos: [0, 1.4, -3.3],       look: [0, 1.4, -4.267] },
   cortex: { pos: [-1.75, 2.72, -1.15], look: [-2.64, 2.95, -4.74] },
   aero:   { pos: [-0.6, 2.7, -1.0],    look: [-0.88, 2.95, -4.74] },
   api:    { pos: [0.6, 2.7, -1.0],     look: [0.88, 2.95, -4.74] },
@@ -2581,7 +3010,7 @@ function animate(now) {
   /* ambient life */
   dust.rotation.y = elapsed * 0.006;
   clkLedMat.emissiveIntensity = 0.6 + (Math.sin(elapsed * 2.6) > 0 ? 2.1 : 0.35);
-  lampLight.intensity = 24 + Math.sin(elapsed * 1.7) * 1.6 + Math.sin(elapsed * 6.3) * 0.7;
+  lampLight.intensity = 9.2 + Math.sin(elapsed * 1.7) * 0.9 + Math.sin(elapsed * 6.3) * 0.45;
   pendantLight.intensity = 14 + Math.sin(elapsed * 1.1 + 2) * 1.1;
 
   renderer.render(scene, camera);
@@ -2600,139 +3029,3 @@ animate();
 requestAnimationFrame(() => requestAnimationFrame(() => {
   window.__roomReady = true;
 }));
-
-/* ════════════ 16b · The monitor's desktop (Windows XP) ════════════ */
-const pcShell      = document.getElementById('pcShell');
-const pcCloseBtn   = document.getElementById('pcClose');
-const pcGrid       = document.getElementById('pcGrid');
-const pcClock      = document.getElementById('pcClock');
-const pcStartBtn   = document.getElementById('pcStart');
-const pcStartMenu  = document.getElementById('pcStartMenu');
-const pcTurnOff    = document.getElementById('pcTurnOff');
-const pcTasks      = document.getElementById('pcTasks');
-const pcCopyBtn    = document.getElementById('pcCopyEmail');
-const pcApps = {
-  about:    document.getElementById('pcAppAbout'),
-  projects: document.getElementById('pcAppProjects'),
-  contact:  document.getElementById('pcAppContact'),
-};
-const PC_LABELS = { about: 'About Me', projects: 'My Projects', contact: 'Contact' };
-const pcIsOpen = () => !pcShell.hidden && pcShell.classList.contains('visible');
-let pcAppId = null;
-
-function pcRenderTasks() {
-  if (!pcTasks) return;
-  pcTasks.innerHTML = '';
-  if (!pcAppId) return;
-  const btn = document.createElement('button');
-  btn.className = 'pc-taskbtn';
-  btn.type = 'button';
-  btn.textContent = PC_LABELS[pcAppId] || pcAppId;
-  btn.setAttribute('aria-label', 'Minimise ' + (PC_LABELS[pcAppId] || pcAppId));
-  btn.addEventListener('click', () => pcShowGrid());
-  pcTasks.appendChild(btn);
-}
-function pcMenuOpen() {
-  return pcStartMenu && !pcStartMenu.hidden;
-}
-function pcMenuToggle(force) {
-  if (!pcStartMenu) return;
-  const open = force === undefined ? pcStartMenu.hidden : force;
-  pcStartMenu.hidden = !open;
-  pcStartBtn.setAttribute('aria-expanded', String(open));
-}
-function pcShowGrid(silent) {
-  pcAppId = null;
-  pcGrid.hidden = false;
-  Object.values(pcApps).forEach(a => { a.hidden = true; });
-  pcRenderTasks();
-  pcMenuToggle(false);
-  if (!silent) AudioKit.back();
-}
-function pcOpenApp(id) {
-  const app = pcApps[id];
-  if (!app) return;
-  pcAppId = id;
-  pcGrid.hidden = true;
-  Object.entries(pcApps).forEach(([k, a]) => { a.hidden = k !== id; });
-  pcRenderTasks();
-  pcMenuToggle(false);
-  AudioKit.back();
-}
-/* typewriter-free, no surprises: grid first, ESC backs out one step at a time */
-function openPcMode() {
-  AudioKit.pcOn();
-  document.body.classList.add('pc-open');
-  document.body.classList.remove('inspect-open');
-  rig.inspectId = null;
-  pcShowGrid(true);
-  flyTo(FOCUS.about.pos, FOCUS.about.look, 'about');
-  window.setTimeout(() => {
-    pcShell.hidden = false;
-    requestAnimationFrame(() => pcShell.classList.add('visible'));
-  }, 460);
-}
-function pcClose() {
-  if (!pcIsOpen() && pcShell.hidden) return;
-  AudioKit.pcOff();
-  pcMenuToggle(false);
-  pcShell.classList.remove('visible');
-  document.body.classList.remove('pc-open');
-  window.setTimeout(() => { pcShell.hidden = true; }, 400);
-  flyHome(0.95);
-}
-pcgInit();
-function pcgInit() {
-  pcGrid.querySelectorAll('.pc-icon').forEach((btn) => {
-    btn.addEventListener('click', () => pcOpenApp(btn.dataset.app));
-  });
-  /* XP title-bar close buttons */
-  pcShell.querySelectorAll('.pc-app-close').forEach((btn) => {
-    btn.addEventListener('click', () => pcShowGrid());
-  });
-  /* Start button toggles the Start menu */
-  pcStartBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    pcMenuToggle();
-    AudioKit.select();
-  });
-  pcStartMenu.querySelectorAll('.xp-sm-item[data-app]').forEach((btn) => {
-    btn.addEventListener('click', () => pcOpenApp(btn.dataset.app));
-  });
-  pcTurnOff.addEventListener('click', () => pcClose());
-  /* click-away closes the Start menu */
-  document.addEventListener('pointerdown', (e) => {
-    if (!pcMenuOpen()) return;
-    if (pcStartMenu.contains(e.target) || pcStartBtn.contains(e.target)) return;
-    pcMenuToggle(false);
-  });
-  pcCloseBtn.addEventListener('click', pcClose);
-  pcCopyBtn.addEventListener('click', async () => {
-    const email = 'zeyad2007.4y@gmail.com';
-    let ok = true;
-    try { await navigator.clipboard.writeText(email); } catch {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = email; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        ok = document.execCommand('copy');
-        ta.remove();
-      } catch { ok = false; }
-    }
-    pcCopyBtn.textContent = ok ? 'Copied' : 'Failed';
-    window.setTimeout(() => { pcCopyBtn.textContent = 'Copy Address'; }, 1400);
-  });
-  window.setInterval(() => {
-    if (!pcIsOpen()) return;
-    pcClock.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  }, 1000);
-}
-pcClock.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-
-/* Escape / LCTRL leave order: app → grid → room */
-function handlePcEscape() {
-  if (!pcIsOpen()) return false;
-  if (pcMenuOpen()) { pcMenuToggle(false); return true; }
-  if (pcAppId) pcShowGrid(); else pcClose();
-  return true;
-}
