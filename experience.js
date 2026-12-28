@@ -349,7 +349,7 @@ monitorLight.position.set(0, 1.5, -3.85);
 scene.add(monitorLight);
 
 const neonLight = new THREE.PointLight(0xffc27a, 7, 5.5, 2);
-neonLight.position.set(3.98, 3.2, -3.55);
+neonLight.position.set(0, 3.15, 3.5);
 scene.add(neonLight);
 
 /* ════════════ 4 · Canvas-texture factory ════════════ */
@@ -1351,23 +1351,22 @@ const fieldTex = makeTex(480, 640, (ctx, w, h) => {
 });
 plane(0.78, 1.04, std({ map: fieldTex, roughness: 0.8 }), 4.4, 2.72, -4.78);
 
-/* ════════════ 9 · Shelf + books (interactable) ════════════ */
+/* ════════════ 9 · Shelf + books + keepsakes (interactable) ════════════ */
 const shelfGroup = new THREE.Group();
 scene.add(shelfGroup);
 const shelfMat = std({ color: 0x241f1a, roughness: 0.7 });
-box(0.34, 0.055, 2.8, shelfMat, -5.32, 1.6, -0.9, shelfGroup);
-box(0.34, 0.055, 2.8, shelfMat, -5.32, 2.32, -0.9, shelfGroup);
-box(0.05, 0.32, 0.06, shelfMat, -5.42, 1.42, -2.15, shelfGroup);
-box(0.05, 0.32, 0.06, shelfMat, -5.42, 1.42, 0.35, shelfGroup);
-box(0.05, 0.32, 0.06, shelfMat, -5.42, 2.14, -2.15, shelfGroup);
-box(0.05, 0.32, 0.06, shelfMat, -5.42, 2.14, 0.35, shelfGroup);
+const boardYs = [1.32, 1.98, 2.64];
+/* warm LED strip under the top board washing the whole shelf */
+const shelfStrip = box(0.02, 0.018, 3.3, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 1.6 }), -5.19, 2.605, 0, shelfGroup);
+shelfStrip.castShadow = false;
+boardYs.forEach(y => box(0.34, 0.055, 3.6, shelfMat, -5.33, y, 0, shelfGroup));
+boardYs.forEach(y => [-1.68, 0, 1.68].forEach(z => box(0.05, 0.32, 0.06, shelfMat, -5.43, y - 0.19, z, shelfGroup)));
 
 const bookPalette = [0x5c3a2e, 0x2e4a5c, 0x495c2e, 0x5c2e47, 0x6b5a2a, 0x374b46, 0x54362a, 0x2f3a56, 0x603f1f, 0x403a5c];
 const bookMeshes = [];
-function bookRow(baseY, seedOffset) {
-  let z = -2.18;
-  let i = 0;
-  while (z < 0.28) {
+function bookRow(baseY, seedOffset, zStart, zEnd) {
+  let z = zStart, i = 0;
+  while (z < zEnd) {
     const bw = 0.05 + ((i * 37 + seedOffset * 13) % 10) / 220;
     const bh = 0.26 + ((i * 53 + seedOffset * 29) % 10) / 62;
     const depth = 0.21 + ((i * 29 + seedOffset * 7) % 10) / 130;
@@ -1378,27 +1377,63 @@ function bookRow(baseY, seedOffset) {
     i++;
   }
 }
-bookRow(1.628, 1);
-bookRow(2.348, 4);
+/* ── bottom board · a full row of books + a flat stack at the end ── */
+bookRow(1.348, 1, -1.7, 0.62);
+[0x374b46, 0x6b5a2a, 0x2e4a5c].forEach((c, k) => {
+  const b = box(0.2, 0.038, 0.28, std({ color: c, roughness: 0.7 }), -5.33, 1.348 + 0.019 + k * 0.04, 1.25, shelfGroup);
+  b.rotation.y = (k % 2 ? -1 : 1) * 0.14;
+  bookMeshes.push(b);
+});
+/* ── middle board · books left, storage boxes + a plant right ── */
+bookRow(2.008, 4, -1.7, -0.62);
+[0x4a4238, 0x39424d].forEach((c, k) => {
+  const bz = 0.02 + k * 0.78;
+  const bx = box(0.24, 0.19, 0.34, std({ color: c, roughness: 0.8 }), -5.33, 2.008 + 0.095, bz, shelfGroup);
+  const lid = box(0.25, 0.03, 0.35, std({ color: 0x2c2620, roughness: 0.75 }), -5.33, 2.008 + 0.205, bz, shelfGroup);
+  const lab = plane(0.17, 0.055, std({ color: 0xc8b285, roughness: 0.8 }), -5.205, 2.008 + 0.095, bz, shelfGroup);
+  lab.rotation.y = Math.PI / 2;
+  bookMeshes.push(bx, lid);
+});
+const plantPot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.058, 0.12, 14), std({ color: 0x8a5a3a, roughness: 0.8 }));
+plantPot.position.set(-5.33, 2.008 + 0.06, 1.4); plantPot.castShadow = true; shelfGroup.add(plantPot);
+const plantTop = new THREE.Mesh(new THREE.IcosahedronGeometry(0.105, 0), std({ color: 0x3f5a3a, roughness: 0.85, flatShading: true }));
+plantTop.scale.set(1, 1.3, 1); plantTop.position.set(-5.33, 2.008 + 0.21, 1.4); plantTop.castShadow = true; shelfGroup.add(plantTop);
+bookMeshes.push(plantPot, plantTop);
+/* ── top board · book cluster + a little globe ── */
+bookRow(2.668, 7, -1.7, -0.72);
+const globeStand = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.078, 0.05, 12), std({ color: 0x51402a, roughness: 0.45, metalness: 0.55 }));
+globeStand.position.set(-5.33, 2.668 + 0.025, 0.3); shelfGroup.add(globeStand);
+const globe = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 12), std({ color: 0x37527a, roughness: 0.45 }));
+globe.position.set(-5.33, 2.668 + 0.125, 0.3); globe.castShadow = true; shelfGroup.add(globe);
+const globeArm = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.0075, 8, 26), std({ color: 0x8a7a4a, roughness: 0.4, metalness: 0.75 }));
+globeArm.position.copy(globe.position); globeArm.rotation.set(0.42, 0.62, 0); shelfGroup.add(globeArm);
+bookMeshes.push(globeStand, globe, globeArm);
+const topBox = box(0.22, 0.13, 0.3, std({ color: 0x54362a, roughness: 0.8 }), -5.33, 2.668 + 0.065, 1.35, shelfGroup);
+bookMeshes.push(topBox);
 
-const shelfHit = plane(2.85, 1.35, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -5.08, 2.18, -0.9);
+const shelfHit = plane(3.7, 1.75, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -5.08, 2.0, 0);
 shelfHit.rotation.y = Math.PI / 2;
-const shelfGlow = plane(2.95, 1.45, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -5.06, 2.18, -0.9);
+const shelfGlow = plane(3.8, 1.85, new THREE.MeshBasicMaterial({ color: 0x86e0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), -5.06, 2.0, 0);
 shelfGlow.rotation.y = Math.PI / 2;
 interactables.push({ id: 'shelf', meshes: [shelfHit, ...bookMeshes], highlight: shelfGlow.material });
 
-const neonTex = makeTex(768, 220, (ctx, w, h) => {
-  ctx.clearRect(0, 0, w, h);
-  ctx.font = '500 54px "DM Mono", monospace';
-  ctx.textAlign = 'center';
-  ctx.shadowColor = '#ffc27a'; ctx.shadowBlur = 26;
-  ctx.strokeStyle = '#ffcf90'; ctx.lineWidth = 5;
-  ctx.strokeText('observe · build · iterate', w / 2, 118);
-  ctx.shadowBlur = 0; ctx.strokeStyle = '#ffedcd'; ctx.lineWidth = 1.6;
-  ctx.strokeText('observe · build · iterate', w / 2, 118);
-});
-const neon = plane(2.6, 0.74, new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), -5.42, 3.32, -0.9);
-neon.rotation.y = Math.PI / 2;
+/* ── wall sconces flanking the shelf — small warm accents ── */
+function sconce(z) {
+  const g = new THREE.Group();
+  g.position.set(-5.49, 2.72, z);
+  scene.add(g);
+  box(0.06, 0.3, 0.17, std({ color: 0x1b2126, roughness: 0.5, metalness: 0.45 }), 0.03, 0, 0, g);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 0.055, 12), std({ color: 0x2a3238, roughness: 0.45, metalness: 0.6 }));
+  cup.position.set(0.09, -0.1, 0); g.add(cup);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 8), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd9a0, emissiveIntensity: 2.3 }));
+  bulb.position.set(0.09, -0.06, 0); g.add(bulb);
+  const pl = new THREE.PointLight(0xffd9a6, 4.2, 3.6, 2);
+  pl.position.set(-5.08, 2.52, z);
+  scene.add(pl);
+}
+sconce(-2.35);
+sconce(2.35);
+
 
 /* ════════════ 10 · Letter envelope (interactable: contact) ════════════ */
 const envGroup = new THREE.Group();
@@ -1424,10 +1459,10 @@ const monGlow = plane(1.66, 1.0, new THREE.MeshBasicMaterial({ color: 0x86e0b3, 
 interactables.push({ id: 'about', meshes: [screenBody, screenPlane], highlight: monGlow.material });
 
 /* ════════════ 10b · The workbench — Arduino hand + SAP-1 ════════════ */
-const BENCH_POS = { x: 3.98, z: -4.14 };   /* back wall, right of the centred desk, facing the entrance */
+const BENCH_POS = { x: 0, z: 4.2 };         /* the far wall behind you — the PC stays in front */
 const benchGroup = new THREE.Group();
 benchGroup.position.set(BENCH_POS.x, 0, BENCH_POS.z);
-benchGroup.rotation.y = 0;   /* faces into the room, entrance-first */
+benchGroup.rotation.y = Math.PI;   /* faces back toward the PC / the player */
 scene.add(benchGroup);
 
 const benchTopY = 0.905;
@@ -1476,7 +1511,8 @@ const pegTex = makeTex(1024, 448, (ctx, w, h) => {
   ctx.beginPath(); ctx.arc(900, 330, 44, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#201a14'; ctx.beginPath(); ctx.arc(900, 330, 22, 0, Math.PI * 2); ctx.fill();
 });
-const peg = plane(2.55, 1.02, std({ map: pegTex, roughness: 0.92 }), BENCH_POS.x, 1.74, -4.74);
+const peg = plane(2.55, 1.02, std({ map: pegTex, roughness: 0.92 }), BENCH_POS.x, 1.74, 4.74);
+peg.rotation.y = Math.PI;
 
 /* ── Arduino Uno ── */
 /* electronics tray — open box the Uno and breadboard live in */
@@ -1766,7 +1802,8 @@ const tagTex = makeTex(384, 128, (ctx, w, h) => {
   ctx.fillStyle = '#6a7076'; ctx.font = '400 18px "DM Mono", monospace';
   ctx.fillText('solder · servos · sixteen bytes', w / 2, 96);
 });
-const tag = plane(0.72, 0.24, std({ map: tagTex, roughness: 0.7 }), BENCH_POS.x, 1.13, -4.73);
+const tag = plane(0.72, 0.24, std({ map: tagTex, roughness: 0.7 }), BENCH_POS.x, 1.13, 4.73);
+tag.rotation.y = Math.PI;
 
 /* ── blueprint work cloth under the projects ── */
 const blueprintTex = makeTex(1024, 512, (ctx, w, h) => {
@@ -1923,9 +1960,9 @@ const rig = {
 const WALK = 1.9, SPRINT = 3.2;
 const colliders = [
   { minX: -2.5, maxX: 2.5, minZ: -4.9, maxZ: -3.52 },   /* desk */
-  { minX: -5.6, maxX: -4.96, minZ: -2.35, maxZ: 0.55 },   /* shelf */
+  { minX: -5.6, maxX: -4.96, minZ: -1.85, maxZ: 1.85 },   /* shelf */
   { minX: -0.72, maxX: -0.18, minZ: -4.55, maxZ: -3.95 }, /* plant */
-  { minX: 2.5, maxX: 5.45, minZ: -4.78, maxZ: -3.52 },      /* workbench */
+  { minX: -1.55, maxX: 1.55, minZ: 3.6, maxZ: 4.82 },      /* workbench */
   { minX: 4.6, maxX: 5.5, minZ: 0.55, maxZ: 1.4 },            /* credenza */
   { minX: 5.25, maxX: 5.8, minZ: -2.8, maxZ: -2.5 },           /* balcony door jamb, back */
   { minX: 5.25, maxX: 5.8, minZ: 0.0, maxZ: 0.28 },            /* balcony door jamb, front */
@@ -2001,11 +2038,6 @@ function refreshLockHint() {
     ? '<span class="keychip">LCTRL</span> RELEASE MOUSE'
     : '<span class="keychip">LCTRL</span> CAPTURE MOUSE';
 }
-canvas.addEventListener('click', () => {
-  if (lockState() || isCoarse) return;
-  if (panelIsOpen() || overlayOpen() || pcIsOpen()) return;
-  requestLock();
-});
 document.addEventListener('pointerlockchange', () => {
   keysDown.clear();
   document.body.classList.toggle('mouse-locked', lockState());
@@ -2163,7 +2195,8 @@ function inspectStart(id) {
   const dist = id === 'sap1' ? 1.5 : 1.1;
   const lift = id === 'sap1' ? 0.78 : 0.68;
   const reach = id === 'sap1' ? 1.55 : 1.35;
-  const vantage = new THREE.Vector3(fromPos.x, Math.min(fromPos.y + lift, 1.62), fromPos.z + reach);
+  const awayFromWall = fromPos.z >= 0 ? -1 : 1;   /* stand between the item and the room */
+  const vantage = new THREE.Vector3(fromPos.x, Math.min(fromPos.y + lift, 1.62), fromPos.z + awayFromWall * reach);
   flyTo([vantage.x, vantage.y, vantage.z], [fromPos.x, fromPos.y + 0.05, fromPos.z], id);
 
   const pose = liveInspectPose(dist);
@@ -2300,9 +2333,8 @@ function inspectClose() {
 function spinInspect(id, dx, dy) {
   const st = inspectState;
   if (!st || st.id !== id) return;
-  const lim = id === 'sap1' ? 0.32 : 0.45;
   st.spin.rotation.y += dx * 0.012;
-  st.spin.rotation.x = THREE.MathUtils.clamp(st.spin.rotation.x - dy * 0.008, id === 'sap1' ? -0.28 : -lim, lim);
+  st.spin.rotation.x -= dy * 0.008;   /* free 360° on both axes */
 }
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -2344,9 +2376,9 @@ const FOCUS = {
   api:    { pos: [0.6, 2.7, -1.0],     look: [0.88, 2.95, -4.74] },
   nasa:   { pos: [1.75, 2.72, -1.15],  look: [2.64, 2.95, -4.74] },
   letter: { pos: [-0.85, 1.38, -2.15], look: [-1.64, deskTopY, -3.8] },
-  shelf:  { pos: [-2.55, 2.02, 0.65],  look: [-5.3, 2.1, -0.95] },
-  hand:   { pos: [3.68, 1.58, -2.72],   look: [3.68, 1.02, -4.14], inspect: 'hand' },
-  sap1:   { pos: [3.0, 1.6, -2.64],   look: [3.0, 1.05, -4.14], inspect: 'sap1' },
+  shelf:  { pos: [-2.55, 2.04, 0.15],  look: [-5.3, 2.0, 0] },
+  hand:   { pos: [0.3, 1.58, 2.35],    look: [0.3, 1.02, 4.18], inspect: 'hand' },
+  sap1:   { pos: [0.98, 1.6, 2.42],   look: [0.98, 1.05, 4.25], inspect: 'sap1' },
 };
 
 /* ════════════ 13 · Panels & HUD ════════════ */
