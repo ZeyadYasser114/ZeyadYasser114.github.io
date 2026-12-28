@@ -193,7 +193,6 @@ const SFX_FILES = {
   mouseClick: 'assets/sfx/mouse-click.wav',
   mouseUp:    'assets/sfx/mouse-up.wav',
   pcOn:       'assets/sfx/pc-on.wav',
-  keyClack:   'assets/sfx/key-clack.wav',
   errDing:    'assets/sfx/error-ding.wav',
   boot:       'assets/sfx/boot-chime.wav',
   door:       'assets/sfx/door-close.wav',
@@ -203,14 +202,11 @@ const HENRY_SFX = {                       /* MIT © 2024 Henry Heffernan */
   mouseClick: 'assets/henry-sfx/mouse_down.mp3',
   mouseUp:    'assets/henry-sfx/mouse_up.mp3',
   boot:       'assets/henry-sfx/startup.mp3',
-  keyClacks:  ['assets/henry-sfx/key_1.mp3', 'assets/henry-sfx/key_2.mp3', 'assets/henry-sfx/key_3.mp3',
-               'assets/henry-sfx/key_4.mp3', 'assets/henry-sfx/key_5.mp3', 'assets/henry-sfx/key_6.mp3'],
-  office:     'assets/henry-sfx/office.mp3',
 };
-const randOf = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const SFX_GAIN = 0.66;   /* global SFX trim — keep UI quiet */
 function playSfxChain(urls, volume, fallback) {
   const list = urls.filter(Boolean);
-  const vol = typeof volume === 'number' ? Math.min(Math.max(volume, 0), 1) : 0.75;
+  const vol = (typeof volume === 'number' ? Math.min(Math.max(volume, 0), 1) : 0.75) * SFX_GAIN;
   const attempt = (i) => {
     if (i >= list.length) { if (fallback) fallback(); return; }
     try {
@@ -224,21 +220,20 @@ function playSfxChain(urls, volume, fallback) {
   attempt(0);
 }
 function playSfx(name, volume, fallback) {
-  const henry = name === 'keyClack' ? randOf(HENRY_SFX.keyClacks) : HENRY_SFX[name];
-  playSfxChain([SFX_FILES[name], henry], volume, fallback);
+  playSfxChain([SFX_FILES[name], HENRY_SFX[name]], volume, fallback);
 }
 
 /* ════════════ 2 · Audio — synthesized, with a quiet room around it ════════════ */
 const AudioKit = (() => {
   /* buffer is primed on module init (see loadClick at first unlock) */
   let ctx = null, master = null, reverb = null, wet = null, comp = null;
-  let muted = false, ambStarted = false, noiseBuffer = null;
+  let muted = false, noiseBuffer = null;
 
   const ensure = () => {
     if (!ctx) {
       try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
       master = ctx.createGain();
-      master.gain.value = 0.9;
+      master.gain.value = 0.66;
       comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -18; comp.knee.value = 14; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.24;
       master.connect(comp);
@@ -275,7 +270,7 @@ const AudioKit = (() => {
     clickTried = true;
     fetch(SFX_FILES.mouseClick)
       .then((r) => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
-      .catch(() => fetch('assets/ui-click.wav').then((r) => r.arrayBuffer()))
+      .catch(() => fetch(HENRY_SFX.mouseClick).then((r) => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); }))
       .then((b) => { const c = ensure(); if (c) return new Promise((res, rej) => c.decodeAudioData(b, res, rej)); })
       .then((buf) => { if (buf) clickBuf = buf; })
       .catch(() => { /* stay on the synth fallback */ });
@@ -307,54 +302,61 @@ const AudioKit = (() => {
     src.connect(f); f.connect(g); g.connect(master);
     src.start(t); src.stop(t + dur + 0.03);
   };
-  /* henry-style: the workshop hums with real office ambience (MIT sample);
-     synthesized room tone remains the fallback if the fetch/codec fails */
-  const startOfficeAmbience = () => {
-    const c = ensure(); if (!c || ambStarted) return true;
+  /* ── rainy NYC night, muffled through the walls ──
+     user drop-in wins: assets/sfx/rain-nyc.wav (looped, low-passed);
+     else a synthesized city-rain bed: hushed noise, sub hum, rare
+     distant thunder, a far horn down the avenue */
+  let rainTried = false;
+  const loadRain = () => {
+    if (rainTried) return; rainTried = true;
+    const file = 'assets/sfx/rain-nyc.wav';
     try {
-      const a = new Audio(HENRY_SFX.office);
-      a.loop = true; a.preload = 'auto'; a.volume = 1;
-      const src = c.createMediaElementSource(a);
-      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1000;
-      const g = c.createGain(); g.gain.value = 0.34;
+      const a = new Audio(file);
+      a.loop = true; a.preload = 'auto'; a.volume = 0.9;
+      const probe = c2dProbe();
+      if (!probe) { synthRain(); return; }
+      const src = probe.createMediaElementSource(a);
+      const lp = probe.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 720;
+      const g = probe.createGain(); g.gain.value = 0.5;
       src.connect(lp); lp.connect(g); g.connect(master);
-      a.play().then(() => { ambStarted = true; }).catch(() => { ambStarted = false; startAmbience(); });
-      return true;
-    } catch (e) { return false; }
+      a.play().catch(() => synthRain());
+    } catch (e) { synthRain(); }
   };
-  const startAmbience = () => {
-    const c = ensure(); if (!c || ambStarted) return; ambStarted = true;
-    /* room tone: brown noise, lowpassed, slow swell */
+  const c2dProbe = () => { try { return ensure(); } catch { return null; } };
+  const synthRain = () => {
+    const c = ensure(); if (!c) return;
+    /* hushed rain bed */
     const src = c.createBufferSource(); src.buffer = getNoise(); src.loop = true;
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240;
-    const g = c.createGain(); g.gain.value = 0.05;
-    const lfo = c.createOscillator(); lfo.frequency.value = 0.085;
-    const lfoGain = c.createGain(); lfoGain.gain.value = 0.016;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 660;
+    const g = c.createGain(); g.gain.value = 0.068;
+    const lfo = c.createOscillator(); lfo.frequency.value = 0.07;
+    const lfoGain = c.createGain(); lfoGain.gain.value = 0.02;
     lfo.connect(lfoGain); lfoGain.connect(g.gain);
     src.connect(lp); lp.connect(g); g.connect(master);
     src.start(); lfo.start();
-    /* the monitor breathes out the occasional keystroke */
-    const clack = () => {
-      const n = 2 + Math.floor(Math.random() * 4);
-      for (let i = 0; i < n; i++) {
-        const t = 0.06 + i * (0.05 + Math.random() * 0.075);
-        noise(0.016, { freq: 1500 + Math.random() * 900, type: 'bandpass', Q: 2.2, gain: 0.011, delay: t });
-      }
-      window.setTimeout(clack, 4200 + Math.random() * 7200);
+    /* sub-bass city hum — the grid never sleeps */
+    const sub = c.createOscillator(); sub.type = 'sine'; sub.frequency.value = 47;
+    const sg = c.createGain(); sg.gain.value = 0.01;
+    sub.connect(sg); sg.connect(master); sub.start();
+    /* distant thunder, rare */
+    const thunder = () => {
+      noise(2.8, { freq: 88, freqEnd: 40, type: 'lowpass', gain: 0.05 });
+      window.setTimeout(thunder, 26000 + Math.random() * 24000);
     };
-    window.setTimeout(clack, 2200);
-    /* a car passes outside every so often */
-    const passBy = () => {
-      noise(3.8, { freq: 330, freqEnd: 145, type: 'lowpass', gain: 0.024 });
-      window.setTimeout(passBy, 19000 + Math.random() * 11000);
+    window.setTimeout(thunder, 9000 + Math.random() * 12000);
+    /* a far horn down the avenue, muffled */
+    const horn = () => {
+      tone(370, 0.85, 'sine', 0.011, 362);
+      tone(466, 0.85, 'sine', 0.008, 459);
+      window.setTimeout(horn, 52000 + Math.random() * 42000);
     };
-    window.setTimeout(passBy, 7000);
+    window.setTimeout(horn, 23000 + Math.random() * 18000);
   };
   let stepFlip = false;
   return {
-    unlock() { const c = ensure(); if (c) { if (!startOfficeAmbience()) startAmbience(); loadClick(); } },
+    unlock() { const c = ensure(); if (c) { loadRain(); loadClick(); } },
     isMuted: () => muted,
-    toggle() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.04); return muted; },
+    toggle() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.66, ctx.currentTime, 0.04); return muted; },
     hover:   () => tone(2900, 0.018, 'sine', 0.006),
     select:  () => { tone(659, 0.16, 'triangle', 0.038); tone(988, 0.22, 'sine', 0.026, undefined, 0.012); },
     open:    () => { tone(392, 0.32, 'sine', 0.04, 587); noise(0.34, { freq: 240, freqEnd: 1300, gain: 0.032 }); },
@@ -372,7 +374,7 @@ const AudioKit = (() => {
         const src = c.createBufferSource();
         src.buffer = clickBuf;
         const g = c.createGain();
-        g.gain.value = 0.9;
+        g.gain.value = 0.52;
         src.connect(g); g.connect(master);
         src.start();
         return;
@@ -1414,11 +1416,11 @@ const CREDITS_LINES = [
   ['ROW', 'Three.js r188 · vanilla JS · zero frameworks'],
   ['ROW', 'Every model and texture drawn in code'],
   ['GAP'],
-  ['HEAD', 'Sounds & samples'],
-  ['ROW', 'Boot chime, mouse, key clacks, office ambience:'],
-  ['ROW', 'Henry Heffernan — github.com/henryjeff/portfolio-website,'],
-  ['ROW', 'MIT license © 2024 (see assets/henry-sfx/LICENSE.md)'],
-  ['ROW', 'Mouse click — Kenney, Interface Sounds (CC0)'],
+  ['HEAD', 'Sounds & ambience'],
+  ['ROW', 'Boot chime & mouse clicks: Henry Heffernan —'],
+  ['ROW', 'github.com/henryjeff/portfolio-website (MIT © 2024)'],
+  ['ROW', 'Rainy city night — synthesized in the browser'],
+  ['ROW', 'UI tones — synthesized in WebAudio'],
   ['GAP'],
   ['HEAD', 'Also inside'],
   ['ROW', 'Bliss-style wallpaper on the monitor'],
@@ -3120,7 +3122,7 @@ window.addEventListener('keydown', (e) => {
     if (lockState()) document.exitPointerLock(); else requestLock();
     return;
   }
-  if (e.key === 'Escape') { if (monitorActive) { exitMonitorMode(); return; } closePanel(true); return; }
+  if (e.key === 'Escape') { if (osOpen) { closeOS(); return; } if (monitorActive) { exitMonitorMode(); return; } closePanel(true); return; }
   if (KEY_CODES.has(e.code)) {
     if (panelIsOpen() || overlayOpen() || monitorActive) return;
     keysDown.add(e.code);
@@ -3130,13 +3132,8 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { keysDown.delete(e.code); });
 window.addEventListener('blur', () => keysDown.clear());
 
-/* henry-style keyboard clack on real keys (not auto-repeat) */
-window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
-  if (e.key && (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) playSfx('keyClack', 0.3, null);
-});
-/* henry-style soft tick when the mouse comes up */
-window.addEventListener('pointerup', () => playSfx('mouseUp', 0.3, null), { passive: true });
+/* henry-style mouse tick — PC speakers only */
+window.addEventListener('pointerup', () => { if (monitorActive) playSfx('mouseUp', 0.28, null); }, { passive: true });
 
 /* ── pointer lock ── */
 const isCoarse = window.matchMedia('(pointer: coarse)').matches;
@@ -3273,7 +3270,7 @@ function pickInteractable() {
   return hits.length ? hits[0].object.userData.interactId : null;
 }
 function openInteractable(id) {
-  if (id === 'about') { enterMonitorMode(); return; }
+  if (id === 'about') { AudioKit.select(); openOS('home'); return; }
   AudioKit.select();
   openPanel(id);
 }
@@ -3376,6 +3373,7 @@ function enterMonitorMode() {
   monitorActive = true;
   keysDown.clear();
   if (lockState()) { try { document.exitPointerLock(); } catch { /* ignore */ } }
+  playSfx('mouseClick', 0.3, () => {});
   AudioKit.pcOn();
   document.body.classList.add('monitor-open');
   screenMode = 'desktop';
@@ -3409,6 +3407,7 @@ function inspectStart(id) {
   if (!obj) return;
   /* a previous inspect is still unwinding — snap the object home first */
   if (inspectState) {
+    camera.clearViewOffset();
     const st = inspectState;
     st.toParent.add(st.obj);
     st.obj.position.copy(st.toLocalPos);
@@ -3419,6 +3418,12 @@ function inspectStart(id) {
   }
   const fromPos = obj.getWorldPosition(new THREE.Vector3());
   const fromQuat = obj.getWorldQuaternion(new THREE.Quaternion());
+  /* the datasheet pins the right edge — shift the projection so the
+     project lands centered in the free area, not behind the sheet */
+  if (window.innerWidth > 720) {
+    const shift = Math.round((Math.min(330, window.innerWidth * 0.92) + 16) / 2) + 6;
+    camera.setViewOffset(window.innerWidth, window.innerHeight, shift, 0, window.innerWidth, window.innerHeight);
+  }
   const toParent = obj.parent;
   const toLocalPos = obj.position.clone();
   const toLocalQuat = obj.quaternion.clone();
@@ -3523,6 +3528,7 @@ function inspectTick(dt, elapsed) {
         st.obj.quaternion.copy(st.toLocalQuat);
         st.obj.scale.set(1, 1, 1);
         scene.remove(st.anchor);
+        camera.clearViewOffset();
         inspectState = null;
       }
     }
@@ -3602,7 +3608,7 @@ const FOCUS = {
 
 /* ════════════ 13 · Panels & HUD ════════════ */
 const HOVER_LABELS = {
-  about:  'THE MONITOR · CLICK FOR THE DESKTOP',
+  about:  'THE MONITOR · CLICK FOR THE SHOWCASE',
   cortex: 'CORTEX',
   aero:   'AERO-DELTA',
   api:    'TODO CRUD API',
@@ -3678,17 +3684,79 @@ panelClose.addEventListener('click', () => closePanel(false));
 panelBack.addEventListener('click', () => closePanel(false));
 panelBackdrop.addEventListener('click', () => closePanel(false));
 
+/* ════════════ 13b · Full-screen showcase OS (inner-site style) ═══════════ */
+const osFullscreen = document.getElementById('osFullscreen');
+const osNavLinks   = document.getElementById('osNavLinks');
+const osClose      = document.getElementById('osClose');
+const osExit       = document.getElementById('osExit');
+const osDeskPc     = document.getElementById('osDeskPc');
+const osPages      = osFullscreen ? [...osFullscreen.querySelectorAll('.os-page')] : [];
+let osOpen = false;
+let osHideTimer = null;
+function osShowPage(page) {
+  if (!osFullscreen) return;
+  osPages.forEach((p) => { p.hidden = p.dataset.page !== page; });
+  if (osNavLinks) {
+    [...osNavLinks.children].forEach((btn) => {
+      const active = btn.dataset.page === page;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+    });
+  }
+  const wrap = document.getElementById('osPageWrap');
+  if (wrap) wrap.scrollTop = 0;
+}
+function openOS(page) {
+  if (!osFullscreen) return;
+  window.clearTimeout(osHideTimer);
+  if (page) osShowPage(page);
+  osFullscreen.hidden = false;
+  /* reflow so the transition takes */
+  void osFullscreen.offsetWidth;
+  osFullscreen.classList.add('open');
+  document.body.classList.add('os-open');
+  osOpen = true;
+  if (osClose) { try { osClose.focus({ preventScroll: true }); } catch { /* noop */ } }
+}
+function closeOS() {
+  if (!osFullscreen || !osOpen) return;
+  osFullscreen.classList.remove('open');
+  document.body.classList.remove('os-open');
+  osOpen = false;
+  window.clearTimeout(osHideTimer);
+  osHideTimer = window.setTimeout(() => { osFullscreen.hidden = true; }, 600);
+}
+if (osNavLinks) osNavLinks.addEventListener('click', (e) => {
+  const btn = e.target.closest('.os-nav-link');
+  if (!btn) return;
+  AudioKit.select();
+  osShowPage(btn.dataset.page);
+});
+if (osFullscreen) [...osFullscreen.querySelectorAll('[data-goto]')].forEach((btn) => {
+  btn.addEventListener('click', () => { AudioKit.select(); osShowPage(btn.dataset.goto); });
+});
+if (osClose) osClose.addEventListener('click', () => { AudioKit.back(); closeOS(); });
+if (osExit)  osExit.addEventListener('click', () => { AudioKit.back(); closeOS(); });
+if (osDeskPc) osDeskPc.addEventListener('click', () => {
+  AudioKit.select();
+  closeOS();
+  enterMonitorMode();
+});
+
 /* ════════════ 14 · Enter flow & HUD behaviour ════════════ */
 let roomEntered = false;
 function enterRoom() {
   if (roomEntered) return;
   roomEntered = true;
   playSfx('pcOn', 0.7, () => AudioKit.pcOn());
-  playSfx('boot', 0.62, () => AudioKit.enter());
+  playSfx('boot', 0.5, () => AudioKit.enter());
   AudioKit.unlock();
   startOverlay.classList.add('hidden');
   document.body.classList.add('room-entered');
   refreshLockHint();
+  /* START boots straight into the showcase OS — the room lives behind it,
+     revealed with Esc/X */
+  openOS('home');
   window.setTimeout(() => { if (hint) hint.classList.add('gone'); }, 9000);
 }
 /* the inline BIOS boot script calls this when the room is ready */

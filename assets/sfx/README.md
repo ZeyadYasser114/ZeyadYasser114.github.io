@@ -8,14 +8,14 @@ back to a synthesized stand-in, so the site works before you add anything.
 Filenames are exact (case-insensitive on most static hosts); anything extra
 you drop in is ignored. WAV preferred, MP3/OGG also fine.
 
-Two optional slots also exist: `mouse-up.wav` (release tick) and
-`key-clack.wav` (keyboard clack on real keys). If absent, bundled MIT
-samples from henryjeff/portfolio-website are used; `key-clack.wav` picks a
-random bundled key sound.
+One optional slot also exists: `mouse-up.wav` (mouse-release tick). If
+absent, the bundled MIT sample from henryjeff/portfolio-website is used.
+`rain-nyc.wav` replaces the synthesized rainy-city-night ambience when
+present — looped, low-passed to stay muffled through the walls.
 
 | File                  | Plays when                                            | Fallback if missing                |
 |-----------------------|-------------------------------------------------------|------------------------------------|
-| `mouse-click.wav`     | Any click on the UI (buttons, icons, cards)           | MIT sample from henryjeff/portfolio-website (assets/henry-sfx/) |
+| `mouse-click.wav`     | Clicks inside the PC (monitor) only                 | MIT `mouse_down.mp3` (assets/henry-sfx/) |
 | `pc-on.wav`           | Start button pressed — power-on blip/chime            | Synthesized POST chime             |
 | `error-ding.wav`      | Invalid action (e.g. clicking a void, locked setup)   | Synthesized dull ding              |
 | `boot-chime.wav`      | Room finishes waking — chime under the fade-in        | MIT `startup.mp3` (assets/henry-sfx/) |
@@ -25,3 +25,5 @@ random bundled key sound.
 Rules of the house: only files you recorded yourself or files you have a
 clear licence to redistribute. Do not drop in somebody else's commercial
 sounds (game rips, OS sound schemes) — the site ships these to the public.
+
+Optional ambience slot: `rain-nyc.wav` — muffled rainy NYC night loop.

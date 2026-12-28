@@ -72,6 +72,92 @@
     <a class="inspect-sheet-link" id="inspectCardLink" href="https://github.com/ZeyadYasser114" target="_blank" rel="noopener noreferrer"><span id="inspectCardLinkLabel"></span> <span aria-hidden="true">↗</span></a>
   </aside>
 
+  <!-- ── Full-screen showcase OS (Henry-style inner site, original build) ── -->
+  <div class="os-full" id="osFullscreen" role="dialog" aria-modal="false" aria-label="Zeyad Yasser — portfolio showcase" hidden>
+    <aside class="os-nav" aria-label="Showcase sections">
+      <div class="os-nav-brand">
+        <div class="os-nav-name">ZEYAD<br>YASSER</div>
+        <div class="os-nav-tag">SHOWCASE ’26</div>
+      </div>
+      <nav class="os-nav-links" id="osNavLinks" aria-label="Pages">
+        <button type="button" class="os-nav-link is-active" data-page="home" aria-current="page">HOME</button>
+        <button type="button" class="os-nav-link" data-page="about">ABOUT</button>
+        <button type="button" class="os-nav-link" data-page="experience">EXPERIENCE</button>
+        <button type="button" class="os-nav-link" data-page="projects">PROJECTS</button>
+        <button type="button" class="os-nav-link" data-page="contact">CONTACT</button>
+      </nav>
+      <div class="os-nav-foot">
+        <button type="button" class="os-nav-desk" id="osDeskPc" title="Boot the CRT on the desk instead">
+          <svg viewBox="0 0 20 16" width="18" height="14" aria-hidden="true"><rect x="0.6" y="0.6" width="18.8" height="13.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.6" y="13.6" width="6.8" height="1.4" fill="currentColor" opacity="0.75"/></svg>
+          DESK PC
+        </button>
+        <button type="button" class="os-nav-x" id="osExit">EXIT TO ROOM <span aria-hidden="true">✕</span></button>
+        <div class="os-nav-note">ESC closes · sound on for the chime</div>
+      </div>
+    </aside>
+    <main class="os-page-wrap" id="osPageWrap">
+      <button type="button" class="os-close" id="osClose" aria-label="Return to the 3D workshop">✕</button>
+
+      <article class="os-page" data-page="home" id="osPage-home" aria-label="Home">
+        <div class="os-kicker">WELCOME TO THE MACHINE</div>
+        <h1 class="os-name">Zeyad<br>Yasser</h1>
+        <div class="os-role">SOFTWARE &amp; EMBEDDED SYSTEMS</div>
+        <p class="os-lede">Machines that make life a little easier to understand — and the rare one that hums back.</p>
+        <div class="os-btnrow">
+          <button type="button" class="os-btn os-btn-solid" data-goto="about">ABOUT</button>
+          <button type="button" class="os-btn" data-goto="projects">PROJECTS</button>
+          <button type="button" class="os-btn" data-goto="contact">CONTACT</button>
+        </div>
+        <div class="os-home-note">press <kbd>ESC</kbd> to step back into the 3D room</div>
+      </article>
+
+      <article class="os-page" data-page="about" id="osPage-about" aria-label="About" hidden>
+        <div class="os-kicker">WELCOME</div>
+        <h2 class="os-h2">About Me</h2>
+        <p class="os-body">I'm Zeyad — a student engineer and the making-things-with-friends half of Meraki Studios. I like software that meets the physical world: firmware, benches, boards, and the code that ties them together.</p>
+        <p class="os-body">CORTEX, my neuro-imaging project, is where most of my attention goes right now. When I'm not there I'm on the bench with a breadboard SAP-1 or a robot arm, one servo at a time.</p>
+        <div class="os-hr"></div>
+        <h3 class="os-h3">My Hobbies</h3>
+        <p class="os-body">Physics, electronics, space, medicine — in that order on a good day. The rest of the time: breadboard builds (SAP-1), robot arms, and microcontroller projects that start as “five minute” ideas and eat weekends.</p>
+        <p class="os-note">Final copy incoming — this page is the placeholder.</p>
+      </article>
+
+      <article class="os-page" data-page="experience" id="osPage-experience" aria-label="Experience" hidden>
+        <div class="os-kicker">TRACK RECORD</div>
+        <h2 class="os-h2">Experience</h2>
+        <div class="os-tl">
+          <div class="os-tl-row"><span class="os-tl-when">NOW</span><span class="os-tl-what"><b>Building CORTEX</b> — neuro-imaging ML for brain-tumor image classification, with computer vision and ML at the core. Research prototype.</span></div>
+          <div class="os-tl-row"><span class="os-tl-when">TEAM</span><span class="os-tl-what"><b>NASA Space Apps Challenge</b> — AERO-DELTA, a landing-site picker for the lunar south pole near 89.4° S, scored on sunlight availability and line of sight to Earth. My part: physics, logic, implementation.</span></div>
+          <div class="os-tl-row"><span class="os-tl-when">SHIPPED</span><span class="os-tl-what"><b>ToDo CRUD API</b> — a REST service built on fundamentals. Clear routes, honest status codes, no clever tricks. Source on GitHub.</span></div>
+          <div class="os-tl-row"><span class="os-tl-when">BENCH</span><span class="os-tl-what"><b>Meraki Studios</b> — the collective I build with friends. Embedded systems, prototypes, teardowns, and the occasional demo-day fireworks.</span></div>
+          <div class="os-tl-row"><span class="os-tl-when">ALWAYS</span><span class="os-tl-what"><b>Studying</b> computer science, hardware, and whatever the universe is currently made of.</span></div>
+        </div>
+      </article>
+
+      <article class="os-page" data-page="projects" id="osPage-projects" aria-label="Projects" hidden>
+        <div class="os-kicker">SELECTED WORK</div>
+        <h2 class="os-h2">Projects</h2>
+        <div class="os-cards">
+          <div class="os-card"><div class="os-card-top"><span class="os-card-name">CORTEX</span><span class="os-stage os-stage-dev">IN DEV</span></div><p class="os-card-blurb">Neuro-imaging ML for brain-tumor image classification — computer vision meeting MRI. Research prototype.</p><a class="os-card-link" href="https://github.com/ZeyadYasser114/CORTEX" target="_blank" rel="noopener noreferrer">SOURCE ON GITHUB →</a></div>
+          <div class="os-card"><div class="os-card-top"><span class="os-card-name">AERO-DELTA</span><span class="os-stage os-stage-live">LIVE</span></div><p class="os-card-blurb">NASA Space Apps — a landing-site picker for the lunar south pole near 89.4° S, scored on sunlight and line of sight to Earth.</p><a class="os-card-link" href="https://rushing-cygnus-ijt5wua-omar-alshafai.vercel.app/" target="_blank" rel="noopener noreferrer">OPEN LIVE PROJECT →</a></div>
+          <div class="os-card"><div class="os-card-top"><span class="os-card-name">TODO CRUD API</span><span class="os-stage">SHIPPED</span></div><p class="os-card-blurb">A task API on the fundamentals — create, read, update, delete. Clear routes, honest status codes.</p><a class="os-card-link" href="https://github.com/ZeyadYasser114/Flyrank-ToDo-CRUD-API" target="_blank" rel="noopener noreferrer">SOURCE ON GITHUB →</a></div>
+          <div class="os-card"><div class="os-card-top"><span class="os-card-name">ROBOT ARM</span><span class="os-stage os-stage-dev">PROTO</span></div><p class="os-card-blurb">Articulated arm, one servo at a time — CAD, drivers, and the occasional unboxing on the bench.</p><a class="os-card-link" href="https://github.com/ZeyadYasser114?tab=repositories" target="_blank" rel="noopener noreferrer">REPOS ON GITHUB →</a></div>
+          <div class="os-card"><div class="os-card-top"><span class="os-card-name">SAP-1</span><span class="os-stage">MODEL</span></div><p class="os-card-blurb"> Ben Eater's breadboard computer, hand-wired — sixteen bytes of RAM and a 74LS283 ALU, done the video way.</p><a class="os-card-link" href="https://github.com/ZeyadYasser114?tab=repositories" target="_blank" rel="noopener noreferrer">REPOS ON GITHUB →</a></div>
+        </div>
+        <p class="os-note">Everything lives at <a class="os-inlink" href="https://github.com/ZeyadYasser114?tab=repositories" target="_blank" rel="noopener noreferrer">github.com/ZeyadYasser114</a></p>
+      </article>
+
+      <article class="os-page" data-page="contact" id="osPage-contact" aria-label="Contact" hidden>
+        <div class="os-kicker">SAY HELLO</div>
+        <h2 class="os-h2">Contact</h2>
+        <a class="os-mail" href="mailto:zeyad2007.4y@gmail.com">zeyad2007.4y@gmail.com</a>
+        <div class="os-hr"></div>
+        <p class="os-body">Best by email. I read everything and reply to most.</p>
+        <p class="os-body">Code lives on <a class="os-inlink" href="https://github.com/ZeyadYasser114" target="_blank" rel="noopener noreferrer">GitHub — @ZeyadYasser114</a>. The in-room bench sees most of the prototyping; the inbox sees the rest.</p>
+      </article>
+    </main>
+  </div>
+
   <!-- ── Boot screen: ZYBIOS power-on self test building the room ── -->
   <div class="start-overlay" id="startOverlay" role="status" aria-label="ZYBIOS power-on self test loading the 3D workshop">
     <div class="bios-crt" aria-hidden="true"></div>

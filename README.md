@@ -11,14 +11,22 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 | Path | Purpose |
 | --- | --- |
 | `index.html` | The experience. Three.js, no build step |
-| `experience.js` / `experience.css` | Scene, interaction, panel UI |
+| `experience.js` / `experience.css` | Scene, interaction, panel UI, full-screen OS pages/styles |
 | `vendor/three.module.js` | Vendored Three.js (r188), no CDN dependency |
 | `assets/aero-delta-logo.png` | The AERO-DELTA team's mission logo, cut out on transparency |
 | `assets/aero-delta-logo.jpeg` | Source file for the logo (kept) |
 | `assets/bliss.jpg` | Bliss-style hill wallpaper for the monitor's Windows XP desktop |
 | `assets/ui-click.wav` | UI mouse click — gain-baked edit of click_002 from [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds) (CC0), faint but audible |
 | `assets/sfx/` | **Your sound-effect drop-in folder.** See `assets/sfx/README.md` for the file names to supply; every sound falls back to a bundled stand-in until then |
-| `assets/henry-sfx/` | MIT-licensed samples from [henryjeff/portfolio-website](https://github.com/henryjeff/portfolio-website) (boot chime, mouse, key clacks, office ambience). License text in that folder — keep it there |
+| `assets/henry-sfx/` | MIT-licensed samples from [henryjeff/portfolio-website](https://github.com/henryjeff/portfolio-website) (boot chime, mouse clicks). License text in that folder — keep it there |
+
+## Boot → OS flow
+
+BIOS POST → **start** card → the **full-screen showcase OS** (HOME / ABOUT /
+EXPERIENCE / PROJECTS / CONTACT, left navbar, X or `Esc` to step into the
+3D workshop). Clicking the monitor reopens the OS; the nav's **DESK PC**
+entry drops you into the old-school CRT desktop on the monitor instead
+(Minesweeper, System Properties, Credits, TTT — everything we built for it).
 
 ## Controls
 
@@ -48,11 +56,15 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
   plants. It's walkable: the collider lets you through the doorway and stops
   you at the railing
 - **The boot**: a ZYBIOS power-on self test prints while the 3D room builds,
-  then a black-and-white showcase card waits for a real click — `start` — before
-  the room fades in. `Esc` skips the POST, `Enter` starts the showcase
-- Sound is synthesized in the browser (room tone, footsteps, UI tones) with
-  the mouse click as a real CC0 sample (Kenney, Interface Sounds). Drop-in
-  slots in `assets/sfx/` let you swap in your own recordings — see its README
+  then a black-and-white showcase card waits for a real click — `start` — and
+  the showcase OS fades in with the startup chime. `Esc` skips the POST,
+  `Enter` starts the showcase. `Esc` again (or the ✕) returns to the room
+- Sound is synthesized in the browser (rainy NYC night ambience — muffled
+  rain, sub hum, distant thunder and a far horn; footsteps; UI tones) plus
+  MIT samples from [henryjeff/portfolio-website](https://github.com/henryjeff/portfolio-website)
+  (MIT, license in `assets/henry-sfx/`) for the boot chime and mouse
+  clicks. Mouse sounds play only inside the PC. Drop-in slots in
+  `assets/sfx/` let you swap in your own recordings — see its README
 - Mutable from the HUD
 
 Reduced-motion and keyboard access are supported.
