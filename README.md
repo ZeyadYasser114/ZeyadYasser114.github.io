@@ -15,7 +15,6 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 | `vendor/three.module.js` | Vendored Three.js (r188), no CDN dependency |
 | `assets/aero-delta-logo.png` | The AERO-DELTA team's mission logo, cut out on transparency |
 | `assets/aero-delta-logo.jpeg` | Source file for the logo (kept) |
-| `assets/bliss.jpg` | Bliss-style hill wallpaper for the monitor's Windows XP desktop |
 | `assets/sfx/` | **Your sound-effect drop-in folder.** See `assets/sfx/README.md` for the file names to supply; every sound falls back to a bundled stand-in until then |
 | `assets/henry-sfx/` | MIT-licensed samples from [henryjeff/portfolio-website](https://github.com/henryjeff/portfolio-website) (boot chime, mouse clicks). License text in that folder — keep it there |
 
@@ -27,15 +26,15 @@ Arduino hand and the SAP-1 — and a walkable balcony overlooking the city.
 - **Mouse** looks around. While captured, the cursor is the dot in the
   middle of the screen
 - **LCTRL** toggles the pointer: capture it, or free it with the same button
-- **Click the monitor**: the camera pulls in close and the Windows XP
-  desktop is live *on the CRT* — Bliss wallpaper, desktop icons, a Start menu
-  (green `start` button), a taskbar with a live clock, menu bars, and tray
+- **Click the monitor**: the camera pulls in close and the Windows 95
+  desktop is live *on the CRT* — teal wallpaper, desktop icons, a Start menu
+  with the navy sidebar, a taskbar with a live clock, menu bars, and tray
   glyphs. Clicking icons opens real apps: About Me and Projects in Notepad,
   Contact, a playable Tic Tac Toe (unbeatable minimax machine), a playable
   **Minesweeper** (9×9, ten mines, right-click flags), a **System Properties**
   easter egg straight out of the BIOS POST, and a **Credits** window (which
   also carries the MIT attribution). `Esc` steps back to the room; the Start
-  menu's *Turn Off XP* does the same
+  menu's *Shut Down...* does the same
 - **Click the robot arm or the SAP-1**: you fly in close; the write-up opens as
   a paper datasheet pinned to the right edge while the project floats in front
   of you and you drag to spin it. `Esc` slides the sheet away and flies you
