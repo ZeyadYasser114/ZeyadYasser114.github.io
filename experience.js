@@ -397,7 +397,7 @@ try {
   startFallback.hidden = false;
   throw err;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));   /* fill-rate bound scene */
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -461,7 +461,7 @@ function makeTex(w, h, draw) {
   draw(ctx, w, h);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   texRedraws.push(() => { draw(ctx, w, h); t.needsUpdate = true; });
   return t;
 }
@@ -848,27 +848,13 @@ screenTex.colorSpace = THREE.SRGBColorSpace;
 const PAGES = ['ABOUT', 'WORK', 'CONTACT', 'TTT'];
 const WIN_TITLES = { ABOUT: 'about-me.txt — Notepad', WORK: 'projects.txt — Notepad', CONTACT: 'contact.txt — Notepad', TTT: 'Tic Tac Toe' };
 const SCREEN_W = 1024, SCREEN_H = 600, TB_Y = 566;
-const MENU_H = 302;
 let screenPage = 0, cursorOn = true, screenMode = 'desktop';   /* desktop | notepad | start | ttt | mines | sysprops */
 
-const blissImg = new Image();
-blissImg.src = 'assets/bliss.jpg';
-blissImg.addEventListener('load', () => drawScreen());
-
 function drawWallpaper(W, H) {
-  if (blissImg.complete && blissImg.naturalWidth) {
-    sctx.drawImage(blissImg, 0, 0, W, H + 34);   /* cover the area above the taskbar */
-    return;
-  }
-  const sky = sctx.createLinearGradient(0, 0, 0, H * 0.74);
-  sky.addColorStop(0, '#1d56c9'); sky.addColorStop(0.55, '#4a8ae0'); sky.addColorStop(0.88, '#a9d3f8'); sky.addColorStop(1, '#dff0fc');
-  sctx.fillStyle = sky; sctx.fillRect(0, 0, W, H);
-  sctx.fillStyle = '#4d9c3c';
-  sctx.beginPath(); sctx.moveTo(0, H * 0.68);
-  sctx.quadraticCurveTo(W * 0.45, H * 0.55, W, H * 0.72);
-  sctx.lineTo(W, H); sctx.lineTo(0, H); sctx.closePath(); sctx.fill();
+  sctx.fillStyle = '#008080';   /* the teal desktop, Windows 95 */
+  sctx.fillRect(0, 0, W, H);
 }
-/* chunky XP-ish desktop icons, drawn by hand */
+/* chunky Windows 95 desktop icons, drawn by hand */
 function drawDeskIcon(x, y, label, glyph) {
   glyph(x + 26, y + 20);
   sctx.font = '400 13px Tahoma, sans-serif';
@@ -900,106 +886,123 @@ function glyphEnvelope(cx, cy) {
   sctx.beginPath(); sctx.roundRect(cx - 15, cy - 9, 30, 20, 2); sctx.stroke();
   sctx.beginPath(); sctx.moveTo(cx - 14, cy - 7); sctx.lineTo(cx, cy + 4); sctx.lineTo(cx + 14, cy - 7); sctx.stroke();
 }
+/* Win95 bevels — raised (button up) or sunken (panel in) */
+function bevelRect(x, y, w, h, sunken) {
+  const light = sunken ? '#808080' : '#ffffff';
+  const mid = sunken ? '#000000' : '#dfdfdf';
+  const dark = sunken ? '#ffffff' : '#808080';
+  const dark2 = sunken ? '#c0c0c0' : '#000000';
+  sctx.fillStyle = '#c0c0c0';
+  sctx.fillRect(x, y, w, h);
+  sctx.fillStyle = light; sctx.fillRect(x, y, w, 1); sctx.fillRect(x, y, 1, h);
+  sctx.fillStyle = mid;   sctx.fillRect(x + 1, y + 1, w - 2, 1); sctx.fillRect(x + 1, y + 1, 1, h - 2);
+  sctx.fillStyle = dark;  sctx.fillRect(x, y + h - 1, w, 1); sctx.fillRect(x + w - 1, y, 1, h);
+  sctx.fillStyle = dark2; sctx.fillRect(x + 1, y + h - 2, w - 2, 1); sctx.fillRect(x + w - 2, y + 1, 1, h - 2);
+}
+/* gray raised square button with a black ✕ (title bar) */
 function drawXButton(x, y, s) {
-  const g = sctx.createLinearGradient(0, y, 0, y + s);
-  g.addColorStop(0, '#f3a48d'); g.addColorStop(0.45, '#d65428'); g.addColorStop(0.5, '#c93a10'); g.addColorStop(0.56, '#d65428'); g.addColorStop(1, '#e8a288');
-  sctx.fillStyle = g;
-  sctx.beginPath(); sctx.roundRect(x, y, s, s, 3); sctx.fill();
-  sctx.strokeStyle = 'rgba(255,255,255,.75)'; sctx.lineWidth = 1;
-  sctx.beginPath(); sctx.roundRect(x + 0.5, y + 0.5, s - 1, s - 1, 3); sctx.stroke();
-  sctx.strokeStyle = '#fff'; sctx.lineWidth = 1.8; sctx.lineCap = 'round';
+  bevelRect(x, y, s, s, false);
+  sctx.strokeStyle = '#000000'; sctx.lineWidth = 1.5; sctx.lineCap = 'square';
   sctx.beginPath();
-  sctx.moveTo(x + s / 2 - 4, y + s / 2 - 4); sctx.lineTo(x + s / 2 + 4, y + s / 2 + 4);
-  sctx.moveTo(x + s / 2 + 4, y + s / 2 - 4); sctx.lineTo(x + s / 2 - 4, y + s / 2 + 4);
+  sctx.moveTo(x + s / 2 - 3, y + s / 2 - 3); sctx.lineTo(x + s / 2 + 3, y + s / 2 + 3);
+  sctx.moveTo(x + s / 2 + 3, y + s / 2 - 3); sctx.lineTo(x + s / 2 - 3, y + s / 2 + 3);
   sctx.stroke();
+  sctx.lineCap = 'butt';
+}
+/* gray raised push button, default action gets a black ring */
+function draw95Button(x, y, w, h, label, isDefault) {
+  bevelRect(x, y, w, h, false);
+  if (isDefault) { sctx.strokeStyle = '#000000'; sctx.lineWidth = 1.6; sctx.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5); }
+  sctx.fillStyle = '#000000'; sctx.font = '400 11px Tahoma, sans-serif'; sctx.textAlign = 'center';
+  sctx.fillText(label, x + w / 2, y + h / 2 + 4);
+  sctx.textAlign = 'left';
 }
 function drawFlag(x, y, scale) {
-  const s = scale;
-  const pane = (dx, dy, color) => { sctx.fillStyle = color; sctx.beginPath(); sctx.roundRect(x + dx, y + dy, 9 * s, 6.4 * s, 1); sctx.fill(); };
-  pane(0, 0, '#f65314'); pane(9.6 * s, 0, '#7cbb00');
-  pane(0, 7 * s, '#00a1f1'); pane(9.6 * s, 7 * s, '#ffbb00');
+  const s = scale, w = 34 * s, half = 10 * s, gap = 1.3 * s;
+  const lift = (px) => Math.sin(px / w * Math.PI) * 2.8 * s;
+  const band = (x0, x1, yOff, color) => {
+    sctx.fillStyle = color;
+    sctx.beginPath();
+    sctx.moveTo(x + x0, y + yOff - lift(x0));
+    sctx.quadraticCurveTo(x + (x0 + x1) / 2, y + yOff - lift((x0 + x1) / 2) - 0.8 * s, x + x1, y + yOff - lift(x1));
+    sctx.lineTo(x + x1, y + yOff + half - lift(x1));
+    sctx.quadraticCurveTo(x + (x0 + x1) / 2, y + yOff + half - lift((x0 + x1) / 2) - 0.8 * s, x + x0, y + yOff + half - lift(x0));
+    sctx.closePath(); sctx.fill();
+  };
+  const xm = w / 2;
+  band(0, xm - gap, 0, '#ee2222');
+  band(xm + gap, w, 0, '#22aa22');
+  band(0, xm - gap, half + 1.6 * s, '#2244dd');
+  band(xm + gap, w, half + 1.6 * s, '#eecc22');
 }
-function drawXpWindow(sctx, x, y, w, h, title, menus) {
-  /* outer frame */
-  sctx.fillStyle = '#0831d9';
-  sctx.beginPath(); sctx.roundRect(x, y, w, h, 7); sctx.fill();
-  /* title bar */
-  const tg = sctx.createLinearGradient(0, y + 2, 0, y + 28);
-  tg.addColorStop(0, '#3a93ff'); tg.addColorStop(0.12, '#2889ff'); tg.addColorStop(0.28, '#0054e3');
-  tg.addColorStop(0.52, '#0136b8'); tg.addColorStop(0.78, '#2e6de8'); tg.addColorStop(1, '#5a93ff');
-  sctx.fillStyle = tg;
-  sctx.beginPath(); sctx.roundRect(x + 2, y + 2, w - 4, 26, [6, 6, 0, 0]); sctx.fill();
-  /* title text */
+function draw95Window(x, y, w, h, title, menus, iconFn, client) {
+  bevelRect(x, y, w, h, false);                 /* 3D frame, face #c0c0c0 */
+  /* solid navy title bar */
+  sctx.fillStyle = '#000080';
+  sctx.fillRect(x + 3, y + 3, w - 6, 18);
+  if (iconFn) { iconFn(x + 12, y + 12); }     /* mini app glyph in the title bar */
   sctx.fillStyle = '#ffffff';
-  sctx.font = '700 13px Tahoma, sans-serif';
-  sctx.shadowColor = 'rgba(0,0,0,.7)'; sctx.shadowBlur = 1; sctx.shadowOffsetY = 1;
-  sctx.fillText(title, x + 12, y + 19);
-  sctx.shadowBlur = 0; sctx.shadowOffsetY = 0;
-  drawXButton(x + w - 26, y + 5, 17);
+  sctx.font = '700 11px Tahoma, sans-serif';
+  sctx.fillText(title, x + (iconFn ? 22 : 8), y + 16);
+  drawXButton(x + w - 19, y + 5, 13);
   /* client area */
-  sctx.fillStyle = '#ffffff';
-  sctx.beginPath(); sctx.roundRect(x + 2, y + 30, w - 4, h - 32, [0, 0, 4, 4]); sctx.fill();
-  /* menu bar, classic gray */
+  if (client === 'white') {
+    sctx.fillStyle = '#ffffff';
+    sctx.fillRect(x + 3, y + 21, w - 6, h - 24);
+  } else {
+    sctx.fillStyle = '#c0c0c0';
+    sctx.fillRect(x + 3, y + 21, w - 6, h - 24);
+  }
+  /* menu bar */
   if (menus && menus.length) {
-    sctx.fillStyle = '#ece9d8';
-    sctx.fillRect(x + 2, y + 30, w - 4, 19);
-    sctx.fillStyle = '#aca899';
-    sctx.fillRect(x + 2, y + 48, w - 4, 1);
-    sctx.fillStyle = '#1e1e14';
+    sctx.fillStyle = '#c0c0c0';
+    sctx.fillRect(x + 3, y + 21, w - 6, 18);
+    sctx.fillStyle = '#808080';
+    sctx.fillRect(x + 3, y + 38, w - 6, 1);
+    sctx.fillStyle = '#ffffff';
+    sctx.fillRect(x + 3, y + 39, w - 6, 1);
+    sctx.fillStyle = '#000000';
     sctx.font = '400 11px Tahoma, sans-serif';
-    let mx2 = x + 12;
-    menus.forEach((m) => { sctx.fillText(m, mx2, y + 44); mx2 += sctx.measureText(m).width + 22; });
+    let mx2 = x + 10;
+    menus.forEach((m) => { sctx.fillText(m, mx2, y + 34); mx2 += sctx.measureText(m).width + 20; });
   }
 }
 function drawTaskbar(W, H) {
   const tbY = H - 34;
-  const g = sctx.createLinearGradient(0, tbY, 0, H);
-  g.addColorStop(0, '#3f8cf3'); g.addColorStop(0.09, '#245edb'); g.addColorStop(0.85, '#245edb'); g.addColorStop(1, '#123a7c');
-  sctx.fillStyle = g; sctx.fillRect(0, tbY, W, 34);
-  sctx.fillStyle = 'rgba(255,255,255,.4)'; sctx.fillRect(0, tbY, W, 1);
-  /* start button (lit while the menu is up) */
-  const sg = sctx.createLinearGradient(0, tbY, 0, H);
-  if (screenMode === 'start') { sg.addColorStop(0, '#a4e09a'); sg.addColorStop(0.1, '#4fb24f'); sg.addColorStop(0.45, '#2c8a2c'); sg.addColorStop(0.9, '#4fb24f'); sg.addColorStop(1, '#8fdc85'); }
-  else { sg.addColorStop(0, '#7cc576'); sg.addColorStop(0.1, '#3d9e3d'); sg.addColorStop(0.45, '#1f7a1f'); sg.addColorStop(0.9, '#3da53d'); sg.addColorStop(1, '#6cbf66'); }
-  sctx.fillStyle = sg;
-  sctx.beginPath(); sctx.roundRect(0, tbY, 94, 34, [0, 12, 12, 0]); sctx.fill();
-  drawFlag(12, tbY + 9, 0.92);
-  sctx.fillStyle = '#fff';
-  sctx.font = 'italic 700 14px Tahoma, sans-serif';
-  sctx.shadowColor = 'rgba(0,0,0,.6)'; sctx.shadowOffsetY = 1; sctx.shadowBlur = 1;
-  sctx.fillText('start', 36, tbY + 22);
-  sctx.shadowBlur = 0; sctx.shadowOffsetY = 0;
+  bevelRect(0, tbY, W, 34, false);
+  sctx.fillStyle = '#ffffff'; sctx.fillRect(0, tbY, W, 1);
+  /* start button — pressed state while the menu is up */
+  const sb = { x: 2, y: tbY + 2, w: 88, h: 30 };
+  bevelRect(sb.x, sb.y, sb.w, sb.h, screenMode === 'start');
+  drawFlag(sb.x + 9, tbY + 9, 0.9);
+  sctx.fillStyle = '#000000';
+  sctx.font = '700 12px Tahoma, sans-serif';
+  sctx.fillText('Start', sb.x + 30, tbY + 21);
   /* task button while an app is open */
   if (['notepad', 'start', 'ttt', 'mines', 'sysprops', 'credits'].includes(screenMode)) {
-    sctx.fillStyle = (screenMode === 'start') ? '#123a7c' : '#1a5cd0';
-    sctx.beginPath(); sctx.roundRect(104, tbY + 5, 210, 24, 3); sctx.fill();
-    sctx.strokeStyle = 'rgba(0,0,0,.4)'; sctx.lineWidth = 1;
-    sctx.beginPath(); sctx.roundRect(104.5, tbY + 5.5, 209, 23, 3); sctx.stroke();
-    sctx.fillStyle = '#fff'; sctx.font = '400 11px Tahoma, sans-serif';
+    const tb = { x: 96, y: tbY + 4, w: 210, h: 26 };
+    bevelRect(tb.x, tb.y, tb.w, tb.h, true);
+    sctx.fillStyle = '#000000'; sctx.font = '400 10.5px Tahoma, sans-serif';
     const taskLabel = screenMode === 'notepad' ? WIN_TITLES[PAGES[screenPage]]
       : screenMode === 'ttt' ? 'tic-tac-toe.exe'
       : screenMode === 'mines' ? 'minesweeper.exe'
       : screenMode === 'sysprops' ? 'sysprops.exe'
       : screenMode === 'credits' ? 'credits.exe' : '';
-    sctx.fillText(taskLabel, 112, tbY + 21);
+    sctx.fillText(taskLabel, tb.x + 8, tb.y + 17);
   }
-  /* tray + tiny glyphs + live clock */
-  const trg = sctx.createLinearGradient(0, tbY, 0, H);
-  trg.addColorStop(0, '#19b9f3'); trg.addColorStop(0.12, '#1290e9'); trg.addColorStop(0.85, '#1290e9'); trg.addColorStop(1, '#0a6ab8');
-  sctx.fillStyle = trg; sctx.fillRect(W - 118, tbY, 118, 34);
+  /* tray: sunken, speaker glyph + clock */
+  const tr = { x: W - 116, y: tbY + 3, w: 112, h: 28 };
+  bevelRect(tr.x, tr.y, tr.w, tr.h, true);
   const gy = tbY + 10;
-  sctx.fillStyle = '#eaf4ff';
-  /* speaker */
+  sctx.fillStyle = '#202020';
   sctx.beginPath();
-  sctx.moveTo(W - 111, gy + 5); sctx.lineTo(W - 107.5, gy + 5); sctx.lineTo(W - 102.4, gy + 0.4); sctx.lineTo(W - 102.4, gy + 12.6); sctx.lineTo(W - 107.5, gy + 8.4); sctx.lineTo(W - 111, gy + 8.4); sctx.closePath(); sctx.fill();
-  sctx.strokeStyle = '#eaf4ff'; sctx.lineWidth = 1.3; sctx.lineCap = 'round';
-  sctx.beginPath(); sctx.arc(W - 100, gy + 6.6, 3.4, -1.15, 1.15); sctx.stroke();
-  /* signal bars */
-  for (let i = 0; i < 4; i++) { const hh = 3 + i * 2.6; sctx.fillRect(W - 92 + i * 4.4, gy + 12.6 - hh, 3, hh); }
+  sctx.moveTo(W - 109, gy + 5); sctx.lineTo(W - 105.5, gy + 5); sctx.lineTo(W - 100.4, gy + 0.4); sctx.lineTo(W - 100.4, gy + 12.6); sctx.lineTo(W - 105.5, gy + 8.4); sctx.lineTo(W - 109, gy + 8.4); sctx.closePath(); sctx.fill();
+  sctx.strokeStyle = '#202020'; sctx.lineWidth = 1.2; sctx.lineCap = 'round';
+  sctx.beginPath(); sctx.arc(W - 97.5, gy + 6.6, 3.1, -1.15, 1.15); sctx.stroke();
   sctx.lineCap = 'butt';
-  sctx.fillStyle = '#fff'; sctx.font = '400 12px Tahoma, sans-serif';
+  sctx.fillStyle = '#000000'; sctx.font = '400 11px Tahoma, sans-serif';
   sctx.textAlign = 'center';
-  sctx.fillText(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), W - 52, tbY + 21);
+  sctx.fillText(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), W - 56, tbY + 21);
   sctx.textAlign = 'left';
 }
 /* tic-tac-toe glyph — board, X and O */
@@ -1044,6 +1047,7 @@ function glyphChip(cx, cy) {
   sctx.textAlign = 'left'; sctx.lineCap = 'butt';
 }
 /* desktop layout — one window at a time */
+const PAGE_ICONS = { ABOUT: glyphBust, WORK: glyphFolder, CONTACT: glyphEnvelope };
 const ICONS = [
   { page: 'ABOUT',   y: 14,  label: 'About Me',    glyph: glyphBust },
   { page: 'WORK',    y: 88,  label: 'Projects',    glyph: glyphFolder },
@@ -1053,45 +1057,44 @@ const ICONS = [
   { page: 'SYS',     y: 384, label: 'System',      glyph: glyphChip },
   { page: 'CREDITS', y: 458, label: 'Credits',     glyph: glyphStar },
 ];
+const MENU_W = 248, MENU_H95 = 278;
+const MENU_H = MENU_H95;
 function drawStartMenu() {
-  const mw = 236, mh = MENU_H, mx = 4, my = TB_Y - mh;
-  sctx.fillStyle = '#0831d9';
-  sctx.beginPath(); sctx.roundRect(mx, my, mw, mh, 6); sctx.fill();
-  /* header band */
-  const hg = sctx.createLinearGradient(0, my + 2, 0, my + 44);
-  hg.addColorStop(0, '#3a93ff'); hg.addColorStop(0.3, '#0054e3'); hg.addColorStop(1, '#0136b8');
-  sctx.fillStyle = hg;
-  sctx.beginPath(); sctx.roundRect(mx + 2, my + 2, mw - 4, 42, [5, 5, 0, 0]); sctx.fill();
-  sctx.fillStyle = '#f8c58f';
-  sctx.beginPath(); sctx.arc(mx + 24, my + 23, 13, 0, Math.PI * 2); sctx.fill();
-  sctx.fillStyle = '#3a72c4';
-  sctx.beginPath(); sctx.moveTo(mx + 8, my + 40); sctx.quadraticCurveTo(mx + 24, my + 24, mx + 40, my + 40); sctx.closePath(); sctx.fill();
-  sctx.fillStyle = '#ffffff'; sctx.font = '700 13px Tahoma, sans-serif';
-  sctx.shadowColor = 'rgba(0,0,0,.7)'; sctx.shadowBlur = 1; sctx.shadowOffsetY = 1;
-  sctx.fillText('Zeyad Yasser', mx + 46, my + 28);
-  sctx.shadowBlur = 0; sctx.shadowOffsetY = 0;
+  const mw = MENU_W, mh = MENU_H95, mx = 4, my = TB_Y - mh;
+  bevelRect(mx, my, mw, mh, false);
+  /* vertical navy sidebar with rotated brand */
+  sctx.fillStyle = '#000080';
+  sctx.fillRect(mx + 3, my + 3, 28, mh - 6);
+  sctx.save();
+  sctx.translate(mx + 17, my + mh / 2);
+  sctx.rotate(-Math.PI / 2);
+  sctx.fillStyle = '#ffffff';
+  sctx.font = '700 17px Tahoma, sans-serif';
+  sctx.textAlign = 'center';
+  sctx.fillText('Windows 95', 0, 6);
+  sctx.restore();
+  drawFlag(mx + 4, my + mh - 22, 0.72);
   /* app items */
   START_ITEMS.forEach(({ label, glyph }, i) => {
-    const iy = my + 46 + i * 32;
-    glyph(mx + 22, iy + 16);
-    sctx.fillStyle = '#ffffff';
+    const iy = my + 6 + i * 32;
+    glyph(mx + 46, iy + 16);
+    sctx.fillStyle = '#000000';
     sctx.font = '400 12px Tahoma, sans-serif';
-    sctx.fillText(label, mx + 44, iy + 21);
+    sctx.fillText(label, mx + 66, iy + 20);
   });
-  /* footer: turn the machine off (= step back from the monitor) */
-  const fy = my + mh - 26;
-  sctx.fillStyle = '#0136b8';
-  sctx.fillRect(mx + 2, fy, mw - 4, 24);
-  sctx.fillStyle = '#ff5f4a';
-  sctx.beginPath(); sctx.arc(mx + 20, fy + 12, 8, 0, Math.PI * 2); sctx.fill();
-  sctx.fillStyle = '#fff';
-  sctx.beginPath(); sctx.arc(mx + 20, fy + 12, 3.6, 0, Math.PI * 2); sctx.fill();
-  sctx.beginPath(); sctx.moveTo(mx + 20, fy + 6); sctx.lineTo(mx + 20, fy + 13); sctx.lineWidth = 1.6; sctx.strokeStyle = '#fff'; sctx.stroke();
-  sctx.fillStyle = '#ffffff'; sctx.font = '400 11px Tahoma, sans-serif';
-  sctx.fillText('Turn Off XP', mx + 36, fy + 16);
+  /* footer: shut the machine down (= step back from the monitor) */
+  const fy = my + mh - 34;
+  sctx.fillStyle = '#808080'; sctx.fillRect(mx + 31, fy, mw - 34, 1);
+  sctx.fillStyle = '#ffffff'; sctx.fillRect(mx + 31, fy + 1, mw - 34, 1);
+  sctx.fillStyle = '#a00000';
+  sctx.beginPath(); sctx.arc(mx + 50, fy + 16, 8, 0, Math.PI * 2); sctx.fill();
+  sctx.strokeStyle = '#ffffff'; sctx.lineWidth = 1.4; sctx.lineCap = 'round';
+  sctx.beginPath(); sctx.moveTo(mx + 50, fy + 11); sctx.lineTo(mx + 50, fy + 17); sctx.stroke(); sctx.lineCap = 'butt';
+  sctx.fillStyle = '#000000'; sctx.font = '400 12px Tahoma, sans-serif';
+  sctx.fillText('Shut Down...', mx + 66, fy + 20);
 }
 function menuItemRect(i) {
-  return { x: 6, y: TB_Y - MENU_H + 46 + i * 32, w: 232, h: 32 };
+  return { x: 35, y: TB_Y - MENU_H + 6 + i * 32, w: 213, h: 32 };
 }
 const START_ITEMS = [
   { label: 'About Me',    glyph: glyphBust,     page: 'ABOUT' },
@@ -1102,7 +1105,7 @@ const START_ITEMS = [
   { label: 'System',      glyph: glyphChip,     page: 'SYS' },
   { label: 'Credits',     glyph: glyphStar,     page: 'CREDITS' },
 ];
-const MENU_FOOTER = { x: 4, y: TB_Y - 26, w: 236, h: 24 };
+const MENU_FOOTER = { x: 35, y: TB_Y - 34, w: 213, h: 30 };   /* footer row of the start menu */
 
 /* ── tic-tac-toe: you are the Xs, the machine is unbeatable-ish ── */
 const TTT_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -1149,7 +1152,7 @@ function tttCellRect(i) {
   return { x: L.boardX + c * (L.cell + L.gap), y: L.boardY + r * (L.cell + L.gap), w: L.cell, h: L.cell };
 }
 function tttAgainRect() { const L = tttLayout(); return { x: L.winX + L.winW / 2 - 74, y: L.boardY + L.bw + 42, w: 148, h: 28 }; }
-function tttCloseRect() { const L = tttLayout(); return { x: L.winX + L.winW - 26, y: L.winY + 5, w: 17, h: 17 }; }
+function tttCloseRect() { const L = tttLayout(); return { x: L.winX + L.winW - 19, y: L.winY + 5, w: 13, h: 13 }; }
 function tttReset() { tttBoard = Array(9).fill(null); tttTurn = 'X'; tttWinner = null; drawScreen(); }
 function tttFinish(w) {
   tttWinner = w;
@@ -1158,23 +1161,24 @@ function tttFinish(w) {
 }
 function drawTtt() {
   const L = tttLayout();
-  drawXpWindow(sctx, L.winX, L.winY, L.winW, L.winH, 'Tic Tac Toe', ['Game', 'Help']);
+  draw95Window(L.winX, L.winY, L.winW, L.winH, 'Tic Tac Toe', null, glyphTtt, 'gray');
   const status = tttWinner === 'X' ? 'You take it. Clean win.'
     : tttWinner === 'O' ? 'The machine gets you this time.'
     : tttWinner === 'D' ? 'A draw — dead heat.'
     : tttTurn === 'X' ? 'Your move. You are the Xs.'
     : 'The machine is thinking…';
-  sctx.fillStyle = '#003c74'; sctx.font = '700 14px Tahoma, sans-serif';
-  sctx.fillText(status, L.winX + 22, L.winY + 74);
+  sctx.fillStyle = '#000080'; sctx.font = '700 13px Tahoma, sans-serif';
+  sctx.fillText(status, L.winX + 16, L.winY + 70);
   const winLine = TTT_LINES.find(([a, c, d]) => tttBoard[a] && tttBoard[a] === tttBoard[c] && tttBoard[a] === tttBoard[d]);
   for (let i = 0; i < 9; i++) {
     const r = tttCellRect(i);
     const hot = winLine && winLine.includes(i);
-    const g = sctx.createLinearGradient(0, r.y, 0, r.y + r.h);
-    g.addColorStop(0, hot ? '#d9f2de' : '#fbfaf4'); g.addColorStop(1, hot ? '#b5dcc0' : '#e0ddcf');
-    sctx.fillStyle = g;
-    sctx.beginPath(); sctx.roundRect(r.x, r.y, r.w, r.h, 4); sctx.fill();
-    sctx.strokeStyle = hot ? '#3d8a3d' : '#aca899'; sctx.lineWidth = 1.2; sctx.stroke();
+    if (hot) {
+      sctx.fillStyle = '#9fb8a4';
+      sctx.fillRect(r.x, r.y, r.w, r.h);
+    } else {
+      bevelRect(r.x, r.y, r.w, r.h, false);
+    }
     const mark = tttBoard[i];
     if (!mark) continue;
     const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
@@ -1189,20 +1193,13 @@ function drawTtt() {
     }
     sctx.lineCap = 'butt';
   }
-  sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif'; sctx.textAlign = 'center';
+  sctx.fillStyle = '#000000'; sctx.font = '400 12px Tahoma, sans-serif'; sctx.textAlign = 'center';
   sctx.fillText(`YOU ${tttScores.you}  ·  MACHINE ${tttScores.ai}  ·  DRAWS ${tttScores.draw}`, L.winX + L.winW / 2, L.boardY + L.bw + 24);
   const ar = tttAgainRect();
-  const bg = sctx.createLinearGradient(0, ar.y, 0, ar.y + ar.h);
-  bg.addColorStop(0, '#fdfcf8'); bg.addColorStop(0.5, '#ece9d8'); bg.addColorStop(1, '#d2cfc0');
-  sctx.fillStyle = bg;
-  sctx.beginPath(); sctx.roundRect(ar.x, ar.y, ar.w, ar.h, 3); sctx.fill();
-  sctx.strokeStyle = '#0054e3'; sctx.lineWidth = 1; sctx.stroke();
-  sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif';
-  sctx.fillText('New game', L.winX + L.winW / 2, ar.y + 18);
-  sctx.textAlign = 'left';
+  draw95Button(ar.x, ar.y, ar.w, ar.h, 'New Game', true);
 }
 
-/* ── minesweeper: the classic board, XP chrome ─────────────── */
+/* ── minesweeper: the classic board, 3D bevel chrome ─────── */
 const MINE_ROWS = 9, MINE_COLS = 9, MINE_COUNT = 10, MINE_CELL = 26, MINE_GAP = 2;
 const mineNumColors = ['', '#0000cc', '#007b00', '#cc0000', '#000084', '#840000', '#00847b', '#840084', '#111111'];
 let mineField = [], mineShown = [], mineFlagged = [], mineFlags = 0;
@@ -1344,36 +1341,28 @@ function drawFace(cx, cy, mode) {
 }
 function drawMines() {
   const L = mineLayout();
-  drawXpWindow(sctx, L.winX, L.winY, L.winW, L.winH, 'Minesweeper', ['Game', 'Help']);
+  draw95Window(L.winX, L.winY, L.winW, L.winH, 'Minesweeper', null, glyphMine, 'gray');
   /* recessed control panel */
-  const ix = L.winX + 16, iy = L.winY + 56, iw = L.winW - 32;
-  sctx.fillStyle = '#ece9d8';
-  sctx.fillRect(ix, iy, iw, 46);
-  sctx.strokeStyle = '#8a8574'; sctx.lineWidth = 2; sctx.strokeRect(ix + 1, iy + 1, iw - 2, 44);
+  const ix = L.winX + 14, iy = L.winY + 54, iw = L.winW - 28;
+  bevelRect(ix, iy, iw, 46, true);
   const left = Math.max(0, MINE_COUNT - mineFlags);
   mineLcd(ix + 8, iy + 7, 58, 28, String(left).padStart(3, '0'));
   /* face button */
   const fb = mineFaceRect();
-  const fg = sctx.createLinearGradient(0, fb.y, 0, fb.y + fb.h);
-  fg.addColorStop(0, '#fdfcf8'); fg.addColorStop(0.5, '#ece9d8'); fg.addColorStop(1, '#d2cfc0');
-  sctx.fillStyle = fg;
-  sctx.beginPath(); sctx.roundRect(fb.x, fb.y, fb.w, fb.h, 3); sctx.fill();
-  sctx.strokeStyle = '#aca899'; sctx.lineWidth = 1.4; sctx.stroke();
+  bevelRect(fb.x, fb.y, fb.w, fb.h, false);
   drawFace(fb.x + fb.w / 2, fb.y + fb.h / 2 - 1, mineState);
   const tElapsed = mineState === 'playing' ? Math.min(999, Math.floor((Date.now() - mineStart) / 1000)) : mineElapsed;
   mineLcd(ix + iw - 66, iy + 7, 58, 28, String(tElapsed).padStart(3, '0'));
   /* sunken grid tray */
-  sctx.fillStyle = '#c8c4b2';
-  sctx.fillRect(L.gx - 4, L.gy - 4, L.gw + 8, L.gh + 8);
-  sctx.strokeStyle = '#8a8574'; sctx.strokeRect(L.gx - 3.5, L.gy - 3.5, L.gw + 7, L.gh + 7);
+  bevelRect(L.gx - 6, L.gy - 6, L.gw + 12, L.gh + 12, true);
   for (let i = 0; i < MINE_ROWS * MINE_COLS; i++) {
     const r = Math.floor(i / MINE_COLS), c = i % MINE_COLS;
     const x = L.gx + c * (MINE_CELL + MINE_GAP), y = L.gy + r * (MINE_CELL + MINE_GAP);
     const shown = mineShown[i];
     if (shown) {
-      sctx.fillStyle = (i === mineHit) ? '#e06a5a' : '#d6d2c0';
+      sctx.fillStyle = (i === mineHit) ? '#e06a5a' : '#c0c0c0';
       sctx.fillRect(x, y, MINE_CELL, MINE_CELL);
-      sctx.strokeStyle = '#b9b4a4'; sctx.lineWidth = 1; sctx.strokeRect(x + 0.5, y + 0.5, MINE_CELL - 1, MINE_CELL - 1);
+      sctx.strokeStyle = '#808080'; sctx.lineWidth = 1; sctx.strokeRect(x + 0.5, y + 0.5, MINE_CELL - 1, MINE_CELL - 1);
       if (mineField[i] === -1) { drawMineGlyph(x + MINE_CELL / 2, y + MINE_CELL / 2, 1.15, i === mineHit); }
       else if (mineField[i] > 0) {
         sctx.fillStyle = mineNumColors[mineField[i]];
@@ -1383,22 +1372,15 @@ function drawMines() {
         sctx.textAlign = 'left';
       }
     } else {
-      const g = sctx.createLinearGradient(0, y, 0, y + MINE_CELL);
-      g.addColorStop(0, '#fdfcf8'); g.addColorStop(0.5, '#ece9d8'); g.addColorStop(1, '#cfccc0');
-      sctx.fillStyle = g;
-      sctx.beginPath(); sctx.roundRect(x, y, MINE_CELL, MINE_CELL, 2.5); sctx.fill();
-      sctx.strokeStyle = '#8a8574'; sctx.lineWidth = 1.3;
-      sctx.beginPath(); sctx.roundRect(x + 0.5, y + 0.5, MINE_CELL - 1, MINE_CELL - 1, 2.5); sctx.stroke();
-      sctx.strokeStyle = 'rgba(255,255,255,.85)';
-      sctx.beginPath(); sctx.moveTo(x + 2, y + MINE_CELL - 2); sctx.lineTo(x + 2, y + 2); sctx.lineTo(x + MINE_CELL - 2, y + 2); sctx.stroke();
+      bevelRect(x, y, MINE_CELL, MINE_CELL, false);
       if (mineFlagged[i]) drawFlagGlyph(x + MINE_CELL / 2, y + MINE_CELL / 2, 1.35);
     }
   }
-  const status = mineState === 'won' ? 'Cleared. All ten mines accounted for.'
-    : mineState === 'lost' ? 'Boom. That was a mine.'
-    : mineState === 'playing' ? 'Left-click digs · right-click plants a flag'
-    : 'Click anywhere on the field to begin';
-  sctx.fillStyle = '#6d6d54'; sctx.font = '400 11px Tahoma, sans-serif';
+  const status = mineState === 'won' ? 'Cleared. All ten mines accounted for. Smiley for a new game.'
+    : mineState === 'lost' ? 'Boom. That was a mine. Smiley for a new game.'
+    : mineState === 'playing' ? 'Left-click digs · right-click flags · smiley resets'
+    : 'Click the field to begin · smiley starts a new game';
+  sctx.fillStyle = '#202020'; sctx.font = '400 11px Tahoma, sans-serif';
   sctx.textAlign = 'center';
   sctx.fillText(status, L.winX + L.winW / 2, L.winY + L.winH - 14);
   sctx.textAlign = 'left';
@@ -1418,7 +1400,7 @@ const CREDITS_LINES = [
   ['ROW', 'UI tones — synthesized in WebAudio'],
   ['GAP'],
   ['HEAD', 'Also inside'],
-  ['ROW', 'Bliss-style wallpaper on the monitor'],
+  ['ROW', 'Windows 95 on the monitor — teal and all'],
   ['ROW', 'AERO-DELTA logo — the AERO-DELTA team'],
   ['GAP'],
   ['HEAD', 'Thanks'],
@@ -1430,7 +1412,7 @@ function creditsLayout() {
   return { winX: Math.round((SCREEN_W - winW) / 2 - 62), winY: 40, winW, winH };
 }
 function creditsOkRect() { const L = creditsLayout(); return { x: L.winX + L.winW / 2 - 37, y: L.winY + L.winH - 38, w: 74, h: 23 }; }
-function creditsCloseRect() { const L = creditsLayout(); return { x: L.winX + L.winW - 26, y: L.winY + 5, w: 17, h: 17 }; }
+function creditsCloseRect() { const L = creditsLayout(); return { x: L.winX + L.winW - 19, y: L.winY + 5, w: 13, h: 13 }; }
 function glyphStar(cx, cy) {
   sctx.fillStyle = '#f7c948';
   sctx.beginPath();
@@ -1445,29 +1427,22 @@ function glyphStar(cx, cy) {
 }
 function drawCredits() {
   const L = creditsLayout();
-  drawXpWindow(sctx, L.winX, L.winY, L.winW, L.winH, 'Credits', null);
+  draw95Window(L.winX, L.winY, L.winW, L.winH, 'Credits', null, glyphStar, 'gray');
   let y = L.winY + 56;
   CREDITS_LINES.forEach(([kind, text]) => {
     if (kind === 'GAP') { y += 10; return; }
     if (kind === 'HEAD') {
-      sctx.fillStyle = '#003c74'; sctx.font = '700 13px Tahoma, sans-serif';
+      sctx.fillStyle = '#000080'; sctx.font = '700 13px Tahoma, sans-serif';
       sctx.fillText(text, L.winX + 24, y);
       y += 19;
     } else {
-      sctx.fillStyle = '#1e1e14'; sctx.font = '400 11.5px Tahoma, sans-serif';
+      sctx.fillStyle = '#000000'; sctx.font = '400 11.5px Tahoma, sans-serif';
       sctx.fillText(text, L.winX + 34, y);
       y += 15.5;
     }
   });
   const r = creditsOkRect();
-  const g = sctx.createLinearGradient(0, r.y, 0, r.y + r.h);
-  g.addColorStop(0, '#fdfcf8'); g.addColorStop(0.5, '#ece9d8'); g.addColorStop(1, '#d2cfc0');
-  sctx.fillStyle = g;
-  sctx.beginPath(); sctx.roundRect(r.x, r.y, r.w, r.h, 3); sctx.fill();
-  sctx.strokeStyle = '#0054e3'; sctx.lineWidth = 1.4; sctx.stroke();
-  sctx.fillStyle = '#1e1e14'; sctx.font = '400 11.5px Tahoma, sans-serif'; sctx.textAlign = 'center';
-  sctx.fillText('OK', r.x + r.w / 2, r.y + 16);
-  sctx.textAlign = 'left';
+  draw95Button(r.x, r.y, r.w, r.h, 'OK', true);
 }
 
 /* ── system properties: the machine's ID card, straight from the POST ── */
@@ -1478,30 +1453,30 @@ function sysLayout() {
 const SYS_TABS = ['General', 'Computer Name', 'Advanced'];
 function sysOkRect() { const L = sysLayout(); return { x: L.winX + L.winW / 2 - 78, y: L.winY + L.winH - 38, w: 74, h: 23 }; }
 function sysCancelRect() { const L = sysLayout(); return { x: L.winX + L.winW / 2 + 4, y: L.winY + L.winH - 38, w: 74, h: 23 }; }
-function sysCloseRect() { const L = sysLayout(); return { x: L.winX + L.winW - 26, y: L.winY + 5, w: 17, h: 17 }; }
+function sysCloseRect() { const L = sysLayout(); return { x: L.winX + L.winW - 19, y: L.winY + 5, w: 13, h: 13 }; }
 function drawSysProps() {
   const L = sysLayout();
-  drawXpWindow(sctx, L.winX, L.winY, L.winW, L.winH, 'System Properties', null);
+  draw95Window(L.winX, L.winY, L.winW, L.winH, 'System Properties', null, glyphChip, 'gray');
   /* tab strip */
   let tx = L.winX + 10;
   const ty = L.winY + 34, th = 20;
   SYS_TABS.forEach((tab, i) => {
     const tw = tab.length * 6.6 + 22;
     const active = i === 0;
-    sctx.fillStyle = active ? '#f4f2e8' : '#e4e2d4';
-    sctx.beginPath(); sctx.roundRect(tx, ty, tw, th, [4, 4, 0, 0]); sctx.fill();
-    sctx.strokeStyle = '#aca899'; sctx.lineWidth = 1; sctx.stroke();
-    sctx.fillStyle = '#1e1e14'; sctx.font = '400 10.5px Tahoma, sans-serif';
+    sctx.fillStyle = active ? '#dfdfdf' : '#a9a591';
+    sctx.fillRect(tx, ty, tw, th);
+    sctx.strokeStyle = '#808080'; sctx.lineWidth = 1; sctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
+    sctx.fillStyle = '#000000'; sctx.font = '400 10.5px Tahoma, sans-serif';
     sctx.fillText(tab, tx + 11, ty + 14);
     tx += tw - 2;
   });
-  sctx.fillStyle = '#f4f2e8';
-  sctx.fillRect(L.winX + 2, ty + th - 1, L.winW - 4, L.winH - (ty + th) - 36);
+  sctx.fillStyle = '#c0c0c0';
+  sctx.fillRect(L.winX + 3, ty + th - 1, L.winW - 6, L.winH - (ty + th) - 36);
   /* little CRT glyph + ZYBIOS block, echoing the POST screen */
   const ix = L.winX + 26, y0 = ty + th + 20;
-  sctx.fillStyle = '#003c74'; sctx.font = '700 21px Tahoma, sans-serif';
+  sctx.fillStyle = '#000080'; sctx.font = '700 21px Tahoma, sans-serif';
   sctx.fillText('ZY Showcase(tm) ZX 113', ix + 92, y0);
-  sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif';
+  sctx.fillStyle = '#000000'; sctx.font = '400 12px Tahoma, sans-serif';
   sctx.fillText('ZY Showcase Special UC131S', ix + 92, y0 + 18);
   /* CRT drawn by hand */
   sctx.fillStyle = '#2a2d31';
@@ -1514,39 +1489,31 @@ function drawSysProps() {
   sctx.fillStyle = '#2a2d31';
   sctx.fillRect(ix + 20, y0 + 24, 22, 5);
   sctx.fillRect(ix + 12, y0 + 29, 38, 3);
-  const div = (y) => { sctx.strokeStyle = '#c8c4b2'; sctx.lineWidth = 1; sctx.beginPath(); sctx.moveTo(ix, y); sctx.lineTo(L.winX + L.winW - 26, y); sctx.stroke(); };
+  const div = (y) => {
+    sctx.fillStyle = '#808080'; sctx.fillRect(ix, y, L.winX + L.winW - 26 - ix, 1);
+    sctx.fillStyle = '#ffffff'; sctx.fillRect(ix, y + 1, L.winX + L.winW - 26 - ix, 1);
+  };
   div(y0 + 52);
-  sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
+  sctx.fillStyle = '#000080'; sctx.font = '700 11px Tahoma, sans-serif';
   sctx.fillText('ZYBIOS (C) 2026 Yasser Inc.', ix, y0 + 74);
-  sctx.fillStyle = '#1e1e14'; sctx.font = '400 11px Tahoma, sans-serif';
+  sctx.fillStyle = '#000000'; sctx.font = '400 11px Tahoma, sans-serif';
   sctx.fillText('Registered to:', ix, y0 + 96);
   sctx.fillText('Zeyad Yasser', ix + 96, y0 + 96);
   sctx.fillText('Product ID:', ix, y0 + 114);
-  sctx.fillText('ZY-2026-1228-XP', ix + 96, y0 + 114);
+  sctx.fillText('ZY-2026-1228-95', ix + 96, y0 + 114);
   div(y0 + 128);
   sctx.fillText('Physical memory available to Windows:', ix, y0 + 150);
   sctx.fillText('16,384K OK', ix + 258, y0 + 150);
   sctx.fillText('Display:', ix, y0 + 168);
   sctx.fillText('1024 x 600 · 32-bit color', ix + 258, y0 + 168);
   div(y0 + 182);
-  sctx.fillStyle = '#6d6d54'; sctx.font = '400 10.5px Tahoma, sans-serif';
+  sctx.fillStyle = '#404040'; sctx.font = '400 10.5px Tahoma, sans-serif';
   sctx.fillText('This machine ran a full power-on self test before you arrived.', ix, y0 + 202);
   sctx.font = '400 10px Tahoma, sans-serif';
   sctx.fillText('Copyright (c) 2026 Yasser Inc. All rights reserved. POST clean: 0 errors, 0 warnings.', ix, y0 + 218);
   /* OK / Cancel */
-  const btn = (r, label, primary) => {
-    const g = sctx.createLinearGradient(0, r.y, 0, r.y + r.h);
-    g.addColorStop(0, '#fdfcf8'); g.addColorStop(0.5, '#ece9d8'); g.addColorStop(1, '#d2cfc0');
-    sctx.fillStyle = g;
-    sctx.beginPath(); sctx.roundRect(r.x, r.y, r.w, r.h, 3); sctx.fill();
-    sctx.strokeStyle = primary ? '#0054e3' : '#7a7666'; sctx.lineWidth = 1.4; sctx.stroke();
-    sctx.fillStyle = '#1e1e14'; sctx.font = '400 11.5px Tahoma, sans-serif';
-    sctx.textAlign = 'center';
-    sctx.fillText(label, r.x + r.w / 2, r.y + 16);
-    sctx.textAlign = 'left';
-  };
-  btn(sysOkRect(), 'OK', true);
-  btn(sysCancelRect(), 'Cancel', false);
+  draw95Button(sysOkRect().x, sysOkRect().y, sysOkRect().w, sysOkRect().h, 'OK', true);
+  draw95Button(sysCancelRect().x, sysCancelRect().y, sysCancelRect().w, sysCancelRect().h, 'Cancel', false);
 }
 
 function drawScreen() {
@@ -1564,7 +1531,7 @@ function drawScreen() {
     if (screenMode === 'ttt') drawTtt();
     if (screenMode === 'notepad') {
       const winX = 148, winY = 44, winW = W - 200, winH = 396;
-      drawXpWindow(sctx, winX, winY, winW, winH, WIN_TITLES[page], ['File', 'Edit', 'Format', 'Help']);
+      draw95Window(winX, winY, winW, winH, WIN_TITLES[page], ['File', 'Edit', 'Help'], PAGE_ICONS[page], 'white');
       const tx = winX + 22;
       let y = winY + 76;
 
@@ -1583,64 +1550,64 @@ function drawScreen() {
           ['HOW',        'developer by logic · creator by instinct'],
           ['STATUS',     'open to interesting problems — write me'],
         ];
-        sctx.fillStyle = '#003c74'; sctx.font = '700 27px Tahoma, sans-serif';
+        sctx.fillStyle = '#000080'; sctx.font = '700 27px Tahoma, sans-serif';
         sctx.fillText('ZEYAD YASSER', tx, y);
-        sctx.fillStyle = '#1f7a1f'; sctx.font = '400 12.5px Tahoma, sans-serif';
+        sctx.fillStyle = '#000000'; sctx.font = '400 12px Tahoma, sans-serif';
         sctx.fillText('Welcome — thanks for walking the room.', tx, y + 19);
         sctx.strokeStyle = '#c8c8c0'; sctx.lineWidth = 1.5;
         sctx.beginPath(); sctx.moveTo(tx, y + 33); sctx.lineTo(winX + winW - 22, y + 33); sctx.stroke();
-        sctx.fillStyle = '#003c74'; sctx.font = '700 15px Tahoma, sans-serif';
+        sctx.fillStyle = '#000080'; sctx.font = '700 15px Tahoma, sans-serif';
         sctx.fillText('About Me', tx, y + 60);
         let ry = y + 86;
         ABOUT_ROWS.forEach(([k, v]) => {
-          sctx.fillStyle = '#003c74'; sctx.font = '700 10.5px Tahoma, sans-serif'; sctx.fillText(k, tx, ry);
-          sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif'; sctx.fillText(v, tx + 102, ry);
+          sctx.fillStyle = '#000080'; sctx.font = '700 10.5px Tahoma, sans-serif'; sctx.fillText(k, tx, ry);
+          sctx.fillStyle = '#000000'; sctx.font = '400 12px Tahoma, sans-serif'; sctx.fillText(v, tx + 102, ry);
           ry += 25;
         });
-        sctx.strokeStyle = '#e0e0d6'; sctx.lineWidth = 1;
+        sctx.strokeStyle = '#c0c0c0'; sctx.lineWidth = 1;
         sctx.beginPath(); sctx.moveTo(tx, ry + 4); sctx.lineTo(winX + winW - 22, ry + 4); sctx.stroke();
-        sctx.fillStyle = '#003c74'; sctx.font = '700 15px Tahoma, sans-serif';
+        sctx.fillStyle = '#000080'; sctx.font = '700 15px Tahoma, sans-serif';
         sctx.fillText('My Hobbies', tx, ry + 30);
-        sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif';
+        sctx.fillStyle = '#000000'; sctx.font = '400 12px Tahoma, sans-serif';
         sctx.fillText('physics · electronics · space · medicine', tx, ry + 52);
-        sctx.fillStyle = '#3f3f2a'; sctx.font = '400 11.5px Tahoma, sans-serif';
+        sctx.fillStyle = '#333333'; sctx.font = '400 11.5px Tahoma, sans-serif';
         sctx.fillText('the bench: breadboard SAP-1 · robot arm, one servo at a time', tx, ry + 72);
       } else if (page === 'WORK') {
-        sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
+        sctx.fillStyle = '#000080'; sctx.font = '700 11px Tahoma, sans-serif';
         sctx.fillText('C:\\PROJECTS', tx, y - 8);
         let ry = y + 18;
         PROJECTS.forEach((p) => {
-          sctx.fillStyle = '#003c74'; sctx.font = '700 15px Tahoma, sans-serif';
+          sctx.fillStyle = '#000080'; sctx.font = '700 15px Tahoma, sans-serif';
           sctx.fillText(p.name, tx, ry);
           const pillW = p.stage.length * 8 + 18;
           sctx.fillStyle = p.color;
           sctx.beginPath(); sctx.roundRect(winX + winW - 24 - pillW, ry - 13, pillW, 17, 2); sctx.fill();
           sctx.fillStyle = '#ffffff'; sctx.font = '700 10px Tahoma, sans-serif';
           sctx.fillText(p.stage, winX + winW - 18 - pillW, ry);
-          sctx.fillStyle = '#3f3f2a'; sctx.font = '400 11px Tahoma, sans-serif';
+          sctx.fillStyle = '#333333'; sctx.font = '400 11px Tahoma, sans-serif';
           sctx.fillText(p.blurb, tx + 4, ry + 17);
-          sctx.strokeStyle = '#e0e0d6'; sctx.lineWidth = 1;
+          sctx.strokeStyle = '#c0c0c0'; sctx.lineWidth = 1;
           sctx.beginPath(); sctx.moveTo(tx, ry + 28); sctx.lineTo(winX + winW - 22, ry + 28); sctx.stroke();
           ry += 58;
         });
-        sctx.fillStyle = '#6d6d54'; sctx.font = '400 11px Tahoma, sans-serif';
+        sctx.fillStyle = '#404040'; sctx.font = '400 11px Tahoma, sans-serif';
         sctx.fillText('C:\\BENCH> robot arm · SAP-1 · sixteen bytes of RAM', tx, winY + winH - 46);
       } else if (page === 'CONTACT') {
-        sctx.fillStyle = '#003c74'; sctx.font = '700 11px Tahoma, sans-serif';
+        sctx.fillStyle = '#000080'; sctx.font = '700 11px Tahoma, sans-serif';
         sctx.fillText('C:\\CONTACT.TXT', tx, y - 8);
-        sctx.fillStyle = '#003c74'; sctx.font = '700 20px Tahoma, sans-serif';
+        sctx.fillStyle = '#000080'; sctx.font = '700 20px Tahoma, sans-serif';
         sctx.fillText('zeyad2007.4y@gmail.com', tx, y + 26);
         sctx.fillStyle = '#0066cc'; sctx.font = '400 15px Tahoma, sans-serif';
         sctx.fillText('github.com/ZeyadYasser114', tx, y + 58);
-        sctx.fillStyle = '#3f3f2a'; sctx.font = '400 13px Tahoma, sans-serif';
+        sctx.fillStyle = '#333333'; sctx.font = '400 13px Tahoma, sans-serif';
         sctx.fillText('best by email.', tx, y + 104);
         sctx.fillText('I read everything, reply to most.', tx, y + 128);
-        sctx.fillStyle = '#6d6d54'; sctx.font = '400 11px Tahoma, sans-serif';
+        sctx.fillStyle = '#404040'; sctx.font = '400 11px Tahoma, sans-serif';
         sctx.fillText('monitor → this · frames → work · letter → mail', tx, y + 178);
       }
 
       /* blinking caret on a fake prompt line */
-      sctx.fillStyle = '#1e1e14'; sctx.font = '400 12px Tahoma, sans-serif';
+      sctx.fillStyle = '#000000'; sctx.font = '400 12px Tahoma, sans-serif';
       sctx.fillText('C:\\>', tx, winY + winH - 16);
       if (cursorOn) sctx.fillRect(tx + 34, winY + winH - 27, 8, 12);
     }
@@ -3106,7 +3073,7 @@ const blueprintTex = makeTex(1024, 512, (ctx, w, h) => {
   ctx.font = '600 13px "DM Mono", monospace'; ctx.fillText('BENCH SCHEMATIC', w - 248, h - 48);
   ctx.font = '400 11px "DM Mono", monospace'; ctx.fillText('REV A · DO NOT FOLD', w - 248, h - 32);
 });
-blueprintTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+blueprintTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 const blueprint = plane(2.15, 0.85, std({ map: blueprintTex, roughness: 0.92 }), -0.3, benchTopY + 0.0025, 0.02, benchGroup);
 blueprint.rotation.x = -Math.PI / 2;
 blueprint.rotation.z = 0.018;
@@ -3493,8 +3460,8 @@ function openInteractable(id) {
   AudioKit.select();
   openPanel(id);
 }
-/* ── monitor mode: the XP desktop lives ON the screen, no popup ── */
-const MON_XRECT = { x: 946, y: 49, w: 17, h: 17 };          /* notepad title X */
+/* ── monitor mode: the desktop lives ON the screen, no popup ── */
+const MON_XRECT = { x: 953, y: 49, w: 13, h: 13 };          /* notepad title X */
 const MON_START = { x: 0, y: TB_Y, w: 94, h: 34 };
 function monitorHitTest(px, py) {
   const inRect = (r) => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
@@ -3509,7 +3476,7 @@ function monitorHitTest(px, py) {
     return null;
   }
   if (screenMode === 'mines') {
-    if (inRect({ x: mineLayout().winX + mineLayout().winW - 26, y: mineLayout().winY + 5, w: 17, h: 17 })) return 'close';
+    if (inRect({ x: mineLayout().winX + mineLayout().winW - 19, y: mineLayout().winY + 5, w: 13, h: 13 })) return 'close';
     if (inRect(mineFaceRect())) return 'mines:face';
     for (let i = 0; i < MINE_ROWS * MINE_COLS; i++) if (inRect(mineCellRect(i))) return 'mines:cell:' + i;
     return null;
